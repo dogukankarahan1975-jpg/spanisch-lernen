@@ -129,9 +129,11 @@ function punctuationTexts(l: Lesson): LearnText[] {
 /** Bekannte Wörter bis einschließlich Lektion i (mit Konjugation, Mehrzahl, Adjektivformen und Pronomen, siehe known.ts). */
 function knownUpTo(i: number): Set<string> {
   const known = new Set<string>(NAMES);
+  // Ab A1 gelten auch für die Wörter aus dem Einstieg Mehrzahl und Adjektivformen (A1 erklärt beides und zeigt es auf den Wortkarten).
+  const here = entryById.get(readyLessons[i].id)!.levelIndex;
   for (let k = 0; k <= i; k++) {
     const l = readyLessons[k];
-    const lvl = entryById.get(l.id)!.levelIndex;
+    const lvl = Math.max(entryById.get(l.id)!.levelIndex, here);
     for (const w of l.words) knownForms(w, lvl).forEach((t) => known.add(t));
     l.known?.forEach((f) => wordTokens(f).forEach((t) => known.add(t)));
   }

@@ -14,6 +14,7 @@ import type {
   TypeEx,
   WordInput,
 } from './types';
+import { verbInfo } from './vocab';
 
 type WordExtra = Partial<Omit<WordInput, 'id' | 'es' | 'de' | 'pos' | 'art'>>;
 
@@ -156,6 +157,15 @@ export function ex(...items: (Draft<ChoiceEx> | Draft<MatchEx> | Draft<OrderEx> 
     else out.push(it as ExerciseDraft);
   }
   return out;
+}
+
+/**
+ * Präsensformen eines Verbs für `forms` und `known`: conj('hablar') → hablo, hablas, habla, hablamos, habláis, hablan.
+ * Unregelmäßiges steht in der yo- und él-Form: conj('tener', 'tengo', 'tiene'), conj('levantarse', 'me levanto', 'se levanta').
+ * tú und ellos werden aus der él-Form gebildet, nosotros und vosotros nach der Regel (für ser, ir, ver: Formen von Hand angeben).
+ */
+export function conj(es: string, yo?: string, el?: string): string[] {
+  return verbInfo({ es, yo, el }, 1).forms.filter((f) => f !== es);
 }
 
 /** Testet ein Wort-Element. */
