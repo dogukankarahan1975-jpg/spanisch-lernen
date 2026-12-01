@@ -636,7 +636,7 @@ const wohnung = vocab({
 export const A1_CH5: ChapterDef = {
   id: 'a1-5',
   title: 'Wohnen',
-  description: 'Zimmer und Möbel, `hay`, `estar` für den Ort und die Grundlagen von `ser` und `estar`.',
+  description: 'Zimmer und Möbel, hay, estar für den Ort und die Grundlagen von ser und estar.',
   topics: [
     { id: 'a1-5-1', title: 'Meine Wohnung', lessons: [vivienda, hay] },
     { id: 'a1-5-2', title: 'Wo ist …?', lessons: [estarDonde, hayEstar, serEstar] },

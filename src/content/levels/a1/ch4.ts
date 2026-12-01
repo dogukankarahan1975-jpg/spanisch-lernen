@@ -573,7 +573,7 @@ const personas = vocab({
 export const A1_CH4: ChapterDef = {
   id: 'a1-4',
   title: 'Familie und Menschen',
-  description: '`mi`, `tu`, `su`, die Mehrzahl, die Familie und Menschen beschreiben.',
+  description: 'mi, tu, su, die Mehrzahl, die Familie und Menschen beschreiben.',
   topics: [
     { id: 'a1-4-1', title: 'Mein, dein und die Mehrzahl', lessons: [posesivos, plural] },
     { id: 'a1-4-2', title: 'Familie und Menschen', lessons: [familia, comoEs] },

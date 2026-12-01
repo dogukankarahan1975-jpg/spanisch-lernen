@@ -718,7 +718,7 @@ const natur = vocab({
 export const A1_CH8: ChapterDef = {
   id: 'a1-8',
   title: 'Mein Tag und Freizeit',
-  description: 'Tagesablauf mit reflexiven Verben, Stammwechsel, besondere ich-Formen und `gustar`.',
+  description: 'Tagesablauf mit reflexiven Verben, Stammwechsel, besondere ich-Formen und gustar.',
   topics: [
     { id: 'a1-8-1', title: 'Mein Tag', lessons: [reflexivos, eIe, oUe] },
     { id: 'a1-8-2', title: 'Freizeit und Vorlieben', lessons: [yoIrregular, gustar] },

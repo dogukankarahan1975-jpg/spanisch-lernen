@@ -2,14 +2,14 @@
 
 Dieser Lehrplan führt Erwachsene mit Muttersprache Deutsch ohne Spanisch-Vorkenntnisse **vom Einstieg (unter A1) bis zur B2-Orientierung** im **europäischen Spanisch**. Aufbau, Umfang, Lektionsformat und Didaktik sind dieselben wie in der Vorlage „Almanca Öğreniyorum“; die Inhalte werden für das Spanische **neu geschrieben, nicht übersetzt**.
 
-> **Stand 1.2.0 (Etappe 2 – Einstieg):** Der Einstieg ist fertig: 6 Kapitel, 30 Lektionen, 191 Wörter, rund 1 400 Übungen je Durchgang, Aussprachehilfe für jedes Wort. Dazu 2 Platzhalter-Themenseiten. Die Stufen A1 bis B2 sind geplant. Die echten Lektionen entstehen in den Etappen 2 (Einstieg) bis 7 (B2), die Themenseiten in Etappe 8. B2 bleibt ein langfristiges Ziel: Die Lektionen führen in Richtung B2, sie ersetzen keine B2-Prüfung (DELE B2).
+> **Stand 1.3.0 (Etappe 3 – A1):** Einstieg und A1 sind fertig: 19 Kapitel, 121 Lektionen, 941 Wörter (Einstieg 191, A1 750), jedes Wort mit Aussprachehilfe, rund 6 000 Übungen je Durchgang. Dazu 2 Platzhalter-Themenseiten. Die Stufen A2 bis B2 sind geplant; ihre Lektionen entstehen in den Etappen 4 (A2) bis 7 (B2), die Themenseiten in Etappe 8. B2 bleibt ein langfristiges Ziel: Die Lektionen führen in Richtung B2, sie ersetzen keine B2-Prüfung (DELE B2).
 
 ## Umfang (Ziel)
 
 | Stufe | Lektionen (ungefähr) | Wörter insgesamt (ungefähr) | Stand |
 |---|---|---|---|
 | Einstieg | 30 | 170 | ✅ 30 Lektionen, 191 Wörter |
-| A1 | 85 | 900 | geplant |
+| A1 | 85 | 900 | ✅ 91 Lektionen, 750 neue Wörter (941 insgesamt) |
 | A2 | 80 | 1 600 | geplant |
 | B1 | 86 | 2 400 | geplant |
 | B1+ | 36 | 2 700 | geplant |
@@ -194,6 +194,70 @@ Die genaue Einteilung in Kapitel und Lektionen entsteht Stufe für Stufe (Etappe
 - **Sätze mit *es* als Vorschau:** Bei den Farben erscheinen erste Sätze (*El limón es amarillo.*) zum Verstehen; gebildet werden sie ab „Was ist das?“.
 - **Schreiben schrittweise:** Buchstaben legen ab dem Alphabet, erstes Tippen am Ende (*él*, *lápiz*) mit den Sondertasten.
 
-### Stufen 1–5 · A1, A2, B1, B1+, B2
+### Stufe 1 · A1 – Die Grundlagen
+
+91 Lektionen (57 Grammatik-, 34 Wortlektionen), 750 neue Wörter (jedes mit Aussprachehilfe), rund 4 600 Übungen je Durchgang. Die Zahlen in Klammern: neue Wörter, Übungen je Durchgang. Wortlektionen („Wörter: …“) stehen zwischen den Grammatiklektionen.
+
+**Kapitel 1: Kennenlernen** – Name, Herkunft, Nationalität, Sprachen, Alter und Formulare.
+- 1.1 Sich vorstellen: Me llamo … – Ich heiße … ✅ (5, 46) · ¿De dónde eres? – Woher kommst du? ✅ (7, 51) · Wörter: Kleine Wörter im Gespräch ✅ (11, 45) · Soy alemán – soy alemana ✅ (7, 48)
+- 1.2 Sprachen, Alter und Angaben: ¿Hablas inglés? – Sprachen ✅ (4, 42) · ¿Cuántos años tienes? – Alter und Telefon ✅ (6, 46) · Wörter: Persönliche Angaben ✅ (9, 50) · Ein Formular ausfüllen ✅ (7, 49)
+
+**Kapitel 2: Personen und Verben** – Alle Personen, ser, die Verben auf -ar, -er und -ir, tener und estar.
+- 2.1 Alle Personen: Wir, ihr, sie – alle Personen und ser ✅ (6, 47) · Trabajo, trabajas … – Verben auf -ar ✅ (6, 48) · Wörter: Verben auf -ar ✅ (12, 52)
+- 2.2 Mehr Verben: Como, vivo – Verben auf -er und -ir ✅ (7, 53) · Tengo hambre – tener ✅ (7, 57) · Wörter: Im Spanischkurs ✅ (11, 53) · ¿Cómo estás? – estar für das Befinden ✅ (6, 48)
+
+**Kapitel 3: Fragen und Verneinung** – Fragewörter, Ja/Nein-Fragen, no und die doppelte Verneinung.
+- 3.1 Fragen: ¿Qué, quién, dónde …? – Fragewörter ✅ (6, 48) · ¿Hablas español? – Ja/Nein-Fragen ✅ (5, 43) · Wörter: Kleine Wörter (1) ✅ (12, 52)
+- 3.2 Verneinung: No hablo francés – Verneinung ✅ (6, 47) · No … nada, nadie, nunca – doppelte Verneinung ✅ (5, 43) · Wörter: Kleine Wörter (2) ✅ (10, 44)
+
+**Kapitel 4: Familie und Menschen** – mi, tu, su, die Mehrzahl, die Familie und Menschen beschreiben.
+- 4.1 Mein, dein und die Mehrzahl: Mi, tu, su – mein, dein, sein ✅ (5, 44) · Los libros, las flores – die Mehrzahl ✅ (6, 55)
+- 4.2 Familie und Menschen: Mi familia – über die Familie sprechen ✅ (7, 47) · Wörter: Familie ✅ (10, 48) · ¿Cómo es? – Menschen beschreiben ✅ (8, 50) · Wörter: Menschen beschreiben ✅ (11, 47)
+
+**Kapitel 5: Wohnen** – Zimmer und Möbel, hay, estar für den Ort und die Grundlagen von ser und estar.
+- 5.1 Meine Wohnung: Mi piso – Zimmer und Wohnung ✅ (6, 47) · Wörter: Möbel ✅ (10, 49) · Hay … – es gibt ✅ (6, 51)
+- 5.2 Wo ist …?: ¿Dónde está? – estar für den Ort ✅ (7, 48) · Wörter: Küche und Bad ✅ (11, 53) · ¿Hay un banco? – ¿Dónde está el banco? ✅ (6, 52) · ¿Ser o estar? – die Grundlagen ✅ (6, 49) · Wörter: Wohnung suchen ✅ (11, 51)
+
+**Kapitel 6: Einkaufen und Essen** – Höflich bitten, Mengen, Preise, este und ese, lo und la – im Laden, am Markt und im Restaurant.
+- 6.1 Im Laden und am Markt: Quería … – höflich bitten ✅ (6, 45) · Wörter: Frühstück ✅ (11, 52) · Un kilo de … – Mengen ✅ (8, 58) · Wörter: Obst und Gemüse ✅ (12, 57) · ¿Cuánto cuesta? – Preise ✅ (6, 50) · Wörter: Essen ✅ (12, 56) · Wörter: Getränke ✅ (12, 57)
+- 6.2 Auswählen und bestellen: Este, ese – dieser, der da ✅ (6, 48) · Wörter: Geschäfte ✅ (12, 53) · ¿El queso? Lo compro. – lo, la, los, las ✅ (5, 46) · Wörter: Im Restaurant ✅ (12, 53)
+
+**Kapitel 7: Zeit** – Uhrzeit, Wochentage, Monate, Datum, Termine, Wetter und wie oft man etwas macht.
+- 7.1 Uhrzeit und Kalender: ¿Qué hora es? – Die Uhrzeit ✅ (8, 57) · El lunes – die Wochentage ✅ (8, 51) · Wörter: Die Monate ✅ (12, 49) · El 5 de mayo – Datum und Jahreszeiten ✅ (6, 53)
+- 7.2 Termine und Gewohnheiten: Una cita – Termine ✅ (8, 52) · Wörter: Das Wetter ✅ (12, 53) · Siempre, a veces, nunca – wie oft? ✅ (6, 44)
+
+**Kapitel 8: Mein Tag und Freizeit** – Tagesablauf mit reflexiven Verben, Stammwechsel, besondere ich-Formen und gustar.
+- 8.1 Mein Tag: Me levanto a las siete – reflexive Verben ✅ (6, 48) · Wörter: Hausarbeit und Alltag ✅ (11, 52) · Quiero, empiezo – Stammwechsel e → ie ✅ (5, 44) · Duermo, juego, pido – o → ue, u → ue, e → i ✅ (6, 48) · Wörter: Freizeit ✅ (12, 57)
+- 8.2 Freizeit und Vorlieben: Hago, salgo, veo – besondere ich-Formen ✅ (6, 47) · Me gusta, me gustan – mögen ✅ (6, 48) · Wörter: Natur und Tiere ✅ (12, 56)
+
+**Kapitel 9: Stadt und Weg** – ir, en, a und de, Verkehrsmittel und Wegbeschreibungen mit dem Imperativ.
+- 9.1 In der Stadt unterwegs: Voy al centro – ir ✅ (6, 52) · Wörter: In der Stadt ✅ (12, 56) · En, a, de – wo, wohin, woher ✅ (4, 42) · Wörter: Unterwegs ✅ (12, 55)
+- 9.2 Verkehr und Weg: En metro, a pie – Verkehrsmittel ✅ (8, 60) · Wörter: Reisen ✅ (11, 55) · Gira a la derecha – den Weg beschreiben ✅ (8, 54) · Wörter: Telefon, Post und Internet ✅ (12, 56)
+
+**Kapitel 10: Körper und Gesundheit** – Körperteile, me duele, beim Arzt und in der Apotheke.
+- 10.1 Körper und Schmerzen: El cuerpo – der Körper ✅ (8, 58) · Me duele la cabeza – Schmerzen ✅ (6, 51)
+- 10.2 Arzt und Apotheke: En el centro de salud – beim Arzt ✅ (8, 57) · Wörter: Gesundheit ✅ (12, 55) · En la farmacia – in der Apotheke ✅ (7, 55)
+
+**Kapitel 11: Kleidung** – Kleidung mit llevar, Farben, die sich anpassen, und Kleidung kaufen.
+- 11.1 Kleidung: ¿Qué llevas? – Kleidung ✅ (8, 58) · Wörter: Noch mehr Kleidung ✅ (12, 58) · Una falda roja, unos zapatos negros – Farben passen sich an ✅ (6, 49) · ¿Qué talla tiene? – Kleidung kaufen ✅ (7, 49) · Wörter: Taschen und Schmuck ✅ (12, 57)
+
+**Kapitel 12: Pläne und Wünsche** – Können, dürfen, wollen und müssen – und Pläne mit ir a + Infinitiv.
+- 12.1 Können und wollen: Puedo, sé – können und dürfen ✅ (5, 45) · Wörter: Adjektive (1) ✅ (12, 49) · Quiero viajar – Wünsche ✅ (6, 47)
+- 12.2 Müssen und Pläne: Tengo que trabajar – müssen ✅ (6, 46) · Wörter: Adjektive (2) ✅ (12, 49) · Voy a viajar – Pläne mit ir a ✅ (7, 50) · Wörter: Nützliche Verben ✅ (12, 49)
+
+**Kapitel 13: Arbeit und Wiederholung** – Berufe und Arbeitsalltag – und zum Schluss die A1-Gesamtwiederholung.
+- 13.1 Beruf und Arbeit: ¿A qué te dedicas? – Berufe ✅ (8, 55) · Wörter: Berufe ✅ (12, 56) · Mi trabajo – der Arbeitsalltag ✅ (8, 54) · Wörter: Arbeit und Bewerbung ✅ (12, 53)
+- 13.2 A1-Gesamtwiederholung: A1-Gesamtwiederholung ✅ (0, 34)
+
+**Didaktische Entscheidungen in A1**
+- **Pronomen weglassen von Anfang an:** Schon die -ar-Lektion erklärt, dass `yo`, `tú` … meist fehlen (*Trabajo en Madrid.*) – mit dem Kontrast zum Deutschen und den Fällen, in denen man sie doch sagt (Betonung, *usted*).
+- ***estar* vor der Abgrenzung:** *estar* kommt zuerst für das Befinden (Kapitel 2), dann getrennt für den Ort (Kapitel 5, nach *hay*), erst danach „*hay* oder *estar*“ und „*ser* oder *estar*“ mit einer Faustregel (VanPatten 1987; Geeslin 2003). Die Inhaltsprüfung sichert diese Reihenfolge.
+- **Klitika erst als feste Wendung:** *me llamo, lo siento, me gusta, me duele, me queda, me lo llevo* als Ganzes; systematisch *lo/la/los/las* beim Einkaufen und die reflexiven Verben beim Tagesablauf.
+- **Kontraste zum Deutschen**, wo sie stolpern lassen: Alter mit *tener* (*Tengo 30 años*), *tener frío/sueño/prisa*, doppelte Verneinung, „kein“ = *no*, *gustar* mit dem Gefallenden als Subjekt, *a* vor Personen, Pronomen vor dem Verb, Adjektiv hinter dem Nomen, „halb drei“ = *las dos y media*, *el lunes* ohne Präposition, *en/a/de* statt Dativ/Akkusativ, Artikel statt *mi* bei Körperteilen, anderes Genus (*el puente, la sal*).
+- **Falsche Freunde** gezielt: *firma* (Unterschrift), *constipado* (erkältet), *gimnasio* (Fitnessstudio), *librería* (Buchhandlung), *largo* (lang), *carta* (Brief und Speisekarte).
+- **Alltag in Spanien:** Formulare mit zwei Nachnamen, Handynummern, *piso* statt *casa*, *comunidad de vecinos*, Essenszeiten und *menú del día*, *caña* und *cortado*, *cita previa*, *centro de salud* und *médico de cabecera*, *farmacia de guardia*, *coger el autobús*, *abono*, *empadronarse*, *nómina* und *Seguridad Social*.
+- **Wortlektionen ohne Gegensatzpaare:** *alto/bajo*, *joven/viejo*, *lleno/vacío*, *caliente/frío*, *rico/pobre*, *rápido/lento* stehen in verschiedenen Lektionen; Wortfamilien und männlich/weiblich bleiben zusammen (*tío/tía*, *vecino/vecina*).
+
+### Stufen 2–5 · A2, B1, B1+, B2
 
 Je eine geplante Lektion „… wird gerade geschrieben“ mit den Themen der Stufe ⏳.

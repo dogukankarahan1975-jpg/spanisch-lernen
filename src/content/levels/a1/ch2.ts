@@ -733,7 +733,7 @@ const kurs = vocab({
 export const A1_CH2: ChapterDef = {
   id: 'a1-2',
   title: 'Personen und Verben',
-  description: 'Alle Personen, `ser`, die Verben auf -ar, -er und -ir, `tener` und `estar`.',
+  description: 'Alle Personen, ser, die Verben auf -ar, -er und -ir, tener und estar.',
   topics: [
     { id: 'a1-2-1', title: 'Alle Personen', lessons: [pronombres, ar] },
     { id: 'a1-2-2', title: 'Mehr Verben', lessons: [erIr, tener, estar] },

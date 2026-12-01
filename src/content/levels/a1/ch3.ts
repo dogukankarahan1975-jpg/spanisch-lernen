@@ -547,7 +547,7 @@ const klein2 = vocab({
 export const A1_CH3: ChapterDef = {
   id: 'a1-3',
   title: 'Fragen und Verneinung',
-  description: 'Fragewörter, Ja/Nein-Fragen, `no` und die doppelte Verneinung.',
+  description: 'Fragewörter, Ja/Nein-Fragen, no und die doppelte Verneinung.',
   topics: [
     { id: 'a1-3-1', title: 'Fragen', lessons: [preguntas, siNo] },
     { id: 'a1-3-2', title: 'Verneinung', lessons: [no, nada] },

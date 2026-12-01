@@ -15,7 +15,7 @@ Die App ist **1:1 dieselbe App** wie „Almanca Öğreniyorum“ (Deutsch für T
 
 ---
 
-## Stand: Version 1.2.0 – Etappe 2 (Einstieg)
+## Stand: Version 1.3.0 – Etappe 3 (A1)
 
 Die App entsteht in Etappen (siehe Bauauftrag, Abschnitt 8). **Ehrlicher Zwischenstand:**
 
@@ -27,7 +27,8 @@ Die App entsteht in Etappen (siehe Bauauftrag, Abschnitt 8). **Ehrlicher Zwische
 | Spanisch-Technik | ✅ Artikel *el/la* (Mehrzahl *los/las*) in Blau/Rot; Artikel-Übung mit 2 Optionen, Ausnahmen (*el día, la mano, el agua* …) werden gesondert geübt; Mehrzahl, Adjektivformen und Verbformen nach spanischen Regeln; Tippen mit *ñ á é í ó ú ü ¿ ¡*; fehlender Akzent zählt als richtig mit Hinweis, *ñ ≠ n*, *¿ ¡* freiwillig; *¿…?* und *¡…!* stehen beim Satzbau außen |
 | Anhören | ✅ spanische Stimme, **es-ES bevorzugt** (auf dem iPhone z. B. Mónica oder Jorge); andere spanische Stimmen nur als Ersatz mit Hinweis; nie eine nicht-spanische Stimme |
 | Einstieg | ✅ 6 Kapitel, 30 Lektionen, 191 Wörter mit Aussprachehilfe: Spanisch kennenlernen, Leseregeln (1), Erste Wörter (Grüße, Menschen, Familie, Zuhause, Essen, Farben, Zahlen bis 100), Wortarten, Erste Sätze, Leseregeln (2) |
-| A1 bis B2 | ⏳ je eine geplante Lektion („wird gerade geschrieben“) mit den Themen der Stufe |
+| A1 | ✅ 13 Kapitel, 91 Lektionen (57 Grammatik-, 34 Wortlektionen), 750 neue Wörter mit Aussprachehilfe: Kennenlernen, Personen und Verben, Fragen und Verneinung, Familie, Wohnen (*hay*, *estar*, *ser*/*estar*), Einkaufen und Essen, Zeit, Tagesablauf und Freizeit (*gustar*), Stadt und Weg, Gesundheit, Kleidung, Pläne (*poder, querer, tener que, ir a*), Arbeit, Gesamtwiederholung |
+| A2 bis B2 | ⏳ je eine geplante Lektion („wird gerade geschrieben“) mit den Themen der Stufe |
 | Grammatik erklärt | 🧪 2 Platzhalter-Themenseiten: *Aussprache und Lesen* und *Soy und eres* |
 
 Geplante Lektionen werden angezeigt, zählen aber nie als gelernt und erscheinen in keinem Test.
@@ -39,7 +40,8 @@ Geplante Lektionen werden angezeigt, zählen aber nie als gelernt und erscheinen
 | 0 – Grundgerüst | Code übernehmen, Identität ändern, Platzhalter-Inhalt, Build und Tests | ✅ 1.0.0 |
 | 1 – Deutsch und Spanisch-Technik | Oberfläche Deutsch, Umbenennungen (`es`/`de`/`aus`), Artikel *el/la*, Tippen mit *ñ á é í ó ú ü ¿ ¡*, spanische Stimme | ✅ 1.1.0 |
 | 2 – Einstieg | Lektionen mit Leseregeln (1) und (2), Aussprachehilfe für alle Wörter | ✅ 1.2.0 |
-| 3 – A1 · 4 – A2 · 5 – B1 · 6 – B1+ · 7 – B2 | Lektionen und Wortschatz je Stufe, Grammatik und Wörter abwechselnd | offen |
+| 3 – A1 | Lektionen und Wortschatz auf A1-Niveau, Grammatik und Wörter abwechselnd | ✅ 1.3.0 |
+| 4 – A2 · 5 – B1 · 6 – B1+ · 7 – B2 | Lektionen und Wortschatz je Stufe, Grammatik und Wörter abwechselnd | offen |
 | 8 – Grammatik erklärt | rund 60–70 Themenseiten, Farbrollen, Sortierung, Verweise | offen |
 | 9 – Abschluss | Doku mit Forschungsgrundlage, Lehrplan-Übersicht, Testbericht | offen |
 

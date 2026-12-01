@@ -155,8 +155,8 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
       await page.waitForSelector('[data-testid=continue-card]');
     }
     // Stufen, die noch geschrieben werden, zeigen eine geplante Lektion mit Hinweis statt Übungen
-    await go(page, '/lektion/a1-plan');
-    await page.waitForSelector('text=A1 wird gerade geschrieben');
+    await go(page, '/lektion/a2-plan');
+    await page.waitForSelector('text=A2 wird gerade geschrieben');
     assert.equal(await page.locator('text=Diese Lektion wird gerade geschrieben').count(), 1);
     assert.equal(await page.locator('[data-testid=intro]').count(), 0);
     // Unbekannte Adresse
@@ -379,6 +379,22 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
       await page.click('[data-testid=step-next]');
     }
     assert.ok(longWordSeen, 'Wortkarte „restaurante“ nicht gesehen');
+    // Eine A1-Wortlektion mit langen Wörtern („lavavajillas“) und Nomen-Tabelle komplett durchspielen
+    await go(page, '/lektion/a1-k-bad-kueche');
+    await page.waitForSelector('[data-testid=lesson], [data-testid=gate-continue]');
+    if (await page.locator('[data-testid=gate-continue]').count()) await page.click('[data-testid=gate-continue]');
+    await page.waitForSelector('[data-testid=lesson]');
+    let a1Done = false;
+    for (let i = 0; i < 400 && !a1Done; i++) {
+      await noHorizontalScroll(page);
+      if (await page.locator('[data-testid=summary]').count()) a1Done = true;
+      else if (await page.locator('[data-testid=final-passed]').count()) await page.click('[data-testid=to-summary]');
+      else if (await page.locator('[data-testid=block-done]').count()) await page.click('[data-testid=block-next]');
+      else if (await page.locator('[data-testid=exercise]').count()) await answer(page, true);
+      else if (await page.locator('[data-testid=step-next]').count()) await page.click('[data-testid=step-next]');
+      else await page.waitForTimeout(100);
+    }
+    assert.ok(a1Done, 'A1-Lektion: Zusammenfassung nicht erreicht');
     await go(page, '/einstellungen');
     await page.click('[data-testid=font-normal]');
     assert.deepEqual(errors, []);

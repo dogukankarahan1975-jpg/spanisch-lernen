@@ -583,7 +583,7 @@ const verben3 = vocab({
 export const A1_CH12: ChapterDef = {
   id: 'a1-12',
   title: 'Pläne und Wünsche',
-  description: 'Können, dürfen, wollen und müssen – und Pläne mit `ir a` + Infinitiv.',
+  description: 'Können, dürfen, wollen und müssen – und Pläne mit ir a + Infinitiv.',
   topics: [
     { id: 'a1-12-1', title: 'Können und wollen', lessons: [poder, querer] },
     { id: 'a1-12-2', title: 'Müssen und Pläne', lessons: [tenerQue, irAInf] },

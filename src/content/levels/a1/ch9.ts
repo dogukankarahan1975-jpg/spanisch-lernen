@@ -416,7 +416,7 @@ const imperativo = lesson({
     },
     {
       title: 'Mit usted',
-      text: ['Bei `usted` wechselt der Vokal der Endung: -a wird zu -e, -e wird zu -a. Bei `ir` heißt es `vaya`.'],
+      text: ['Bei `usted` wechselt der Vokal am Ende: Aus **a** wird **e**, aus **e** wird **a**. Bei `ir` heißt es `vaya`.'],
       table: {
         head: ['tú', 'usted', 'Deutsch'],
         rows: [
@@ -627,7 +627,7 @@ const kommunikation = vocab({
 export const A1_CH9: ChapterDef = {
   id: 'a1-9',
   title: 'Stadt und Weg',
-  description: '`ir`, `en`, `a` und `de`, Verkehrsmittel und Wegbeschreibungen mit dem Imperativ.',
+  description: 'ir, en, a und de, Verkehrsmittel und Wegbeschreibungen mit dem Imperativ.',
   topics: [
     { id: 'a1-9-1', title: 'In der Stadt unterwegs', lessons: [ir, enADe] },
     { id: 'a1-9-2', title: 'Verkehr und Weg', lessons: [transporte, imperativo] },

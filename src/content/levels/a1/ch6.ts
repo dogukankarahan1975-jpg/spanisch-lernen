@@ -772,7 +772,7 @@ const restaurante = vocab({
 export const A1_CH6: ChapterDef = {
   id: 'a1-6',
   title: 'Einkaufen und Essen',
-  description: 'Höflich bitten, Mengen, Preise, `este` und `ese`, `lo` und `la` – im Laden, am Markt und im Restaurant.',
+  description: 'Höflich bitten, Mengen, Preise, este und ese, lo und la – im Laden, am Markt und im Restaurant.',
   topics: [
     { id: 'a1-6-1', title: 'Im Laden und am Markt', lessons: [queria, cantidades, precios] },
     { id: 'a1-6-2', title: 'Auswählen und bestellen', lessons: [este, loLa] },

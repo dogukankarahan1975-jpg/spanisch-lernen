@@ -498,7 +498,7 @@ const salud = vocab({
 export const A1_CH10: ChapterDef = {
   id: 'a1-10',
   title: 'Körper und Gesundheit',
-  description: 'Körperteile, `me duele`, beim Arzt und in der Apotheke.',
+  description: 'Körperteile, me duele, beim Arzt und in der Apotheke.',
   topics: [
     { id: 'a1-10-1', title: 'Körper und Schmerzen', lessons: [cuerpo, meDuele] },
     { id: 'a1-10-2', title: 'Arzt und Apotheke', lessons: [medico, farmacia] },

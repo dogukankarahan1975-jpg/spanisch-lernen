@@ -414,7 +414,7 @@ const accesorios = vocab({
 export const A1_CH11: ChapterDef = {
   id: 'a1-11',
   title: 'Kleidung',
-  description: 'Kleidung mit `llevar`, Farben, die sich anpassen, und Kleidung kaufen.',
+  description: 'Kleidung mit llevar, Farben, die sich anpassen, und Kleidung kaufen.',
   topics: [{ id: 'a1-11-1', title: 'Kleidung', lessons: [ropa, concordancia, talla] }],
 };
 
