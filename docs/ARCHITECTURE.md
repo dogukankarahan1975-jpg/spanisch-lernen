@@ -134,7 +134,7 @@ Als „bearbeitet“ gilt eine Lektion, die abgeschlossen ist oder in der die Ü
 
 ## Lernstand (`store/`)
 
-`useProgress` (zustand + `persist`) speichert unter dem Schlüssel `ich-lerne-spanisch` in `localStorage`: Einstellungen (`font`, `aussprachehilfe`, `anhoeren`, `tempo` = `normal`/`langsam`, `themenSortierung`), letzte Position, Stand je Lektion (inkl. laufendem Durchgang), Statistik je Wort/Fähigkeit, Fehlerliste (max. 150), Testergebnisse (max. 60), Tagesaktivität (max. 400 Tage) und eine laufende Wiederholung/Test.
+`useProgress` (zustand + `persist`) speichert unter dem Schlüssel `ich-lerne-spanisch` in `localStorage`: Einstellungen (`font`, `aussprachehilfe`, `anhoeren`, `tempo` = `normal`/`langsam`, `themenSortierung`; `readSettings()` prüft sie beim Laden und übernimmt die Namen aus 1.0.0), letzte Position, Stand je Lektion (inkl. laufendem Durchgang), Statistik je Wort/Fähigkeit, Fehlerliste (max. 150), Testergebnisse (max. 60), Tagesaktivität (max. 400 Tage) und eine laufende Wiederholung/Test.
 
 Jede Antwort wird **sofort** gespeichert. Ist der Speicher nicht verfügbar (z. B. privater Modus), zeigt die Startseite eine Warnung.
 

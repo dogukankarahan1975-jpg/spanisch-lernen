@@ -8,7 +8,7 @@ import { buildLessonPlan, PASS_RATIO } from '../src/engine/lessonPlan';
 import { buildReview, buildTest, studiedLessons, type ProgressView } from '../src/engine/sessions';
 import { lessonById, readyIndex, readyLessons, wordById, wordsUpTo } from '../src/content';
 import type { Exercise, Word } from '../src/content/types';
-import { defaultData, useProgress } from '../src/store/progress';
+import { defaultData, readSettings, useProgress } from '../src/store/progress';
 import { makeBackup, parseBackup } from '../src/store/backup';
 import type { LessonProgress } from '../src/store/types';
 
@@ -397,6 +397,20 @@ describe('Sicherung (Export/Import)', () => {
       expect(r.data.lessons['e-hola'].bestScore).toBe(88);
       expect(r.data.items['w:hola'].box).toBe(1);
     }
+  });
+
+  it('übernimmt Einstellungen aus Version 1.0.0 (alte Namen) und verwirft Unbekanntes', () => {
+    const old = { font: 'large', okunus: false, ses: false, sesHizi: 'yavas', konuSira: 'zorluk' };
+    const want = { font: 'large', aussprachehilfe: false, anhoeren: false, tempo: 'langsam', themenSortierung: 'schwierigkeit' };
+    expect(readSettings(old)).toEqual(want);
+    // Die neuen Namen gehen vor; ungültige Werte bekommen den Standard.
+    expect(readSettings({ aussprachehilfe: true, okunus: false, konuSira: 'grup', themenSortierung: 'empfohlen' })).toMatchObject({ aussprachehilfe: true, themenSortierung: 'empfohlen' });
+    expect(readSettings({ font: 'riesig', tempo: 'schnell', konuSira: 'constructor', anhoeren: 'ja' })).toEqual(defaultData().settings);
+    for (const bad of [null, undefined, 'x', 42, []]) expect(readSettings(bad)).toEqual(defaultData().settings);
+    // Auch eine Sicherung aus Version 1.0.0 behält die Wahl.
+    const d = { ...defaultData(T0), settings: old };
+    const r = parseBackup(JSON.stringify({ app: 'ich-lerne-spanisch', format: 1, exportedAt: '', data: d }));
+    expect(r.ok && r.data.settings).toEqual(want);
   });
 
   it('lehnt fremde oder kaputte Dateien mit deutscher Meldung ab', () => {

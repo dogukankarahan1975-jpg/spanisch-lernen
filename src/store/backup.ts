@@ -1,6 +1,6 @@
 // Lernstand sichern (Export) und wiederherstellen (Import) – z. B. beim Handywechsel.
 import type { PersistedData } from './types';
-import { defaultData } from './progress';
+import { defaultData, readSettings } from './progress';
 
 export const BACKUP_APP = 'ich-lerne-spanisch';
 
@@ -41,7 +41,7 @@ export function parseBackup(text: string): { ok: true; data: PersistedData } | {
   const data: PersistedData = {
     ...base,
     ...(d as Partial<PersistedData>),
-    settings: { ...base.settings, ...(isObj(d.settings) ? (d.settings as object) : {}) },
+    settings: readSettings(d.settings),
     mistakes: Array.isArray(d.mistakes) ? (d.mistakes as PersistedData['mistakes']) : [],
     tests: Array.isArray(d.tests) ? (d.tests as PersistedData['tests']) : [],
     days: isObj(d.days) ? (d.days as PersistedData['days']) : {},

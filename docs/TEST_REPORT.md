@@ -8,7 +8,7 @@
 | Prüfung | Befehl | Ergebnis |
 |---|---|---|
 | Typprüfung + Produktions-Build | `npm run build` | ✅ ohne Fehler, eigene Datei je Stufe (`einstieg`, `a1`, `a2`, `b1`, `b1p`, `b2`) und für die Themenseiten, Service Worker mit 24 vorab gespeicherten Dateien |
-| Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 150 / 150 (Inhalt 21, Engine 35, Spanisch-Regeln 54, Anhören 28, Theorie 12) |
+| Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 151 / 151 (Inhalt 21, Engine 36, Spanisch-Regeln 54, Anhören 28, Theorie 12) |
 | Browser-Tests (E2E) | `npm run test:e2e` | ✅ 16 / 16 |
 | Smoke-Test Produktions-Build | Playwright gegen `vite preview` | ✅ Titel „Ich lerne Spanisch“, `lang="de"`, Manifest „Ich lerne Spanisch“ / „Spanisch“ (standalone, `lang: de`, Bereich `/spanisch-lernen/`), Service Worker registriert, Speicherschlüssel `ich-lerne-spanisch`, keine Antwort-Markierungen, keine Konsolenfehler |
 
@@ -39,6 +39,7 @@ Gegenprobe der neuen Formatprüfung: Falsche Schreibungen (*GRA-zias*, *BIEN*, *
 - **Text-Hilfen:** Wortzerlegung mit *¿ ¡* und Farbrollen; Satzbausteine – *¿* und *¡* gehören außen an den Satz (`start`), *?* und *!* ans Ende; **Vergleich beim Tippen:** *está* exakt, *Está* Groß/Klein, *esta* / *Cancion* / *pinguino* Akzent (richtig mit Hinweis), *ano* ≠ *año*, *Espana* ≠ *España*, *n + Tilde* = *ñ*, *¿ ¡* und Satzzeichen freiwillig, Leerzeichen egal; **Suche:** Akzente, *ñ*, *ä/ö/ü/ß*, Markierungen; Überschneidung deutscher Bedeutungen (*guten Tag*, *Mädchen*, aber nicht *Tag/Feiertag*)
 - **Generatoren:** Ablenker ohne überschneidende Bedeutungen und nur aus bekannten Wörtern; Auswahlaufgaben „Was bedeutet dieses Wort?“ und „Wie heißt das auf Spanisch?“; Zuordnungen ohne Wörter gleicher Bedeutung; **Artikel-Übung:** genau zwei Optionen *el / la* in fester Reihenfolge, Lücke *___ mesa*, Übersetzung, nur bei Nomen; Erklärungen für Regel (*-o* meist männlich, *-a* meist weiblich) und Ausnahmen (*el día, la mano, el agua → las aguas*)
 - Lektionsablauf, Wiederholung/Test nur aus Bearbeitetem, Speicher, Sicherung wie in Etappe 0; fremde Sicherungen werden mit deutscher Meldung abgelehnt
+- **Einstellungen aus Version 1.0.0:** die alten Namen (`okunus`, `ses`, `sesHizi: 'yavas'`, `konuSira: 'zorluk'`) werden übernommen – im Speicher und aus einer Sicherung; neue Namen gehen vor; ungültige Werte (`'riesig'`, `'schnell'`, `'constructor'`, `'ja'`) und kaputte Angaben ergeben den Standard
 
 ### Anhören (`tests/speech.test.ts`)
 - **Vorlesetext** (15 Fälle + alle Wörter und Beispielsätze): Artikel + Wort (*la mesa*), Platzhalter „…“ und „___“, Schrägstriche, Klammerzusätze, Hervorhebungen und Farbrollen werden sauber entfernt; *¿ ¡* bleiben für die Satzmelodie erhalten
