@@ -1,9 +1,9 @@
-// Zeigt eine einzelne Übung, prüft die Antwort und gibt Rückmeldung auf Türkisch.
+// Zeigt eine einzelne Übung, prüft die Antwort und gibt Rückmeldung auf Deutsch.
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ChoiceEx, ErrorEx, Exercise, MatchEx, Opt, OrderEx, SpellEx, TrueFalseEx, TypeEx } from '../../content/types';
 import { makeRng, shuffle, deriveSeed } from '../../engine/rng';
 import { compareTyped, normSentence, orderTiles } from '../../engine/text';
-import { Button, ColorSwatch, De, Okunus, Tr, cx } from '../../ui/kit';
+import { Aussprachehilfe, Button, ColorSwatch, De, Es, cx } from '../../ui/kit';
 import { Icon } from '../../ui/Icon';
 import type { AnswerDetail } from '../../store/progress';
 
@@ -24,7 +24,7 @@ interface Result {
   note?: string;
 }
 
-const PRAISE = ['Çok iyi!', 'Doğru!', 'Harika!', 'Aferin!', 'Süper!', 'Tebrikler!', 'Çok güzel!'];
+const PRAISE = ['Sehr gut!', 'Richtig!', 'Super!', 'Toll!', 'Prima!', 'Genau!', 'Klasse!'];
 const E2E = typeof __E2E__ !== 'undefined' && __E2E__;
 
 export function ExerciseView({ ex, mode, willRetry, seed, onChecked, onContinue }: Props) {
@@ -77,12 +77,12 @@ export function ExerciseView({ ex, mode, willRetry, seed, onChecked, onContinue 
 function Question({ text }: { text: string }) {
   return (
     <h2 className="mb-4 text-xl font-bold leading-snug text-ink" data-testid="ex-question">
-      <Tr>{text}</Tr>
+      <De>{text}</De>
     </h2>
   );
 }
 
-function ContextCard({ ctx, showTr }: { ctx: NonNullable<ChoiceEx['ctx']>; showTr: boolean }) {
+function ContextCard({ ctx, showDe }: { ctx: NonNullable<ChoiceEx['ctx']>; showDe: boolean }) {
   return (
     <div className="mb-4 rounded-2xl border border-line bg-surface p-4 shadow-card" data-testid="ex-context">
       {ctx.title && <div className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">{ctx.title}</div>}
@@ -90,7 +90,7 @@ function ContextCard({ ctx, showTr }: { ctx: NonNullable<ChoiceEx['ctx']>; showT
         <div className="space-y-2 text-lg leading-relaxed">
           {ctx.text.map((line, i) => (
             <p key={i}>
-              <De>{line}</De>
+              <Es>{line}</Es>
             </p>
           ))}
         </div>
@@ -101,16 +101,16 @@ function ContextCard({ ctx, showTr }: { ctx: NonNullable<ChoiceEx['ctx']>; showT
             <div key={i} className={cx('flex flex-col', i % 2 ? 'items-end' : 'items-start')}>
               <span className="mb-0.5 text-sm font-semibold text-muted">{d.who}</span>
               <span className={cx('max-w-[90%] rounded-2xl px-4 py-2 text-lg', i % 2 ? 'bg-petrol-soft' : 'bg-sand')}>
-                <De>{d.de}</De>
+                <Es>{d.es}</Es>
               </span>
             </div>
           ))}
         </div>
       )}
-      {showTr && ctx.tr && (
+      {showDe && ctx.de && (
         <div className="mt-3 border-t border-line pt-3 text-ink-soft">
-          <div className="mb-1 text-sm font-bold text-muted">Türkçesi:</div>
-          {ctx.tr.map((t, i) => (
+          <div className="mb-1 text-sm font-bold text-muted">Auf Deutsch:</div>
+          {ctx.de.map((t, i) => (
             <p key={i}>{t}</p>
           ))}
         </div>
@@ -119,24 +119,24 @@ function ContextCard({ ctx, showTr }: { ctx: NonNullable<ChoiceEx['ctx']>; showT
   );
 }
 
-function PromptCard({ de, tr, em, sw, ok }: { de?: string; tr?: string; em?: string; sw?: string; ok?: string }) {
-  if (!de && !tr && !em && !sw) return null;
-  const long = (de ?? '').length > 22 || (de ?? '').split(/\s+/).some((t) => t.length > 12);
+function PromptCard({ es, de, em, sw, aus }: { es?: string; de?: string; em?: string; sw?: string; aus?: string }) {
+  if (!es && !de && !em && !sw) return null;
+  const long = (es ?? '').length > 22 || (es ?? '').split(/\s+/).some((t) => t.length > 12);
   return (
     <div className="mb-5 flex flex-col items-center gap-2 rounded-3xl border border-line bg-surface px-4 py-6 text-center shadow-card [overflow-wrap:anywhere]" data-testid="ex-prompt">
       {em && (
-        <span className="text-6xl leading-none" role="img" aria-label="resim">
+        <span className="text-6xl leading-none" role="img" aria-label="Bild">
           {em}
         </span>
       )}
       {sw && <ColorSwatch color={sw} />}
-      {de && (
+      {es && (
         <div className={cx('font-bold text-ink', long ? 'text-2xl leading-snug' : 'text-3xl')}>
-          <De>{de}</De>
+          <Es>{es}</Es>
         </div>
       )}
-      {de && ok && <Okunus text={ok} className="text-base" />}
-      {tr && <div className="text-xl font-semibold text-ink-soft">“{tr}”</div>}
+      {es && aus && <Aussprachehilfe text={aus} className="text-base" />}
+      {de && <div className="text-xl font-semibold text-ink-soft">„{de}“</div>}
     </div>
   );
 }
@@ -146,12 +146,12 @@ function OptContent({ o, big }: { o: Opt; big?: boolean }) {
     <span className="flex flex-col items-center gap-1">
       {o.em && <span className={big ? 'text-5xl leading-none' : 'text-3xl leading-none'}>{o.em}</span>}
       {o.sw && <ColorSwatch color={o.sw} size={big ? 'md' : 'sm'} />}
-      {o.de && (
+      {o.es && (
         <span className="text-xl font-semibold">
-          <De>{o.de}</De>
+          <Es>{o.es}</Es>
         </span>
       )}
-      {o.tr && <span className="text-lg">{o.tr}</span>}
+      {o.de && <span className="text-lg">{o.de}</span>}
     </span>
   );
 }
@@ -175,14 +175,14 @@ function ChoiceView({ ex, seed, result, onAnswer }: { ex: ChoiceEx; seed: number
     return ex.fixed ? idx : shuffle(idx, makeRng(deriveSeed(seed, ex.id)));
   }, [ex, seed]);
   const [picked, setPicked] = useState<number | null>(null);
-  const visual = ex.opts.every((o) => (o.em || o.sw) && !o.de && !o.tr);
+  const visual = ex.opts.every((o) => (o.em || o.sw) && !o.es && !o.de);
 
   return (
     <div>
       <Question text={ex.q} />
-      {ex.ctx && <ContextCard ctx={ex.ctx} showTr={Boolean(result)} />}
-      <PromptCard de={ex.de} tr={ex.tr} em={ex.em} sw={ex.sw} ok={ex.ok} />
-      <div className={cx(visual ? 'grid grid-cols-3 gap-3' : 'flex flex-col gap-3')} role="group" aria-label="Cevaplar">
+      {ex.ctx && <ContextCard ctx={ex.ctx} showDe={Boolean(result)} />}
+      <PromptCard es={ex.es} de={ex.de} em={ex.em} sw={ex.sw} aus={ex.aus} />
+      <div className={cx(visual ? 'grid grid-cols-3 gap-3' : 'flex flex-col gap-3')} role="group" aria-label="Antworten">
         {order.map((i) => {
           const o = ex.opts[i];
           const isRight = i === ex.a;
@@ -235,20 +235,20 @@ function TrueFalseView({ ex, result, onAnswer }: { ex: TrueFalseEx; result: Resu
         data-correct={E2E && isRight ? '1' : undefined}
       >
         <Icon name={val ? 'check' : 'x'} />
-        {val ? 'Doğru' : 'Yanlış'}
+        {val ? 'Richtig' : 'Falsch'}
       </button>
     );
   };
   return (
     <div>
       <Question text={ex.q} />
-      {ex.ctx && <ContextCard ctx={ex.ctx} showTr={Boolean(result)} />}
+      {ex.ctx && <ContextCard ctx={ex.ctx} showDe={Boolean(result)} />}
       <div className="mb-5 flex flex-col items-center gap-3 rounded-3xl border border-line bg-surface px-4 py-6 text-center shadow-card" data-testid="ex-prompt">
         {ex.em && <span className="text-6xl leading-none">{ex.em}</span>}
         {ex.sw && <ColorSwatch color={ex.sw} />}
-        {ex.tr && <div className="text-lg text-ink-soft">“{ex.tr}”</div>}
+        {ex.de && <div className="text-lg text-ink-soft">„{ex.de}“</div>}
         <div className="text-3xl font-bold">
-          <De>{ex.de}</De>
+          <Es>{ex.es}</Es>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -330,14 +330,14 @@ function MatchView({ ex, seed, result, onDone }: { ex: MatchEx; seed: number; re
     <div>
       <Question text={ex.q} />
       <p className="mb-4 text-ink-soft">
-        {ex.pairs.some((p) => p.r.em || p.r.sw) ? 'Önce soldan bir kelimeye, sonra sağdan doğru resme dokun.' : 'Önce soldan bir kelimeye, sonra sağdan eşine dokun.'}
+        {ex.pairs.some((p) => p.r.em || p.r.sw) ? 'Tippe zuerst links auf ein Wort, dann rechts auf das passende Bild.' : 'Tippe zuerst links auf ein Wort, dann rechts auf das passende Gegenstück.'}
       </p>
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-3">{left.map((i) => cell('l', i))}</div>
         <div className="flex flex-col gap-3">{right.map((i) => cell('r', i))}</div>
       </div>
       <p className="mt-4 text-center text-muted" aria-live="polite">
-        {matched.length} / {ex.pairs.length} eşleşme
+        {matched.length} / {ex.pairs.length} Paare gefunden
       </p>
     </div>
   );
@@ -346,7 +346,7 @@ function MatchView({ ex, seed, result, onDone }: { ex: MatchEx; seed: number; re
 // ---------------- Satzbausteine ----------------
 
 function OrderView({ ex, seed, result, onAnswer }: { ex: OrderEx; seed: number; result: Result | null; onAnswer: (ok: boolean) => void }) {
-  const { tiles, end } = useMemo(() => orderTiles(ex.de), [ex]);
+  const { tiles, start, end } = useMemo(() => orderTiles(ex.es), [ex]);
   const all = useMemo(() => {
     const items = [...tiles.map((t, i) => ({ id: i, t })), ...(ex.extra ?? []).map((t, j) => ({ id: 100 + j, t }))];
     const rng = makeRng(deriveSeed(seed, ex.id));
@@ -362,7 +362,7 @@ function OrderView({ ex, seed, result, onAnswer }: { ex: OrderEx; seed: number; 
     <div>
       <Question text={ex.q} />
       <div className="mb-4 rounded-2xl bg-sand px-4 py-3 text-lg">
-        <span className="text-sm font-semibold text-muted">Anlamı: </span>“{ex.tr}”
+        <span className="text-sm font-semibold text-muted">Bedeutung: </span>„{ex.de}“
       </div>
       <div
         className={cx(
@@ -372,7 +372,13 @@ function OrderView({ ex, seed, result, onAnswer }: { ex: OrderEx; seed: number; 
         data-testid="order-answer"
         data-solution={E2E ? `${tiles.join('|')}` : undefined}
       >
-        {picked.length === 0 && <span className="text-muted">Kelimelere sırayla dokun…</span>}
+        {picked.length === 0 && <span className="text-muted">Tippe die Wörter der Reihe nach an …</span>}
+        {/* ¿ und ¡ gehören außen an den Satz: Sie stehen fest am Anfang und sind kein Baustein. */}
+        {picked.length > 0 && start && (
+          <span className="text-lg font-bold" lang="es" data-testid="order-start">
+            {start}
+          </span>
+        )}
         {picked.map((id) => (
           <button
             key={id}
@@ -408,7 +414,7 @@ function OrderView({ ex, seed, result, onAnswer }: { ex: OrderEx; seed: number; 
       {!result && (
         <div className="mt-6 flex gap-3">
           <Button variant="secondary" size="md" full={false} className="flex-1" disabled={!picked.length} onClick={() => setPicked([])}>
-            Temizle
+            Leeren
           </Button>
           <Button
             size="md"
@@ -416,13 +422,13 @@ function OrderView({ ex, seed, result, onAnswer }: { ex: OrderEx; seed: number; 
             className="flex-[2]"
             disabled={!canCheck}
             onClick={() => {
-              const given = normSentence(`${text(picked)}${end}`);
-              const ok = [ex.de, ...(ex.alt ?? [])].some((s) => normSentence(s) === given);
+              const given = normSentence(`${start}${text(picked)}${end}`);
+              const ok = [ex.es, ...(ex.alt ?? [])].some((s) => normSentence(s) === given);
               onAnswer(ok);
             }}
             testId="check"
           >
-            Kontrol et
+            Prüfen
           </Button>
         </div>
       )}
@@ -433,21 +439,21 @@ function OrderView({ ex, seed, result, onAnswer }: { ex: OrderEx; seed: number; 
 // ---------------- Fehler finden ----------------
 
 export function correctedSentence(ex: ErrorEx): string {
-  return ex.de
+  return ex.es
     .split(' ')
     .map((t, i) => (i === ex.wrong ? t.replace(/^[^.,!?]+/, `{${ex.fix}}`) : t))
     .join(' ');
 }
 
 function ErrorView({ ex, result, onAnswer }: { ex: ErrorEx; result: Result | null; onAnswer: (ok: boolean) => void }) {
-  const tokens = ex.de.split(' ');
+  const tokens = ex.es.split(' ');
   const [picked, setPicked] = useState<number | null>(null);
   return (
     <div>
       <Question text={ex.q} />
-      {ex.tr && (
+      {ex.de && (
         <div className="mb-4 rounded-2xl bg-sand px-4 py-3 text-lg">
-          <span className="text-sm font-semibold text-muted">Anlamı: </span>“{ex.tr}”
+          <span className="text-sm font-semibold text-muted">Bedeutung: </span>„{ex.de}“
         </div>
       )}
       <div className="flex flex-wrap justify-center gap-2 rounded-3xl border border-line bg-surface p-5 shadow-card">
@@ -497,7 +503,7 @@ function SpellView({ ex, seed, result, onAnswer }: { ex: SpellEx; seed: number; 
       <Question text={ex.q} />
       <div className="mb-5 flex flex-col items-center gap-2 rounded-3xl border border-line bg-surface px-4 py-5 text-center shadow-card">
         {ex.em && <span className="text-6xl leading-none">{ex.em}</span>}
-        <div className="text-xl font-semibold text-ink-soft">“{ex.tr}”</div>
+        <div className="text-xl font-semibold text-ink-soft">„{ex.de}“</div>
       </div>
       <div className="mb-5 flex min-h-16 flex-wrap items-center justify-center gap-1.5" data-testid="spell-answer" data-solution={E2E ? ex.word : undefined}>
         {letters.map((_, i) => {
@@ -542,10 +548,10 @@ function SpellView({ ex, seed, result, onAnswer }: { ex: SpellEx; seed: number; 
       {!result && (
         <div className="mt-6 flex gap-3">
           <Button variant="secondary" size="md" full={false} className="flex-1" disabled={!picked.length} onClick={() => setPicked([])}>
-            Temizle
+            Leeren
           </Button>
           <Button size="md" full={false} className="flex-[2]" disabled={picked.length < letters.length} onClick={() => onAnswer(word === ex.word)} testId="check">
-            Kontrol et
+            Prüfen
           </Button>
         </div>
       )}
@@ -555,10 +561,13 @@ function SpellView({ ex, seed, result, onAnswer }: { ex: SpellEx; seed: number; 
 
 // ---------------- Tippen ----------------
 
-const SPECIAL = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
+/** Sondertasten für Spanisch; mit „⇧“ kommen die Großbuchstaben. */
+const SPECIAL = ['ñ', 'á', 'é', 'í', 'ó', 'ú', 'ü', '¿', '¡'];
+const UPPER: Record<string, string> = { ñ: 'Ñ', á: 'Á', é: 'É', í: 'Í', ó: 'Ó', ú: 'Ú', ü: 'Ü' };
 
 function TypeView({ ex, result, onAnswer }: { ex: TypeEx; result: Result | null; onAnswer: (ok: boolean, note?: string) => void }) {
   const [val, setVal] = useState('');
+  const [upper, setUpper] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const check = () => {
     let best: ReturnType<typeof compareTyped> = 'wrong';
@@ -571,8 +580,8 @@ function TypeView({ ex, result, onAnswer }: { ex: TypeEx; result: Result | null;
       if (r !== 'wrong' && best === 'wrong') best = r;
     }
     if (best === 'exact') onAnswer(true);
-    else if (best === 'case') onAnswer(true, `Küçük bir not: doğrusu "${ex.answers[0]}". Almancada isimler büyük harfle başlar.`);
-    else if (best === 'umlaut') onAnswer(true, `Küçük bir not: doğrusu "${ex.answers[0]}" (ä, ö, ü, ß harflerine dikkat).`);
+    else if (best === 'case') onAnswer(true, `Kleiner Hinweis: Richtig geschrieben heißt es „${ex.answers[0]}“ (Groß- und Kleinschreibung).`);
+    else if (best === 'accent') onAnswer(true, `Richtig! Achte auf den Akzent: „${ex.answers[0]}“.`);
     else onAnswer(false);
   };
   const insert = (c: string) => {
@@ -590,7 +599,7 @@ function TypeView({ ex, result, onAnswer }: { ex: TypeEx; result: Result | null;
   return (
     <div>
       <Question text={ex.q} />
-      <PromptCard de={ex.de} tr={ex.tr} em={ex.em} />
+      <PromptCard es={ex.es} de={ex.de} em={ex.em} />
       <input
         ref={input}
         value={val}
@@ -606,22 +615,35 @@ function TypeView({ ex, result, onAnswer }: { ex: TypeEx; result: Result | null;
           if (e.key === 'Enter' && val.trim() && !result) check();
         }}
         className="w-full rounded-2xl border-2 border-petrol/30 bg-surface px-4 py-3 text-2xl font-semibold outline-none focus:border-petrol"
-        placeholder="Buraya yaz…"
+        placeholder="Hier schreiben …"
         data-testid="type-input"
         data-solution={E2E ? ex.answers[0] : undefined}
       />
       {!result && (
         <>
-          <div className="mt-3 flex flex-wrap gap-2" aria-label="Özel harfler">
-            {SPECIAL.map((c) => (
-              <button key={c} type="button" onClick={() => insert(c)} className="h-12 min-w-12 rounded-xl border-2 border-line bg-surface px-3 text-xl font-bold active:bg-petrol-soft" lang="es">
-                {c}
-              </button>
-            ))}
+          <div className="mt-3 flex flex-wrap gap-2" aria-label="Sonderzeichen" data-testid="special-keys">
+            {SPECIAL.map((c) => {
+              const ch = upper ? (UPPER[c] ?? c) : c;
+              return (
+                <button key={c} type="button" onClick={() => insert(ch)} className="h-12 min-w-12 rounded-xl border-2 border-line bg-surface px-3 text-xl font-bold active:bg-petrol-soft" lang="es" data-testid="special-key">
+                  {ch}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setUpper((u) => !u)}
+              aria-pressed={upper}
+              aria-label="Großbuchstaben"
+              className={cx('h-12 min-w-12 rounded-xl border-2 px-3 text-xl font-bold', upper ? 'border-petrol bg-petrol text-white' : 'border-line bg-surface active:bg-petrol-soft')}
+              data-testid="special-shift"
+            >
+              ⇧
+            </button>
           </div>
           <div className="mt-6">
             <Button disabled={!val.trim()} onClick={check} testId="check">
-              Kontrol et
+              Prüfen
             </Button>
           </div>
         </>
@@ -645,34 +667,34 @@ function Feedback({ ex, result, mode, willRetry, seed, onContinue }: { ex: Exerc
       break;
     }
     case 'tf':
-      answer = <span className="font-bold">{ex.a ? 'Doğru' : 'Yanlış'}</span>;
+      answer = <span className="font-bold">{ex.a ? 'Richtig' : 'Falsch'}</span>;
       break;
     case 'order':
       answer = (
         <span className="text-lg font-semibold">
-          <De>{ex.de}</De>
+          <Es>{ex.es}</Es>
         </span>
       );
       break;
     case 'error':
       answer = (
         <span className="text-lg font-semibold">
-          <De>{correctedSentence(ex)}</De>
+          <Es>{correctedSentence(ex)}</Es>
         </span>
       );
-      trans = ex.tr;
+      trans = ex.de;
       break;
     case 'spell':
       answer = (
         <span className="text-xl font-bold">
-          <De>{ex.word}</De>
+          <Es>{ex.word}</Es>
         </span>
       );
       break;
     case 'type':
       answer = (
         <span className="text-xl font-bold">
-          <De>{ex.answers[0]}</De>
+          <Es>{ex.answers[0]}</Es>
         </span>
       );
       break;
@@ -684,13 +706,13 @@ function Feedback({ ex, result, mode, willRetry, seed, onContinue }: { ex: Exerc
   const title =
     ex.kind === 'match'
       ? ok
-        ? `${praise} Hepsini doğru eşleştirdin.`
-        : 'Hepsini eşleştirdin. Bazılarında zorlandın; onları tekrar göreceğiz.'
+        ? `${praise} Alles richtig zugeordnet.`
+        : 'Alles zugeordnet. Bei einigen war es schwierig – die üben wir noch einmal.'
       : ok
         ? praise
         : mode === 'test'
-          ? 'Bu sefer olmadı.'
-          : 'Tekrar deneyelim.';
+          ? 'Diesmal leider nicht.'
+          : 'Das üben wir noch einmal.';
 
   return (
     <div
@@ -708,26 +730,26 @@ function Feedback({ ex, result, mode, willRetry, seed, onContinue }: { ex: Exerc
         <div className="max-h-[38dvh] space-y-2 overflow-y-auto pb-1 text-ink">
           {!ok && answer && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-ink-soft">Doğru cevap:</span>
+              <span className="font-semibold text-ink-soft">Richtige Antwort:</span>
               {answer}
             </div>
           )}
           {result.note && <p className="text-ink-soft">{result.note}</p>}
           {ex.why && (
             <p className="leading-relaxed">
-              <Tr>{ex.why}</Tr>
+              <De>{ex.why}</De>
             </p>
           )}
           {trans && (
             <p className="text-ink-soft">
-              <span className="font-semibold">Türkçesi:</span> {trans}
+              <span className="font-semibold">Auf Deutsch:</span> {trans}
             </p>
           )}
-          {!ok && willRetry && <p className="text-ink-soft">Bu soruyu biraz sonra tekrar soracağım.</p>}
+          {!ok && willRetry && <p className="text-ink-soft">Diese Frage kommt gleich noch einmal.</p>}
         </div>
         <div className="pt-3">
           <Button onClick={onContinue} variant={ok ? 'primary' : 'primary'} iconRight="next" testId="continue">
-            Devam et
+            Weiter
           </Button>
         </div>
       </div>

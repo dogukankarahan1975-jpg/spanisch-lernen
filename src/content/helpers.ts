@@ -1,5 +1,5 @@
 // Kleine Helfer, damit Lektionen kompakt und gut lesbar geschrieben werden können.
-// Alle Aufgabenstellungen (q) sind türkisch, alle `de`-Texte deutsch.
+// Alle Aufgabenstellungen (q) sind deutsch, alle `es`-Texte spanisch.
 import type {
   Article,
   ChoiceEx,
@@ -15,110 +15,110 @@ import type {
   WordInput,
 } from './types';
 
-type WordExtra = Partial<Omit<WordInput, 'id' | 'de' | 'tr' | 'pos' | 'art'>>;
+type WordExtra = Partial<Omit<WordInput, 'id' | 'es' | 'de' | 'pos' | 'art'>>;
 
-export const noun = (id: string, art: Article, de: string, tr: string, x: WordExtra = {}): WordInput => ({
+export const noun = (id: string, art: Article, es: string, de: string, x: WordExtra = {}): WordInput => ({
   id,
-  de,
+  es,
   art,
-  tr,
+  de,
   pos: 'noun',
   ...x,
 });
-export const verb = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'verb', ...x });
-export const adj = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'adj', ...x });
-export const phrase = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'phrase', ...x });
-export const num = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'num', ...x });
-export const pron = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'pron', ...x });
-export const adv = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'adv', ...x });
-export const other = (id: string, de: string, tr: string, x: WordExtra = {}): WordInput => ({ id, de, tr, pos: 'other', ...x });
+export const verb = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'verb', ...x });
+export const adj = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'adj', ...x });
+export const phrase = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'phrase', ...x });
+export const num = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'num', ...x });
+export const pron = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'pron', ...x });
+export const adv = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'adv', ...x });
+export const other = (id: string, es: string, de: string, x: WordExtra = {}): WordInput => ({ id, es, de, pos: 'other', ...x });
 
 type More<T> = Partial<Omit<T, 'kind'>>;
 type Draft<T> = Omit<T, 'id' | 'tests'> & { tests?: string[] };
 
-const de = (s: string): Opt => ({ de: s });
-const tr = (s: string): Opt => ({ tr: s });
+const optEs = (s: string): Opt => ({ es: s });
+const optDe = (s: string): Opt => ({ de: s });
 
-/** Deutscher Satz/Wort → türkische Bedeutung wählen. */
-export function meaning(deText: string, optsTr: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
-  const isWord = !/\s/.test(deText.trim()) || deText.length < 14;
-  return { kind: 'choice', q: isWord ? 'Bu ne demek?' : 'Bu cümle ne demek?', de: deText, opts: optsTr.map(tr), a, tier: 2, ...more };
+/** Spanischer Satz/Wort → deutsche Bedeutung wählen. */
+export function meaning(esText: string, optsDe: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
+  const isWord = !/\s/.test(esText.trim()) || esText.length < 14;
+  return { kind: 'choice', q: isWord ? 'Was bedeutet das?' : 'Was bedeutet dieser Satz?', es: esText, opts: optsDe.map(optDe), a, tier: 2, ...more };
 }
 
-/** Türkischer Satz → richtigen deutschen Satz wählen. */
-export function translate(trText: string, optsDe: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
-  return { kind: 'choice', q: 'Almancası hangisi?', tr: trText, opts: optsDe.map(de), a, tier: 2, ...more };
+/** Deutscher Satz → richtigen spanischen Satz wählen. */
+export function translate(deText: string, optsEs: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
+  return { kind: 'choice', q: 'Wie heißt das auf Spanisch?', de: deText, opts: optsEs.map(optEs), a, tier: 2, ...more };
 }
 
 /** Lückentext: fehlendes Wort wählen. `trans` = Übersetzung des ganzen Satzes. */
-export function gap(deText: string, optsDe: string[], a = 0, trans?: string, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
-  return { kind: 'choice', q: 'Boşluğa hangi kelime gelir?', de: deText, opts: optsDe.map(de), a, trans, tier: 2, ...more };
+export function gap(esText: string, optsEs: string[], a = 0, trans?: string, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
+  return { kind: 'choice', q: 'Welches Wort passt in die Lücke?', es: esText, opts: optsEs.map(optEs), a, trans, tier: 2, ...more };
 }
 
-/** Situation (türkisch beschrieben) → passenden deutschen Satz wählen. */
-export function situation(q: string, optsDe: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
-  return { kind: 'choice', q, opts: optsDe.map(de), a, tier: 2, ...more };
+/** Situation (deutsch beschrieben) → passenden spanischen Satz wählen. */
+export function situation(q: string, optsEs: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
+  return { kind: 'choice', q, opts: optsEs.map(optEs), a, tier: 2, ...more };
 }
 
 /** Zwei (oder mehr) Sätze vergleichen: Welcher ist richtig? */
-export function compare(optsDe: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
-  return { kind: 'choice', q: 'Hangi cümle doğru?', opts: optsDe.map(de), a, tier: 2, ...more };
+export function compare(optsEs: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
+  return { kind: 'choice', q: 'Welcher Satz ist richtig?', opts: optsEs.map(optEs), a, tier: 2, ...more };
 }
 
 /** Satz korrigieren: falscher Satz wird gezeigt, richtige Version wählen. */
-export function fix(wrongDe: string, optsDe: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
+export function fix(wrongEs: string, optsEs: string[], a = 0, more: More<ChoiceEx> = {}): Draft<ChoiceEx> {
   return {
     kind: 'choice',
-    q: 'Bu cümlede bir hata var. Doğrusu hangisi?',
-    de: wrongDe,
-    opts: optsDe.map(de),
+    q: 'In diesem Satz ist ein Fehler. Welcher Satz ist richtig?',
+    es: wrongEs,
+    opts: optsEs.map(optEs),
     a,
     tier: 3,
     ...more,
   };
 }
 
-/** Freie Auswahlaufgabe. Strings in `opts` sind deutsch, außer `lang: 'tr'`. */
+/** Freie Auswahlaufgabe. Strings in `opts` sind spanisch, außer `lang: 'de'`. */
 export function pick(
   q: string,
   opts: (string | Opt)[],
   a = 0,
-  more: More<ChoiceEx> & { lang?: 'de' | 'tr' } = {},
+  more: More<ChoiceEx> & { lang?: 'es' | 'de' } = {},
 ): Draft<ChoiceEx> {
-  const { lang = 'de', ...rest } = more;
-  const conv = (o: string | Opt): Opt => (typeof o === 'string' ? (lang === 'tr' ? tr(o) : de(o)) : o);
+  const { lang = 'es', ...rest } = more;
+  const conv = (o: string | Opt): Opt => (typeof o === 'string' ? (lang === 'de' ? optDe(o) : optEs(o)) : o);
   return { kind: 'choice', q, opts: opts.map(conv), a, tier: 2, ...rest };
 }
 
 /** Satzbausteine ordnen. */
-export function order(deText: string, trText: string, more: More<OrderEx> = {}): Draft<OrderEx> {
-  return { kind: 'order', q: 'Kelimeleri doğru sıraya koy.', de: deText, tr: trText, tier: 3, ...more };
+export function order(esText: string, deText: string, more: More<OrderEx> = {}): Draft<OrderEx> {
+  return { kind: 'order', q: 'Bring die Wörter in die richtige Reihenfolge.', es: esText, de: deText, tier: 3, ...more };
 }
 
 /** Fehler erkennen: falsches Wort antippen. */
-export function err(deText: string, wrong: number, fixWord: string, trText?: string, why?: string): Draft<ErrorEx> {
-  return { kind: 'error', q: 'Bu cümlede bir kelime yanlış. Yanlış kelimeye dokun.', de: deText, wrong, fix: fixWord, tr: trText, why, tier: 3 };
+export function err(esText: string, wrong: number, fixWord: string, deText?: string, why?: string): Draft<ErrorEx> {
+  return { kind: 'error', q: 'In diesem Satz ist ein Wort falsch. Tippe es an.', es: esText, wrong, fix: fixWord, de: deText, why, tier: 3 };
 }
 
 /** Richtig oder falsch? */
-export function tf(deText: string, a: boolean, ref: { em?: string; tr?: string; sw?: string; ctx?: Context }, more: More<TrueFalseEx> = {}): Draft<TrueFalseEx> {
-  return { kind: 'tf', q: ref.tr ? 'Almanca cümle bu anlama mı geliyor?' : 'Doğru mu, yanlış mı?', de: deText, a, ...ref, tier: 1, ...more };
+export function tf(esText: string, a: boolean, ref: { em?: string; de?: string; sw?: string; ctx?: Context }, more: More<TrueFalseEx> = {}): Draft<TrueFalseEx> {
+  return { kind: 'tf', q: ref.de ? 'Bedeutet der spanische Satz das?' : 'Richtig oder falsch?', es: esText, a, ...ref, tier: 1, ...more };
 }
 
-/** Paare zuordnen. Strings: links deutsch, rechts türkisch. */
+/** Paare zuordnen. Strings: links spanisch, rechts deutsch. */
 export function match(q: string, pairs: [string | Opt, string | Opt][], more: More<MatchEx> = {}): Draft<MatchEx> {
   return {
     kind: 'match',
     q,
-    pairs: pairs.map(([l, r]) => ({ l: typeof l === 'string' ? de(l) : l, r: typeof r === 'string' ? tr(r) : r })),
+    pairs: pairs.map(([l, r]) => ({ l: typeof l === 'string' ? optEs(l) : l, r: typeof r === 'string' ? optDe(r) : r })),
     tier: 2,
     ...more,
   };
 }
 
 /** Wort aus Buchstaben bauen. */
-export function spell(word: string, trText: string, em?: string, more: More<SpellEx> = {}): Draft<SpellEx> {
-  return { kind: 'spell', q: 'Harfleri sırayla seçerek kelimeyi yaz.', word, tr: trText, em, tier: 3, ...more };
+export function spell(word: string, deText: string, em?: string, more: More<SpellEx> = {}): Draft<SpellEx> {
+  return { kind: 'spell', q: 'Tippe die Buchstaben in der richtigen Reihenfolge an.', word, de: deText, em, tier: 3, ...more };
 }
 
 /** Wort eintippen. */
@@ -126,18 +126,18 @@ export function typeIn(q: string, answers: string[], more: More<TypeEx> = {}): D
   return { kind: 'type', q, answers, tier: 3, ...more };
 }
 
-/** Lesetext/Dialog mit mehreren Fragen (jede Frage wird eine eigene Aufgabe mit demselben Text). */
+/** Lesetext/Dialog mit mehreren Fragen (jede Frage wird eine eigene Aufgabe mit demselben Text). Optionen sind deutsch, außer `lang: 'es'`. */
 export function read(
   ctx: Context,
-  questions: { q: string; de?: string; opts: (string | Opt)[]; a: number; lang?: 'de' | 'tr'; why?: string }[],
+  questions: { q: string; es?: string; opts: (string | Opt)[]; a: number; lang?: 'es' | 'de'; why?: string }[],
   more: More<ChoiceEx> = {},
 ): Draft<ChoiceEx>[] {
   return questions.map((qq) => {
-    const conv = (o: string | Opt): Opt => (typeof o === 'string' ? (qq.lang === 'de' ? de(o) : tr(o)) : o);
+    const conv = (o: string | Opt): Opt => (typeof o === 'string' ? (qq.lang === 'es' ? optEs(o) : optDe(o)) : o);
     return {
       kind: 'choice' as const,
       q: qq.q,
-      de: qq.de,
+      es: qq.es,
       ctx,
       opts: qq.opts.map(conv),
       a: qq.a,

@@ -1,4 +1,4 @@
-// Auswertungen des Lernstands für die Anzeige (Startseite, Kursübersicht, Öğrendiklerim).
+// Auswertungen des Lernstands für die Anzeige (Startseite, Kursübersicht, Mein Lernstand).
 import type { Lesson, LessonEntry } from '../content/types';
 import { isReady } from '../content/types';
 import { lessonById, lessonsOfChapter, lessonsOfLevel, lessonsOfTopic, readyIndex, readyLessons } from '../content';
@@ -36,7 +36,7 @@ export const chapterProgress = (id: string, lessons: Record<string, LessonProgre
 export const topicProgress = (id: string, lessons: Record<string, LessonProgress>) => groupProgress(lessonsOfTopic(id), lessons);
 export const courseProgress = (lessons: Record<string, LessonProgress>) => groupProgress(readyLessons, lessons);
 
-/** Welche Lektion soll "Dersime devam et" öffnen? */
+/** Welche Lektion soll „Weiterlernen“ öffnen? */
 export function continueTarget(s: Pick<PersistedData, 'last' | 'lessons'>): { lesson: Lesson; mode: 'resume' | 'start' } | null {
   const lastId = s.last?.lessonId;
   const last = lastId ? lessonById.get(lastId) : undefined;
@@ -86,7 +86,7 @@ export function lessonDue(lesson: Lesson, s: Pick<PersistedData, 'items'>, now: 
   return n;
 }
 
-/** Hat die Lernerin schon etwas, das sie wiederholen oder testen kann? */
+/** Gibt es schon etwas, das man wiederholen oder testen kann? */
 export function hasStudied(s: Pick<PersistedData, 'lessons'>): boolean {
   return studiedLessons(s).length > 0;
 }
@@ -98,14 +98,14 @@ export function openMistakes(s: Pick<PersistedData, 'mistakes'>): number {
 /** Aktivität der letzten n Tage (älteste zuerst). */
 export function lastDays(s: Pick<PersistedData, 'days'>, n: number, now: number): { key: string; label: string; a: number; c: number }[] {
   const out: { key: string; label: string; a: number; c: number }[] = [];
-  const names = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  const names = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
   for (let i = n - 1; i >= 0; i--) {
     const d = new Date(now);
     d.setHours(12, 0, 0, 0);
     d.setDate(d.getDate() - i);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const v = s.days[key];
-    out.push({ key, label: i === 0 ? 'Bugün' : names[d.getDay()], a: v?.a ?? 0, c: v?.c ?? 0 });
+    out.push({ key, label: i === 0 ? 'Heute' : names[d.getDay()], a: v?.a ?? 0, c: v?.c ?? 0 });
   }
   return out;
 }

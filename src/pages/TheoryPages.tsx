@@ -1,7 +1,7 @@
-// Theoriebereich „Konu anlatımı“: Themenliste und ausführliche Themenseiten.
+// Theoriebereich „Grammatik erklärt“: Themenliste und ausführliche Themenseiten.
 import { useEffect, useMemo, useState } from 'react';
 import { paths } from '../router';
-import { Button, Card, cx, De, InfoBox, Page, Pill, RoleLegend, TopBar, Tr } from '../ui/kit';
+import { Button, Card, cx, Es, InfoBox, Page, Pill, RoleLegend, TopBar, De } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { SpeakButton } from '../ui/Speak';
 import { speechText } from '../ui/speech';
@@ -9,7 +9,7 @@ import { ExplainTable } from '../components/ExplainTable';
 import { entryById } from '../content';
 import { loadTheory, sortTopics, theoryCached, THEORY_CATS, THEORY_LEVELS, type TheoryBlock, type TheoryExample, type TheorySort, type TheoryTopic } from '../content/theory';
 import { useProgress } from '../store/progress';
-import { rolesIn } from '../engine/text';
+import { foldText, rolesIn } from '../engine/text';
 
 /** Lädt die Themenseiten (eigenes Paket) und merkt sie sich. */
 export function useTheory(): { topics: TheoryTopic[] | null; error: boolean } {
@@ -32,64 +32,54 @@ export function useTheory(): { topics: TheoryTopic[] | null; error: boolean } {
 function Loading({ error }: { error: boolean }) {
   return (
     <p className="py-10 text-center text-lg text-muted" data-testid="theory-loading">
-      {error ? 'Konular yüklenemedi. İnternet bağlantını kontrol edip sayfayı yeniden aç.' : 'Konular yükleniyor …'}
+      {error ? 'Die Themen konnten nicht geladen werden. Prüfe deine Internetverbindung und öffne die Seite neu.' : 'Themen werden geladen …'}
     </p>
   );
 }
 
-const norm = (s: string) =>
-  s
-    .toLocaleLowerCase('tr')
-    .replace(/[`*{}[\]]/g, '')
-    .replace(/ä/g, 'a')
-    .replace(/ö/g, 'o')
-    .replace(/ü/g, 'u')
-    .replace(/ß/g, 'ss')
-    .replace(/[ıi̇]/g, 'i')
-    .replace(/ş/g, 's')
-    .replace(/ç/g, 'c')
-    .replace(/ğ/g, 'g');
+/** Suche: Groß/Klein, Akzente, ñ und ä/ö/ü/ß werden angeglichen. */
+const norm = foldText;
 
 // ---------------- Themenliste ----------------
 
 /** Die drei Reihenfolgen der Themenliste (Knöpfe oben auf der Liste). */
 const SORTS: { id: TheorySort; label: string; long: string; hint: string }[] = [
-  { id: 'onerilen', label: 'Önerilen', long: 'Önerilen sıra', hint: 'Konular birbirinin üzerine kurulur. 1. konudan başla ve sırayla oku. Sıra, derslerin sırasına uyar.' },
-  { id: 'zorluk', label: 'Zorluk', long: 'Zorluk sırası', hint: 'En kolaydan en zora: Başlangıç, A1, A2, B1, B1+, B2.' },
-  { id: 'grup', label: 'Gruplar', long: 'Konu grupları', hint: 'Aynı türden konular bir arada: cümle yapısı, zamanlar, fiiller …' },
+  { id: 'empfohlen', label: 'Empfohlen', long: 'Empfohlene Reihenfolge', hint: 'Die Themen bauen aufeinander auf. Fang mit Thema 1 an und lies der Reihe nach. Die Reihenfolge passt zu den Lektionen.' },
+  { id: 'schwierigkeit', label: 'Schwierigkeit', long: 'Nach Schwierigkeit', hint: 'Vom leichtesten zum schwersten Thema: Einstieg, A1, A2, B1, B1+, B2.' },
+  { id: 'gruppen', label: 'Gruppen', long: 'Nach Gruppen', hint: 'Gleichartige Themen stehen zusammen: Satzbau, Zeiten, Verben …' },
 ];
 
-/** Kurze Beschreibung jeder Stufe (Ansicht „Zorluk“). */
+/** Kurze Beschreibung jeder Stufe (Ansicht „Schwierigkeit“). */
 const LEVEL_TEXT: Record<TheoryTopic['level'], string> = {
-  Einstieg: 'En kolay konular: okumak ve saymak.',
-  A1: 'İlk cümleler: şimdiki zaman, sorular, olumsuzluk, modal fiiller.',
-  A2: 'Geçmiş zaman, hâller, edatlar ve ilk yan cümleler.',
-  B1: 'Uzun cümleler, diğer zamanlar, kibar dil, edilgen çatı.',
-  'B1+': 'B1\'i pekiştirmek: Genitiv, lassen, iki parçalı bağlaçlar.',
-  B2: 'En zor konular: resmî dil ve haber dili.',
+  Einstieg: 'Die leichtesten Themen: lesen, sprechen, zählen.',
+  A1: 'Erste Sätze: Präsens, Fragen, Verneinung, ser und estar.',
+  A2: 'Vergangenheit, Objektpronomen, Vergleiche und erste Nebensätze.',
+  B1: 'Lange Sätze, Subjuntivo, Condicional und höfliche Sprache.',
+  'B1+': 'B1 festigen: Subjuntivo imperfecto, si-Sätze, ser und estar vertieft.',
+  B2: 'Die schwersten Themen: Amtssprache und Nachrichtensprache.',
 };
 
 /** Gewählte Reihenfolge (in den Einstellungen gespeichert, damit sie beim nächsten Öffnen gleich bleibt). */
 function useTheorySort(): TheorySort {
-  return useProgress((s) => s.settings.konuSira) ?? 'onerilen';
+  return useProgress((s) => s.settings.themenSortierung) ?? 'empfohlen';
 }
 
 function SortSwitch({ sort }: { sort: TheorySort }) {
   const setSettings = useProgress((s) => s.setSettings);
   return (
     <div className="mt-4">
-      <div className="mb-2 text-sm font-bold text-muted" id="konu-sira">
-        Sıralama
+      <div className="mb-2 text-sm font-bold text-muted" id="themen-sortierung">
+        Sortieren
       </div>
       {/* Nebeneinander, solange es passt; bei großer Schrift untereinander (nie mitten im Wort umbrechen). */}
-      <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="konu-sira">
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="themen-sortierung">
         {SORTS.map((o) => (
           <button
             key={o.id}
             type="button"
             role="radio"
             aria-checked={sort === o.id}
-            onClick={() => setSettings({ konuSira: o.id })}
+            onClick={() => setSettings({ themenSortierung: o.id })}
             className={cx(
               'flex min-h-14 grow items-center justify-center whitespace-nowrap rounded-2xl border-2 px-2 py-2 text-center text-base font-semibold leading-tight',
               sort === o.id ? 'border-petrol bg-petrol text-white' : 'border-line bg-surface text-petrol-dark active:bg-petrol-soft',
@@ -115,7 +105,7 @@ function TopicCard({ t, n, showCat }: { t: TheoryTopic; n?: number; showCat?: bo
         {n != null && (
           <span
             className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-petrol px-2 text-base font-bold text-white"
-            aria-label={`${n}. konu`}
+            aria-label={`Thema ${n}`}
             data-testid="theory-topic-no"
           >
             {n}
@@ -127,13 +117,13 @@ function TopicCard({ t, n, showCat }: { t: TheoryTopic; n?: number; showCat?: bo
         {showCat && <span className="min-w-0 text-sm font-semibold text-muted">{THEORY_CATS.find((c) => c.id === t.cat)?.title}</span>}
       </span>
       <span className="mt-2 block text-xl font-bold leading-snug text-ink">{t.title}</span>
-      {t.de && (
+      {t.es && (
         <span lang="es" className="block font-semibold text-petrol">
-          {t.de}
+          {t.es}
         </span>
       )}
       <span className="mt-0.5 block text-ink-soft">
-        <Tr>{t.short}</Tr>
+        <De>{t.short}</De>
       </span>
     </Card>
   );
@@ -146,27 +136,27 @@ export function TheoryListPage() {
   const needle = norm(q.trim());
   const ordered = useMemo(() => sortTopics(topics ?? [], sort), [topics, sort]);
   // Nummer im empfohlenen Lernweg (bleibt auch beim Suchen gleich).
-  const pathNo = useMemo(() => new Map(sortTopics(topics ?? [], 'onerilen').map((t, i) => [t.id, i + 1])), [topics]);
+  const pathNo = useMemo(() => new Map(sortTopics(topics ?? [], 'empfohlen').map((t, i) => [t.id, i + 1])), [topics]);
   const shown = useMemo(
-    () => ordered.filter((t) => !needle || [t.title, t.de ?? '', t.short, ...(t.keywords ?? [])].some((x) => norm(x).includes(needle))),
+    () => ordered.filter((t) => !needle || [t.title, t.es ?? '', t.short, ...(t.keywords ?? [])].some((x) => norm(x).includes(needle))),
     [ordered, needle],
   );
 
   return (
     <>
-      <TopBar title="Konu anlatımı" back={paths.home()} backLabel="Ana sayfa" home={false} />
+      <TopBar title="Grammatik erklärt" back={paths.home()} backLabel="Startseite" home={false} />
       <Page>
-        <h1 className="text-3xl font-bold">Konu anlatımı</h1>
+        <h1 className="text-3xl font-bold">Grammatik erklärt</h1>
         <p className="mt-2 text-lg leading-relaxed text-ink-soft">
-          Bütün dilbilgisi konuları burada. Bir konuya dokun: ayrıntılı açıklama, renkli örnekler, karıştırılan konular ve sık yapılan hatalar açılır.
+          Alle Grammatikthemen an einem Ort. Tippe auf ein Thema: ausführliche Erklärung, farbige Beispiele, leicht verwechselbare Themen und typische Fehler.
         </p>
         <label className="mt-4 block">
-          <span className="sr-only">Konu ara</span>
+          <span className="sr-only">Thema suchen</span>
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Konu ara: Perfekt, soru, nicht …"
+            placeholder="Thema suchen: ser, Fragen, Aussprache …"
             className="w-full rounded-2xl border-2 border-line bg-surface px-4 py-3 text-lg outline-none focus:border-petrol"
             data-testid="theory-search"
           />
@@ -177,9 +167,9 @@ export function TheoryListPage() {
           <Loading error={error} />
         ) : shown.length === 0 ? (
           <p className="py-8 text-center text-lg text-muted" data-testid="theory-empty">
-            Bu aramaya uygun konu yok.
+            Kein Thema passt zu dieser Suche.
           </p>
-        ) : sort === 'onerilen' ? (
+        ) : sort === 'empfohlen' ? (
           <ol className="mt-6 flex flex-col gap-3" data-testid="theory-path">
             {shown.map((t) => (
               <li key={t.id}>
@@ -187,7 +177,7 @@ export function TheoryListPage() {
               </li>
             ))}
           </ol>
-        ) : sort === 'zorluk' ? (
+        ) : sort === 'schwierigkeit' ? (
           THEORY_LEVELS.map((lv) => {
             const list = shown.filter((t) => t.level === lv);
             if (!list.length) return null;
@@ -233,18 +223,18 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
   // Kommt man aus einer Lektion, führt „Zurück“ wieder dorthin (auch nach dem Blättern zwischen Themen).
   const from = fromLesson && entryById.has(fromLesson) ? fromLesson : undefined;
   const back = from ? paths.lesson(from) : paths.theory();
-  const backLabel = from ? 'Derse dön' : 'Konular';
+  const backLabel = from ? 'Zurück zur Lektion' : 'Themen';
   const cat = THEORY_CATS.find((c) => c.id === topic?.cat);
   const roles = useMemo(() => (topic ? rolesIn(JSON.stringify(topic.sections)) : []), [topic]);
-  // „Önceki / Sonraki konu“ folgen der Reihenfolge, die in der Themenliste gewählt ist.
+  // „Vorheriges / Nächstes Thema“ folgen der Reihenfolge, die in der Themenliste gewählt ist.
   const sort = useTheorySort();
   const ordered = useMemo(() => sortTopics(topics ?? [], sort), [topics, sort]);
 
   if (!topics || !topic) {
     return (
       <>
-        <TopBar title="Konu anlatımı" back={back} backLabel={backLabel} />
-        <Page>{!topics ? <Loading error={error} /> : <p className="py-10 text-center text-lg text-muted">Bu konu bulunamadı.</p>}</Page>
+        <TopBar title="Grammatik erklärt" back={back} backLabel={backLabel} />
+        <Page>{!topics ? <Loading error={error} /> : <p className="py-10 text-center text-lg text-muted">Dieses Thema gibt es nicht.</p>}</Page>
       </>
     );
   }
@@ -256,27 +246,27 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
 
   return (
     <>
-      <TopBar title={cat?.title ?? 'Konu anlatımı'} back={back} backLabel={backLabel} />
+      <TopBar title={cat?.title ?? 'Grammatik erklärt'} back={back} backLabel={backLabel} />
       <Page>
         <article data-testid="theory-page" data-topic={topic.id}>
           <p className="text-sm font-semibold text-muted">
             {cat?.title} · {topic.level}
           </p>
           <h1 className="text-3xl font-bold leading-tight">{topic.title}</h1>
-          {topic.de && (
+          {topic.es && (
             <p lang="es" className="mt-1 text-xl font-semibold text-petrol">
-              {topic.de}
+              {topic.es}
             </p>
           )}
 
           <div className="mt-4">
-            <InfoBox tone="petrol" icon="bulb" title="Kısaca">
+            <InfoBox tone="petrol" icon="bulb" title="Kurz gesagt">
               <ul className="space-y-1.5" data-testid="theory-key">
                 {topic.key.map((k, i) => (
                   <li key={i} className="flex gap-2 text-lg leading-snug">
                     <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-petrol" aria-hidden="true" />
                     <span>
-                      <Tr>{k}</Tr>
+                      <De>{k}</De>
                     </span>
                   </li>
                 ))}
@@ -286,15 +276,15 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
 
           <RoleLegend roles={roles} className="mt-4" />
 
-          <nav className="mt-5 rounded-2xl bg-sand p-4" aria-label="Bu sayfada">
-            <div className="mb-2 text-sm font-bold text-muted">Bu sayfada</div>
+          <nav className="mt-5 rounded-2xl bg-sand p-4" aria-label="Auf dieser Seite">
+            <div className="mb-2 text-sm font-bold text-muted">Auf dieser Seite</div>
             <ol className="space-y-1">
               {topic.sections.map((s, i) => (
                 <li key={i}>
                   <button
                     type="button"
                     className="min-h-10 text-left text-lg font-semibold text-petrol underline-offset-4 active:underline"
-                    onClick={() => document.getElementById(`bolum-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    onClick={() => document.getElementById(`abschnitt-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   >
                     {i + 1}. {s.title}
                   </button>
@@ -305,9 +295,9 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
                   <button
                     type="button"
                     className="min-h-10 text-left text-lg font-semibold text-petrol underline-offset-4 active:underline"
-                    onClick={() => document.getElementById('karistirma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                    onClick={() => document.getElementById('verwechslungen')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   >
-                    {topic.sections.length + 1}. Karıştırılan konular
+                    {topic.sections.length + 1}. Leicht zu verwechseln
                   </button>
                 </li>
               )}
@@ -315,9 +305,9 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
           </nav>
 
           {topic.sections.map((s, i) => (
-            <section key={i} id={`bolum-${i}`} className="mt-8 scroll-mt-20" data-testid="theory-section">
+            <section key={i} id={`abschnitt-${i}`} className="mt-8 scroll-mt-20" data-testid="theory-section">
               <h2 className="mb-3 text-2xl font-bold leading-snug">
-                <span className="text-petrol">{i + 1}.</span> <Tr>{s.title}</Tr>
+                <span className="text-petrol">{i + 1}.</span> <De>{s.title}</De>
               </h2>
               <div className="space-y-4">
                 {s.blocks.map((b, j) => (
@@ -328,9 +318,9 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
           ))}
 
           {!!topic.confuse?.length && (
-            <section id="karistirma" className="mt-8 scroll-mt-20" data-testid="theory-confuse">
+            <section id="verwechslungen" className="mt-8 scroll-mt-20" data-testid="theory-confuse">
               <h2 className="mb-3 text-2xl font-bold">
-                <span className="text-petrol">{topic.sections.length + 1}.</span> Karıştırılan konular
+                <span className="text-petrol">{topic.sections.length + 1}.</span> Leicht zu verwechseln
               </h2>
               <div className="flex flex-col gap-3">
                 {topic.confuse.map((c) => {
@@ -341,7 +331,7 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
                       <span className="min-w-0 flex-1">
                         <span className="block text-lg font-bold">{t.title}</span>
                         <span className="block text-ink-soft">
-                          <Tr>{c.why}</Tr>
+                          <De>{c.why}</De>
                         </span>
                       </span>
                       <Icon name="next" className="shrink-0 text-muted" />
@@ -354,7 +344,7 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
 
           {lessons.length > 0 && (
             <section className="mt-8" data-testid="theory-lessons">
-              <h2 className="mb-3 text-xl font-bold">Bu konuyu şu derslerde çalışırsın</h2>
+              <h2 className="mb-3 text-xl font-bold">Hier übst du das</h2>
               <div className="flex flex-col gap-2">
                 {lessons.map((e) => (
                   <Card key={e.entry.id} to={paths.lesson(e.entry.id)} className="flex items-center gap-3 p-3" testId="theory-lesson-link">
@@ -362,7 +352,7 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{e.entry.title}</span>
                       <span className="block text-sm text-muted">
-                        {e.level.code} · Bölüm {e.chapterIndex + 1}
+                        {e.level.code} · Kapitel {e.chapterIndex + 1}
                       </span>
                     </span>
                     <Icon name="next" className="shrink-0 text-muted" />
@@ -375,7 +365,7 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
           {from && (
             <div className="mt-8">
               <Button to={paths.lesson(from)} icon="back" testId="theory-back-lesson">
-                Derse dön
+                Zurück zur Lektion
               </Button>
             </div>
           )}
@@ -383,12 +373,12 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
           <p className="mt-10 text-sm font-semibold text-muted" data-testid="theory-position">
             {SORTS.find((o) => o.id === sort)?.long} · {idx + 1} / {ordered.length}
           </p>
-          <nav className="mt-2 grid grid-cols-1 gap-3" aria-label="Diğer konular">
+          <nav className="mt-2 grid grid-cols-1 gap-3" aria-label="Weitere Themen">
             {prev && (
               <Card to={paths.theoryTopic(prev.id, from)} className="flex items-center gap-3 p-3" testId="theory-prev">
                 <Icon name="back" className="shrink-0 text-muted" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-muted">Önceki konu</span>
+                  <span className="block text-sm text-muted">Vorheriges Thema</span>
                   <span className="block font-semibold">{prev.title}</span>
                 </span>
               </Card>
@@ -396,7 +386,7 @@ export function TheoryTopicPage({ topicId, fromLesson }: { topicId: string; from
             {next && (
               <Card to={paths.theoryTopic(next.id, from)} className="flex items-center gap-3 p-3" testId="theory-next">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-muted">Sonraki konu</span>
+                  <span className="block text-sm text-muted">Nächstes Thema</span>
                   <span className="block font-semibold">{next.title}</span>
                 </span>
                 <Icon name="next" className="shrink-0 text-muted" />
@@ -428,9 +418,9 @@ export function TheoryLinks({ lessonId, className }: { lessonId: string; classNa
     <section className={className} data-testid="lesson-theory">
       <h2 className="mb-2 flex items-center gap-2 text-xl font-bold">
         <Icon name="bulb" className="text-petrol" />
-        Konu anlatımı
+        Grammatik erklärt
       </h2>
-      <p className="mb-2 text-ink-soft">Bu dersin konusunu ayrıntılı ve renkli örneklerle okumak istersen:</p>
+      <p className="mb-2 text-ink-soft">Das Thema dieser Lektion ausführlich und mit farbigen Beispielen nachlesen:</p>
       <div className="flex flex-col gap-2">
         {list.map((t) => (
           <Card key={t.id} to={paths.theoryTopic(t.id, lessonId)} className="flex items-center gap-3 p-3" testId="lesson-theory-link">
@@ -456,16 +446,16 @@ function Examples({ items }: { items: TheoryExample[] }) {
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <div className="text-xl font-semibold leading-relaxed">
-                <De>{e.de}</De>
+                <Es>{e.es}</Es>
               </div>
-              <div className="text-ink-soft">{e.tr}</div>
+              <div className="text-ink-soft">{e.de}</div>
               {e.note && (
                 <div className="mt-1 text-sm text-muted">
-                  <Tr>{e.note}</Tr>
+                  <De>{e.note}</De>
                 </div>
               )}
             </div>
-            <SpeakButton text={speechText(e.de)} testId="speak-example" />
+            <SpeakButton text={speechText(e.es)} testId="speak-example" />
           </div>
         </div>
       ))}
@@ -478,7 +468,7 @@ function Block({ block: b }: { block: TheoryBlock }) {
     case 'p':
       return (
         <p className="text-lg leading-relaxed">
-          <Tr>{b.text}</Tr>
+          <De>{b.text}</De>
         </p>
       );
     case 'ex':
@@ -492,7 +482,7 @@ function Block({ block: b }: { block: TheoryBlock }) {
             <li key={i} className="flex gap-3 text-lg leading-snug">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-petrol text-base font-bold text-white">{i + 1}</span>
               <span className="pt-0.5">
-                <Tr>{s}</Tr>
+                <De>{s}</De>
               </span>
             </li>
           ))}
@@ -505,7 +495,7 @@ function Block({ block: b }: { block: TheoryBlock }) {
             <li key={i} className="flex gap-3 text-lg leading-snug">
               <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-petrol" aria-hidden="true" />
               <span>
-                <Tr>{s}</Tr>
+                <De>{s}</De>
               </span>
             </li>
           ))}
@@ -517,11 +507,11 @@ function Block({ block: b }: { block: TheoryBlock }) {
           {b.cols.map((c, i) => (
             <div key={i} className="rounded-2xl border-2 border-petrol/25 bg-petrol-soft/40 p-4">
               <div className="mb-1 text-xl font-bold text-petrol-dark">
-                <Tr>{c.title}</Tr>
+                <De>{c.title}</De>
               </div>
               {c.text && (
                 <p className="mb-2 text-lg leading-relaxed">
-                  <Tr>{c.text}</Tr>
+                  <De>{c.text}</De>
                 </p>
               )}
               {c.ex && <Examples items={c.ex} />}
@@ -537,18 +527,18 @@ function Block({ block: b }: { block: TheoryBlock }) {
               <div className="flex items-start gap-2 text-lg">
                 <Icon name="x" className="mt-1 shrink-0 text-bad" />
                 <span className="text-bad line-through decoration-2">
-                  <De>{w.bad}</De>
+                  <Es>{w.bad}</Es>
                 </span>
               </div>
               <div className="mt-1 flex items-start gap-2 text-lg font-semibold">
                 <Icon name="check" className="mt-1 shrink-0 text-good" />
                 <span className="min-w-0 flex-1 text-good">
-                  <De>{w.good}</De>
+                  <Es>{w.good}</Es>
                 </span>
                 <SpeakButton text={speechText(w.good)} testId="speak-example" />
               </div>
               <p className="mt-2 text-ink-soft">
-                <Tr>{w.why}</Tr>
+                <De>{w.why}</De>
               </p>
             </div>
           ))}
@@ -559,10 +549,10 @@ function Block({ block: b }: { block: TheoryBlock }) {
         <InfoBox
           tone={b.tone === 'rule' ? 'petrol' : b.tone === 'tip' ? 'sky' : 'warn'}
           icon={b.tone === 'rule' ? 'check' : b.tone === 'tip' ? 'bulb' : 'alert'}
-          title={b.title ?? (b.tone === 'rule' ? 'Kural' : b.tone === 'tip' ? 'İpucu' : 'Dikkat')}
+          title={b.title ?? (b.tone === 'rule' ? 'Regel' : b.tone === 'tip' ? 'Tipp' : 'Achtung')}
         >
           <span className={cx('text-lg leading-relaxed')}>
-            <Tr>{b.text}</Tr>
+            <De>{b.text}</De>
           </span>
         </InfoBox>
       );

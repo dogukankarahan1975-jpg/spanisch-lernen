@@ -1,14 +1,14 @@
 // Tests der Lern-Engine: Wiederholungssystem, Generatoren, Lektionsablauf, Wiederholungen/Tests, Speicher, Sicherung.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { dayStartPlus, isWeak, recordResult, statusOf, type ItemStat } from '../src/engine/srs';
-import { compareTyped, meaningsOverlap, normSentence, orderTiles, wordTokens } from '../src/engine/text';
-import { distractors, genArticle, genDeToTr, genMatch, type GenCtx } from '../src/engine/generate';
+import { compareTyped, foldText, meaningsOverlap, normSentence, orderTiles, wordTokens } from '../src/engine/text';
+import { articleWhy, distractors, genArticle, genDeToEs, genEsToDe, genMatch, type GenCtx } from '../src/engine/generate';
 import { makeRng } from '../src/engine/rng';
 import { buildLessonPlan, PASS_RATIO } from '../src/engine/lessonPlan';
 import { buildReview, buildTest, studiedLessons, type ProgressView } from '../src/engine/sessions';
 import { lessonById, readyIndex, readyLessons, wordById, wordsUpTo } from '../src/content';
 import type { Exercise, Word } from '../src/content/types';
-import { defaultData, useProgress } from '../src/store/progress';
+import { defaultData, readSettings, useProgress } from '../src/store/progress';
 import { makeBackup, parseBackup } from '../src/store/backup';
 import type { LessonProgress } from '../src/store/types';
 
@@ -16,7 +16,7 @@ const DAY = 86_400_000;
 const T0 = new Date(2026, 0, 5, 10, 0, 0).getTime(); // Montag, 10 Uhr
 
 describe('Wiederholungssystem (SRS)', () => {
-  it('neues Element hat Status "Yeni"', () => {
+  it('neues Element hat Status "Neu"', () => {
     expect(statusOf(undefined, T0)).toBe('new');
   });
 
@@ -29,7 +29,7 @@ describe('Wiederholungssystem (SRS)', () => {
     expect(s2.box).toBe(1);
   });
 
-  it('erst nach zeitlich getrennten richtigen Antworten: Öğrenildi und Pekiştirildi', () => {
+  it('erst nach zeitlich getrennten richtigen Antworten: Gelernt und Gefestigt', () => {
     let s: ItemStat | undefined;
     s = recordResult(s, true, T0); // Kasten 1, fällig morgen
     expect(statusOf(s, T0 + DAY + 1)).toBe('review');
@@ -52,7 +52,7 @@ describe('Wiederholungssystem (SRS)', () => {
     expect(s.box).toBe(before);
   });
 
-  it('Fehler: Kasten sinkt, sofort "Tekrar edilmeli", Korrektur am selben Tag befördert nicht', () => {
+  it('Fehler: Kasten sinkt, sofort "Wiederholen", Korrektur am selben Tag befördert nicht', () => {
     let s: ItemStat | undefined;
     s = recordResult(s, true, T0);
     s = recordResult(s, true, T0 + DAY);
@@ -73,29 +73,51 @@ describe('Wiederholungssystem (SRS)', () => {
 });
 
 describe('Text-Hilfen', () => {
-  it('zerlegt deutsche Texte in Wörter', () => {
-    expect(wordTokens('Ich bin {nicht} müde.')).toEqual(['ich', 'bin', 'nicht', 'müde']);
-    expect(wordTokens("Wie geht's? – Gut, danke!")).toEqual(['wie', "geht's", 'gut', 'danke']);
-    expect(wordTokens('Das ist ___ Lampe.')).toEqual(['das', 'ist', 'lampe']);
+  it('zerlegt spanische Texte in Wörter – mit ¿ ¡ und ñ', () => {
+    expect(wordTokens('Yo {no} soy de Madrid.')).toEqual(['yo', 'no', 'soy', 'de', 'madrid']);
+    expect(wordTokens('¿Cómo estás? – ¡Muy bien, gracias!')).toEqual(['cómo', 'estás', 'muy', 'bien', 'gracias']);
+    expect(wordTokens('Tengo ___ años.')).toEqual(['tengo', 'años']);
+    expect(wordTokens('[s:Yo] [v:hablo] español.')).toEqual(['yo', 'hablo', 'español']);
   });
 
-  it('Satzbausteine und Vergleich', () => {
-    expect(orderTiles('Ja, danke!')).toEqual({ tiles: ['Ja,', 'danke'], end: '!' });
-    expect(normSentence('Ich  bin müde .')).toBe('Ich bin müde.');
+  it('Satzbausteine: ¿…? und ¡…! gehören außen an den Satz', () => {
+    expect(orderTiles('Sí, gracias.')).toEqual({ tiles: ['Sí,', 'gracias'], start: '', end: '.' });
+    expect(orderTiles('¿Cómo te llamas?')).toEqual({ tiles: ['Cómo', 'te', 'llamas'], start: '¿', end: '?' });
+    expect(orderTiles('¡Hasta {mañana}!')).toEqual({ tiles: ['Hasta', 'mañana'], start: '¡', end: '!' });
+    expect(normSentence('¿ Cómo  te llamas ?')).toBe('¿Cómo te llamas?');
+    expect(normSentence('Soy  de Berlín .')).toBe('Soy de Berlín.');
   });
 
-  it('getippte Antworten: Groß/Klein und Umlaute werden nachsichtig erkannt', () => {
-    expect(compareTyped('Haus', 'Haus')).toBe('exact');
-    expect(compareTyped('haus', 'Haus')).toBe('case');
-    expect(compareTyped('Kaese', 'Käse')).toBe('umlaut');
-    expect(compareTyped('gross', 'groß')).toBe('umlaut');
-    expect(compareTyped('Hund', 'Haus')).toBe('wrong');
+  it('getippte Antworten: Groß/Klein egal, fehlende Akzente richtig mit Hinweis, ñ ≠ n, ¿ ¡ freiwillig', () => {
+    expect(compareTyped('está', 'está')).toBe('exact');
+    expect(compareTyped('Está', 'está')).toBe('case');
+    expect(compareTyped('esta', 'está')).toBe('accent');
+    expect(compareTyped('Cancion', 'canción')).toBe('accent');
+    expect(compareTyped('pinguino', 'pingüino')).toBe('accent');
+    expect(compareTyped('ano', 'año')).toBe('wrong');
+    expect(compareTyped('Espana', 'España')).toBe('wrong');
+    expect(compareTyped('año', 'año')).toBe('exact');
+    expect(compareTyped('an\u0303o', 'año')).toBe('exact'); // n + Tilde als zwei Zeichen
+    expect(compareTyped('Cómo te llamas', '¿Cómo te llamas?')).toBe('exact');
+    expect(compareTyped('¡Hola!', 'hola')).toBe('case');
+    expect(compareTyped('  me   llamo  Ana ', 'Me llamo Ana.')).toBe('case');
+    expect(compareTyped('perro', 'pero')).toBe('wrong');
   });
 
-  it('erkennt sich überschneidende Bedeutungen', () => {
-    expect(meaningsOverlap('teşekkürler / sağ ol', 'çok teşekkürler')).toBe(true);
-    expect(meaningsOverlap('kız (evlat)', 'kız çocuk / kız')).toBe(true);
-    expect(meaningsOverlap('masa', 'sandalye')).toBe(false);
+  it('Suche: Akzente, ñ, Umlaute und ß werden angeglichen', () => {
+    expect(foldText('Canción')).toBe(foldText('cancion'));
+    expect(foldText('AÑO')).toBe('ano');
+    expect(foldText('Straße')).toBe('strasse');
+    expect(foldText('Übung')).toBe('ubung');
+    expect(foldText('`ser` oder **estar**')).toBe('ser oder estar');
+  });
+
+  it('erkennt sich überschneidende deutsche Bedeutungen', () => {
+    expect(meaningsOverlap('danke / vielen Dank', 'danke schön')).toBe(true);
+    expect(meaningsOverlap('Tag', 'Feiertag')).toBe(false);
+    expect(meaningsOverlap('guten Morgen / guten Tag (vormittags)', 'guten Tag')).toBe(true);
+    expect(meaningsOverlap('Tisch', 'Stuhl')).toBe(false);
+    expect(meaningsOverlap('Mädchen (Kind)', 'Mädchen / junge Frau')).toBe(true);
   });
 });
 
@@ -121,18 +143,45 @@ describe('Generatoren', () => {
 
   it('erzeugt gültige Auswahlaufgaben', () => {
     const w = wordById.get('gracias')!;
-    const e = genDeToTr(w, ctxFor('e-hola'))!;
-    expect(e.opts[e.a].tr).toBe('danke');
-    expect(new Set(e.opts.map((o) => o.tr)).size).toBe(e.opts.length);
-    // Artikel-Übung an einem Nomen (der Platzhalter-Inhalt hat noch keine Nomen)
-    const noun: Word = { id: 'x-nomen', de: 'Tisch', art: 'der', tr: 'Tisch', pos: 'noun', lessonId: 'e-hola' };
-    const art = genArticle(noun, ctxFor('e-hola'))!;
-    expect(art.opts[art.a].de).toBe('der');
+    const e = genEsToDe(w, ctxFor('e-hola'))!;
+    expect(e.q).toBe('Was bedeutet dieses Wort?');
+    expect(e.es).toBe('gracias');
+    expect(e.opts[e.a].de).toBe('danke');
+    expect(new Set(e.opts.map((o) => o.de)).size).toBe(e.opts.length);
+    const back = genDeToEs(w, ctxFor('e-hola'))!;
+    expect(back.q).toBe('Wie heißt das auf Spanisch?');
+    expect(back.opts[back.a].es).toBe('gracias');
     const m = genMatch(['hola', 'adios', 'si', 'gracias'].map((id) => wordById.get(id)!), ctxFor('e-hola'));
     expect(m?.pairs.length).toBe(4);
     // Wörter mit überschneidender Bedeutung (buenos días / buenas tardes) kommen nie zusammen in eine Zuordnung.
     const m2 = genMatch(['hola', 'adios', 'buenos-dias', 'buenas-tardes'].map((id) => wordById.get(id)!), ctxFor('e-hola'));
     expect(m2?.pairs.length).toBe(3);
+  });
+
+  describe('Artikel-Übung: el oder la', () => {
+    // Nomen gibt es im Platzhalter-Inhalt noch nicht – daher kleine Testwörter.
+    const noun = (id: string, art: 'el' | 'la', es: string, de: string, fem?: boolean): Word => ({ id, es, art, de, pos: 'noun', fem, lessonId: 'e-hola' });
+
+    it('hat genau zwei Optionen in fester Reihenfolge', () => {
+      const a = genArticle(noun('x-mesa', 'la', 'mesa', 'Tisch'), ctxFor('e-hola'))!;
+      expect(a.opts).toEqual([{ es: 'el' }, { es: 'la' }]);
+      expect(a.fixed).toBe(true);
+      expect(a.opts[a.a].es).toBe('la');
+      expect(a.es).toBe('___ mesa');
+      expect(a.trans).toBe('la mesa = Tisch');
+      expect(genArticle(noun('x-libro', 'el', 'libro', 'Buch'), ctxFor('e-hola'))!.a).toBe(0);
+      expect(genArticle({ ...noun('x-v', 'el', 'hablar', 'sprechen'), pos: 'verb' }, ctxFor('e-hola'))).toBeNull();
+    });
+
+    it('erklärt Regel und Ausnahmen', () => {
+      expect(articleWhy(noun('x-mesa', 'la', 'mesa', 'Tisch'))).toMatch(/-a sind meistens weiblich/);
+      expect(articleWhy(noun('x-libro', 'el', 'libro', 'Buch'))).toMatch(/-o sind meistens männlich/);
+      expect(articleWhy(noun('x-dia', 'el', 'día', 'Tag'))).toMatch(/männlich, obwohl es auf -a endet/);
+      expect(articleWhy(noun('x-mano', 'la', 'mano', 'Hand'))).toMatch(/weiblich, obwohl es auf -o endet/);
+      const agua = articleWhy(noun('x-agua', 'el', 'agua', 'Wasser', true));
+      expect(agua).toMatch(/weiblich/);
+      expect(agua).toContain('`las aguas`');
+    });
   });
 });
 
@@ -213,9 +262,9 @@ describe('Wiederholung und Tests: nur behandelte Inhalte', () => {
           if (e.kind === 'choice' && e.gen) {
             // Auch Ablenker nur aus bearbeiteten Lektionen
             for (const o of e.opts) {
-              if (!o.tr) continue;
-              const match = readyLessons.flatMap((l) => l.words).find((w) => w.tr === o.tr);
-              if (match) expect(allowedWords.has(match.id), `Ablenker ${o.tr}`).toBe(true);
+              if (!o.de) continue;
+              const match = readyLessons.flatMap((l) => l.words).find((w) => w.de === o.de);
+              if (match) expect(allowedWords.has(match.id), `Ablenker ${o.de}`).toBe(true);
             }
           }
         }
@@ -350,11 +399,25 @@ describe('Sicherung (Export/Import)', () => {
     }
   });
 
-  it('lehnt fremde oder kaputte Dateien mit türkischer Meldung ab', () => {
+  it('übernimmt Einstellungen aus Version 1.0.0 (alte Namen) und verwirft Unbekanntes', () => {
+    const old = { font: 'large', okunus: false, ses: false, sesHizi: 'yavas', konuSira: 'zorluk' };
+    const want = { font: 'large', aussprachehilfe: false, anhoeren: false, tempo: 'langsam', themenSortierung: 'schwierigkeit' };
+    expect(readSettings(old)).toEqual(want);
+    // Die neuen Namen gehen vor; ungültige Werte bekommen den Standard.
+    expect(readSettings({ aussprachehilfe: true, okunus: false, konuSira: 'grup', themenSortierung: 'empfohlen' })).toMatchObject({ aussprachehilfe: true, themenSortierung: 'empfohlen' });
+    expect(readSettings({ font: 'riesig', tempo: 'schnell', konuSira: 'constructor', anhoeren: 'ja' })).toEqual(defaultData().settings);
+    for (const bad of [null, undefined, 'x', 42, []]) expect(readSettings(bad)).toEqual(defaultData().settings);
+    // Auch eine Sicherung aus Version 1.0.0 behält die Wahl.
+    const d = { ...defaultData(T0), settings: old };
+    const r = parseBackup(JSON.stringify({ app: 'ich-lerne-spanisch', format: 1, exportedAt: '', data: d }));
+    expect(r.ok && r.data.settings).toEqual(want);
+  });
+
+  it('lehnt fremde oder kaputte Dateien mit deutscher Meldung ab', () => {
     const a = parseBackup('kein json');
     expect(a.ok).toBe(false);
     const b = parseBackup(JSON.stringify({ app: 'etwas-anderes', data: {} }));
     expect(b.ok).toBe(false);
-    if (!b.ok) expect(b.error).toMatch(/yedeği değil/);
+    if (!b.ok) expect(b.error).toMatch(/keine Sicherung von „Ich lerne Spanisch“/);
   });
 });

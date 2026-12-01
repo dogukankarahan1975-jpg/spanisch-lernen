@@ -7,6 +7,7 @@ import { newSeed } from '../engine/rng';
 import { PASS_RATIO } from '../engine/lessonPlan';
 import { areaOf } from '../engine/sessions';
 import type { ActiveSession, LessonProgress, LessonRun, PersistedData, Settings, TestResult } from './types';
+import type { TheorySort } from '../content/theory/types';
 
 export const STORAGE_KEY = 'ich-lerne-spanisch';
 const MAX_MISTAKES = 150;
@@ -17,7 +18,7 @@ export function defaultData(now = Date.now()): PersistedData {
   return {
     v: 1,
     createdAt: now,
-    settings: { font: 'normal', okunus: true, ses: true, sesHizi: 'normal', konuSira: 'onerilen' },
+    settings: { font: 'normal', aussprachehilfe: true, anhoeren: true, tempo: 'normal', themenSortierung: 'empfohlen' },
     last: null,
     lessons: {},
     items: {},
@@ -26,6 +27,30 @@ export function defaultData(now = Date.now()): PersistedData {
     days: {},
     session: null,
     lastResultId: null,
+  };
+}
+
+/** Sortierwerte aus Version 1.0.0 (Namen der Vorlage) → neue Namen. */
+const OLD_THEORY_SORT: Readonly<Record<string, TheorySort>> = { onerilen: 'empfohlen', zorluk: 'schwierigkeit', grup: 'gruppen' };
+
+/**
+ * Liest Einstellungen aus dem Speicher oder aus einer Sicherung. Übernimmt auch die Namen aus Version 1.0.0
+ * (`okunus`, `ses`, `sesHizi`, `konuSira` – noch aus der Vorlage), damit beim Update keine Wahl verloren geht.
+ * Unbekannte Felder und ungültige Werte werden verworfen; fehlende Werte bekommen den Standard.
+ */
+export function readSettings(raw: unknown): Settings {
+  const d = defaultData().settings;
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return d;
+  const o = raw as Record<string, unknown>;
+  const oneOf = <T extends string>(allowed: readonly T[], ...xs: unknown[]): T | undefined => xs.find((x): x is T => allowed.includes(x as T));
+  const bool = (...xs: unknown[]): boolean | undefined => xs.find((x): x is boolean => typeof x === 'boolean');
+  const oldSort = typeof o.konuSira === 'string' && Object.prototype.hasOwnProperty.call(OLD_THEORY_SORT, o.konuSira) ? OLD_THEORY_SORT[o.konuSira] : undefined;
+  return {
+    font: oneOf(['normal', 'large', 'xlarge'] as const, o.font) ?? d.font,
+    aussprachehilfe: bool(o.aussprachehilfe, o.okunus) ?? d.aussprachehilfe,
+    anhoeren: bool(o.anhoeren, o.ses) ?? d.anhoeren,
+    tempo: oneOf(['normal', 'langsam'] as const, o.tempo, o.sesHizi === 'yavas' ? 'langsam' : o.sesHizi) ?? d.tempo,
+    themenSortierung: oneOf(['empfohlen', 'schwierigkeit', 'gruppen'] as const, o.themenSortierung, oldSort) ?? d.themenSortierung,
   };
 }
 
@@ -351,7 +376,7 @@ export const useProgress = create<ProgressState>()(
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<PersistedData>;
-        return { ...current, ...defaultData(current.createdAt), ...p, settings: { ...defaultData().settings, ...(p.settings ?? {}) } };
+        return { ...current, ...defaultData(current.createdAt), ...p, settings: readSettings(p.settings) };
       },
     },
   ),

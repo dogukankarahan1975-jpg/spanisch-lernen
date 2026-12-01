@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ExplainTable as TableData } from '../content/types';
 import { splitRoles, type Role } from '../engine/text';
-import { cx, De } from '../ui/kit';
+import { cx, Es } from '../ui/kit';
 
 export function ExplainTable({ table }: { table: TableData }) {
   return table.layout === 'slots' ? <SlotTable table={table} /> : <FitTable table={table} />;
@@ -14,7 +14,7 @@ export function ExplainTable({ table }: { table: TableData }) {
 
 function Cell({ table, row, col }: { table: TableData; row: string[]; col: number }) {
   const text = row[col] ?? '';
-  return table.deCols?.includes(col) ? <De>{text}</De> : <>{text}</>;
+  return table.esCols?.includes(col) ? <Es>{text}</Es> : <>{text}</>;
 }
 
 function FitTable({ table }: { table: TableData }) {
@@ -60,7 +60,7 @@ function FitTable({ table }: { table: TableData }) {
         <div className="flex flex-col gap-2">
           {table.rows.map((r, i) => (
             <div key={i} className="rounded-2xl border border-line bg-surface px-4 py-3 shadow-card">
-              <div className={cx('text-lg', table.deCols?.includes(0) ? 'font-semibold' : 'font-bold')}>
+              <div className={cx('text-lg', table.esCols?.includes(0) ? 'font-semibold' : 'font-bold')}>
                 <Cell table={table} row={r} col={0} />
               </div>
               <dl className="mt-1 flex flex-col gap-1">
@@ -74,7 +74,7 @@ function FitTable({ table }: { table: TableData }) {
                           {/[?:]$/.test(table.head[j]) ? '' : ':'}
                         </dt>
                       )}
-                      <dd className={cx('text-lg', table.deCols?.includes(j) && 'font-semibold')}>
+                      <dd className={cx('text-lg', table.esCols?.includes(j) && 'font-semibold')}>
                         <Cell table={table} row={r} col={j} />
                       </dd>
                     </div>
@@ -100,7 +100,7 @@ function FitTable({ table }: { table: TableData }) {
               {table.rows.map((r, i) => (
                 <tr key={i} className="border-t border-line">
                   {r.map((_, j) => (
-                    <td key={j} className={cx('py-2', wide ? 'px-2.5' : 'px-3', table.deCols?.includes(j) && 'font-semibold')}>
+                    <td key={j} className={cx('py-2', wide ? 'px-2.5' : 'px-3', table.esCols?.includes(j) && 'font-semibold')}>
                       <Cell table={table} row={r} col={j} />
                     </td>
                   ))}
@@ -125,7 +125,7 @@ function slotRole(c: string): { role: Role; text: string } | undefined {
 
 /**
  * Jede Zeile ist ein Satz; jede Spalte ein beschrifteter Baustein. `hl` hebt Spalten hervor (z. B. die Verben).
- * Hat ein Baustein eine Farbrolle (Konu anlatımı), bekommt der ganze Baustein diese Farbe.
+ * Hat ein Baustein eine Farbrolle (Grammatik erklärt), bekommt der ganze Baustein diese Farbe.
  */
 function SlotTable({ table }: { table: TableData }) {
   return (
@@ -134,7 +134,7 @@ function SlotTable({ table }: { table: TableData }) {
         <div key={i} className="rounded-2xl border border-line bg-surface px-3 py-3 shadow-card">
           <div className="flex flex-wrap items-start gap-x-1.5 gap-y-2">
             {r.map((c, j) => {
-              const de = table.deCols?.includes(j);
+              const de = table.esCols?.includes(j);
               const hl = table.hl?.includes(j);
               const rr = de ? slotRole(c) : undefined;
               return (
@@ -146,7 +146,7 @@ function SlotTable({ table }: { table: TableData }) {
                       rr && hl && 'ring-2 ring-current',
                     )}
                   >
-                    {de ? <De>{rr ? rr.text : c}</De> : c}
+                    {de ? <Es>{rr ? rr.text : c}</Es> : c}
                   </span>
                   <span className="mt-1 text-xs font-semibold text-muted">{table.head[j]}</span>
                 </div>

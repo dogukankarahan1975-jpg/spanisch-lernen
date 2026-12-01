@@ -1,6 +1,6 @@
 // Baut aus einer Lektion den Ablauf (Schritte):
-// Giriş → Yeni kelimeler → (kurze Wortübung) → Açıklama → Alıştırmalar (Blöcke à 5)
-// → Tekrar (neue Beispiele + frühere Inhalte) → Son kontrol → Özet.
+// Einführung → Neue Wörter → (kurze Wortübung) → Erklärung → Übungen (Blöcke à 5)
+// → Wiederholung (neue Beispiele + frühere Inhalte) → Abschlusskontrolle → Zusammenfassung.
 // Der Ablauf ist durch einen Startwert (seed) festgelegt, damit eine Lektion
 // nach dem Schließen genau an derselben Stelle weitergeht.
 import type { Exercise, Lesson, Word } from '../content/types';
@@ -8,16 +8,17 @@ import { optionCountFor, readyIndex, readyLessons, wordsUpTo, wordById } from '.
 import {
   genAny,
   genArticle,
-  genDeToPic,
-  genDeToTr,
+  genEsToPic,
+  genEsToDe,
   genMatch,
-  genPicToDe,
+  genPicToEs,
   genSpell,
-  genTrToDe,
+  genDeToEs,
   genTrueFalse,
   type GenCtx,
 } from './generate';
 import { deriveSeed, makeRng, sample, shuffle, type Rng } from './rng';
+import { isGenderException } from '../content/spanish';
 
 export type Phase = 'practice' | 'review' | 'final';
 
@@ -85,7 +86,7 @@ function rampOrder(items: Exercise[], rng: Rng): Exercise[] {
 function vocabWarmup(lesson: Lesson, rng: Rng): Exercise[] {
   const ctx = ctxFor(lesson, rng, 'g:v');
   return compact(
-    lesson.words.slice(0, BLOCK_SIZE).map((w, i) => (i % 2 === 0 && hasPic(w) ? genPicToDe(w, ctx) : genDeToTr(w, ctx))),
+    lesson.words.slice(0, BLOCK_SIZE).map((w, i) => (i % 2 === 0 && hasPic(w) ? genPicToEs(w, ctx) : genEsToDe(w, ctx))),
   );
 }
 
@@ -95,29 +96,27 @@ function practiceItems(lesson: Lesson, rng: Rng, skipWarm: Set<string>): Exercis
   const gen: (Exercise | null)[] = [];
   if (!lesson.gen?.noVocab && words.length) {
     words.forEach((w, i) => {
-      if (!skipWarm.has(w.id)) gen.push(i % 2 === 1 && hasPic(w) ? genPicToDe(w, ctx) : genDeToTr(w, ctx));
-      else if (hasPic(w)) gen.push(genDeToPic(w, ctx));
-      gen.push(genTrToDe(w, ctx));
+      if (!skipWarm.has(w.id)) gen.push(i % 2 === 1 && hasPic(w) ? genPicToEs(w, ctx) : genEsToDe(w, ctx));
+      else if (hasPic(w)) gen.push(genEsToPic(w, ctx));
+      gen.push(genDeToEs(w, ctx));
     });
     const groups = chunk(shuffle(words, rng), 4);
     groups.forEach((g, k) => {
       const picMode = k === 0 && g.filter(hasPic).length >= 3;
-      gen.push(genMatch(g, ctx, picMode ? 'pic' : 'tr') ?? genMatch(g, ctx, 'tr'));
+      gen.push(genMatch(g, ctx, picMode ? 'pic' : 'meaning') ?? genMatch(g, ctx, 'meaning'));
     });
     sample(words, 2, rng).forEach((w, k) => gen.push(genTrueFalse(w, ctx, k === 0)));
     if (lesson.gen?.spell) {
       sample(
-        words.filter((w) => !/\s/.test(w.de) && w.de.length <= 8),
+        words.filter((w) => !/\s/.test(w.es) && w.es.length <= 8),
         2,
         rng,
       ).forEach((w) => gen.push(genSpell(w, ctx)));
     }
-    if (lesson.gen?.article) {
-      words
-        .filter((w) => w.pos === 'noun')
-        .slice(0, 4)
-        .forEach((w) => gen.push(genArticle(w, ctx)));
-    }
+    // Artikel üben: bei `gen.article` die ersten Nomen; Ausnahmen (el día, la mano, el agua …) immer, gesondert.
+    const nouns = words.filter((w) => w.pos === 'noun');
+    const articleWords = new Set([...(lesson.gen?.article ? nouns.slice(0, 4) : []), ...nouns.filter(isGenderException)]);
+    articleWords.forEach((w) => gen.push(genArticle(w, ctx)));
   }
   return rampOrder([...compact(gen), ...lesson.practice], rng);
 }
@@ -214,7 +213,7 @@ export function buildLessonPlan(lesson: Lesson, seed: number, finalAttempt = 0):
   return { steps, wordsStart, explainStart, firstBlock, reviewStep, finalStep, summaryStep };
 }
 
-/** Anzahl aller Aufgaben im Ablauf (für die Anzeige "x Alıştırma"). */
+/** Anzahl aller Aufgaben im Ablauf (für die Anzeige „x Übungen“). */
 export function countExercises(plan: LessonPlan): number {
   return plan.steps.reduce((sum, s) => sum + (s.t === 'block' ? s.ex.length : 0), 0);
 }
@@ -222,15 +221,15 @@ export function countExercises(plan: LessonPlan): number {
 export function sectionLabel(step: Step): string {
   switch (step.t) {
     case 'intro':
-      return 'Giriş';
+      return 'Einführung';
     case 'word':
     case 'words':
-      return 'Yeni kelimeler';
+      return 'Neue Wörter';
     case 'explain':
-      return 'Açıklama';
+      return 'Erklärung';
     case 'block':
-      return step.phase === 'practice' ? 'Alıştırma' : step.phase === 'review' ? 'Tekrar' : 'Son kontrol';
+      return step.phase === 'practice' ? 'Übung' : step.phase === 'review' ? 'Wiederholung' : 'Abschlusskontrolle';
     case 'summary':
-      return 'Özet';
+      return 'Zusammenfassung';
   }
 }

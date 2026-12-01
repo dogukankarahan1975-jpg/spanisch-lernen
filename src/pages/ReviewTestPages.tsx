@@ -1,4 +1,4 @@
-// Tekrar et (Wiederholung), Test yap (Lernstandskontrolle), laufende Sitzung und Testergebnis.
+// Wiederholen, Test machen (Lernstandskontrolle), laufende Sitzung und Testergebnis.
 import { useEffect, useMemo, useState } from 'react';
 import { lessonById, levels } from '../content';
 import { isReady } from '../content/types';
@@ -42,7 +42,7 @@ function ScopeSheet({ open, kind, title, onClose, onPick }: { open: boolean; kin
   const scopes = useStudiedScopes();
   return (
     <Sheet open={open} title={title} onClose={onClose}>
-      {scopes.length === 0 && <p className="text-ink-soft">Henüz bir ders yapmadın.</p>}
+      {scopes.length === 0 && <p className="text-ink-soft">Du hast noch keine Lektion bearbeitet.</p>}
       <div className="flex flex-col gap-4">
         {scopes.map(({ level, chapters }) => (
           <div key={level.id}>
@@ -63,14 +63,14 @@ function ScopeSheet({ open, kind, title, onClose, onPick }: { open: boolean; kin
                     kind === 'chapter' ? (
                       <button key={ch.id} type="button" onClick={() => onPick('chapter', ch.id)} className="flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl border-2 border-line bg-surface px-4 py-2 text-left font-semibold active:bg-petrol-soft" data-testid={`pick-chapter-${ch.id}`}>
                         <span>
-                          Bölüm {ch.index + 1}: {ch.title}
+                          Kapitel {ch.index + 1}: {ch.title}
                         </span>
                         <Icon name="next" className="shrink-0" />
                       </button>
                     ) : (
                       <div key={ch.id} className="rounded-2xl bg-sand p-2">
                         <div className="px-2 pb-1 text-sm font-semibold text-muted">
-                          Bölüm {ch.index + 1}: {ch.title}
+                          Kapitel {ch.index + 1}: {ch.title}
                         </div>
                         {ch.topics.map((t) => (
                           <button key={t.id} type="button" onClick={() => onPick('topic', t.id)} className="mt-1 flex min-h-12 w-full items-center justify-between gap-2 rounded-xl bg-surface px-3 text-left font-semibold active:bg-petrol-soft" data-testid={`pick-topic-${t.id}`}>
@@ -113,7 +113,7 @@ function OptionRow({ icon, title, text, onClick, badge, testId, disabled }: { ic
   );
 }
 
-// ---------------- Tekrar et ----------------
+// ---------------- Wiederholen ----------------
 
 export function ReviewPage() {
   const state = useProgress();
@@ -133,68 +133,69 @@ export function ReviewPage() {
 
   return (
     <>
-      <TopBar title="Tekrar et" back={paths.home()} backLabel="Ana sayfa" home={false} />
+      <TopBar title="Wiederholen" back={paths.home()} backLabel="Startseite" home={false} />
       <Page>
-        <h1 className="mb-1 text-2xl font-bold">Tekrar et</h1>
-        <p className="mb-5 text-ink-soft">Tekrar, öğrendiklerini kalıcı yapar. Yanlış cevapladığın sorular bir kez daha sorulur.</p>
+        <h1 className="mb-1 text-2xl font-bold">Wiederholen</h1>
+        <p className="mb-5 text-ink-soft">Durch Wiederholen bleibt das Gelernte im Kopf. Falsch beantwortete Fragen kommen noch einmal dran.</p>
 
         {active && active.queue.length > 0 && (
           <div className="mb-5">
-            <InfoBox tone="petrol" icon="play" title="Yarım kalan bir tekrarın var">
-              <p className="mb-3">“{active.title}” – {active.answers.length} soru cevaplandı.</p>
+            <InfoBox tone="petrol" icon="play" title="Du hast eine Wiederholung angefangen">
+              <p className="mb-3">„{active.title}“ – {active.answers.length} {active.answers.length === 1 ? 'Frage' : 'Fragen'} beantwortet.</p>
               <Button size="md" to={paths.reviewSession()} testId="review-resume">
-                Kaldığın yerden devam et
+                Dort weitermachen
               </Button>
             </InfoBox>
           </div>
         )}
 
         {!studied ? (
-          <InfoBox tone="sky" icon="bulb" title="Henüz tekrar edilecek bir şey yok">
-            <p className="mb-3">Önce ilk dersi yap. Sonra öğrendiğin kelimeler ve konular burada görünecek.</p>
+          <InfoBox tone="sky" icon="bulb" title="Noch gibt es nichts zu wiederholen">
+            <p className="mb-3">Mach zuerst die erste Lektion. Danach erscheinen hier deine Wörter und Themen.</p>
             <Button size="md" to={paths.course()}>
-              Derslerime git
+              Zum Kurs
             </Button>
           </InfoBox>
         ) : (
           <>
-            <Card className="mb-4 bg-petrol text-white" testId="review-due-card">
-              <div className="text-sm font-semibold uppercase tracking-wide text-white/75">Önerilen</div>
-              <div className="text-2xl font-bold">Günün tekrarı</div>
+            {/* Eigene Fläche statt Card: Die Hintergrundfarbe der Card (bg-surface) würde bg-petrol überdecken. */}
+            <section className="mb-4 rounded-3xl bg-petrol p-5 text-white shadow-card" data-testid="review-due-card">
+              <div className="text-sm font-semibold uppercase tracking-wide text-white/75">Empfohlen</div>
+              <div className="text-2xl font-bold">Tageswiederholung</div>
               <p className="mt-1 text-white/85">
-                {counts.due > 0 ? `${counts.due} kelime ve konu tekrar zamanı geldi.` : 'Şu an tekrar zamanı gelen bir şey yok. Yine de birkaç soru çözebilirsin.'}
+                {counts.due > 0 ? `${counts.due} Wörter und Themen sind zum Wiederholen dran.` : 'Gerade ist nichts fällig. Ein paar Fragen kannst du trotzdem üben.'}
               </p>
               <div className="mt-4">
                 <Button variant="light" icon="play" onClick={() => start('due')} testId="review-due">
-                  Tekrara başla
+                  Wiederholung starten
                 </Button>
               </div>
-            </Card>
+            </section>
             <div className="flex flex-col gap-3">
-              <OptionRow icon="alert" title="Hatalarımı tekrar et" text={mistakes > 0 ? `${mistakes} soruda hata yaptın` : 'Şu an açık hatan yok'} badge={mistakes > 0 ? String(mistakes) : undefined} onClick={() => start('mistakes')} testId="review-mistakes" />
-              <OptionRow icon="book" title="Sadece kelimeler" text="Öğrendiğin kelimeleri tekrar et" onClick={() => start('words')} testId="review-words" />
-              <OptionRow icon="bulb" title="Sadece dilbilgisi" text="Cümle kurallarını tekrar et" onClick={() => start('grammar')} testId="review-grammar" />
-              <OptionRow icon="repeat" title="Karışık sorular" text="Öğrendiklerinden rastgele sorular" onClick={() => start('random')} testId="review-random" />
+              <OptionRow icon="alert" title="Nur Fehler" text={mistakes > 0 ? `${mistakes} ${mistakes === 1 ? 'Frage' : 'Fragen'} mit Fehlern` : 'Gerade hast du keine offenen Fehler'} badge={mistakes > 0 ? String(mistakes) : undefined} onClick={() => start('mistakes')} testId="review-mistakes" />
+              <OptionRow icon="book" title="Nur Wörter" text="Deine gelernten Wörter wiederholen" onClick={() => start('words')} testId="review-words" />
+              <OptionRow icon="bulb" title="Nur Grammatik" text="Die Satzregeln wiederholen" onClick={() => start('grammar')} testId="review-grammar" />
+              <OptionRow icon="repeat" title="Zufällig" text="Gemischte Fragen aus allem, was du gelernt hast" onClick={() => start('random')} testId="review-random" />
             </div>
-            <h2 className="mb-3 mt-7 text-lg font-bold">Belirli bir yeri tekrar et</h2>
+            <h2 className="mb-3 mt-7 text-lg font-bold">Einen Bereich wiederholen</h2>
             <div className="flex flex-col gap-3">
-              <OptionRow icon="list" title="Bir bölüm seç" text="Bölümdeki tüm dersler" onClick={() => setScope('chapter')} testId="review-pick-chapter" />
-              <OptionRow icon="list" title="Bir konu seç" text="Sadece bir alt konu" onClick={() => setScope('topic')} testId="review-pick-topic" />
-              <OptionRow icon="list" title="Bir seviye seç" text="Bütün bir seviyeyi tekrar et" onClick={() => setScope('level')} testId="review-pick-level" />
+              <OptionRow icon="list" title="Kapitel wählen" text="Alle Lektionen eines Kapitels" onClick={() => setScope('chapter')} testId="review-pick-chapter" />
+              <OptionRow icon="list" title="Unterkapitel wählen" text="Nur ein Unterkapitel" onClick={() => setScope('topic')} testId="review-pick-topic" />
+              <OptionRow icon="list" title="Stufe wählen" text="Eine ganze Stufe wiederholen" onClick={() => setScope('level')} testId="review-pick-level" />
             </div>
           </>
         )}
         <ScopeSheet
           open={scope !== null}
           kind={scope ?? 'chapter'}
-          title={scope === 'level' ? 'Seviye seç' : scope === 'topic' ? 'Konu seç' : 'Bölüm seç'}
+          title={scope === 'level' ? 'Stufe wählen' : scope === 'topic' ? 'Unterkapitel wählen' : 'Kapitel wählen'}
           onClose={() => setScope(null)}
           onPick={(k, id) => {
             setScope(null);
             start(k, id);
           }}
         />
-        <Dialog open={msg !== null} title="Bilgi" confirmLabel="Tamam" cancelLabel="Kapat" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
+        <Dialog open={msg !== null} title="Hinweis" confirmLabel="OK" cancelLabel="Schließen" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
           {msg}
         </Dialog>
       </Page>
@@ -202,7 +203,7 @@ export function ReviewPage() {
   );
 }
 
-// ---------------- Test yap ----------------
+// ---------------- Test machen ----------------
 
 const SIZES = [10, 15, 20];
 
@@ -223,34 +224,34 @@ export function TestPage() {
 
   return (
     <>
-      <TopBar title="Test yap" back={paths.home()} backLabel="Ana sayfa" home={false} />
+      <TopBar title="Test machen" back={paths.home()} backLabel="Startseite" home={false} />
       <Page>
-        <h1 className="mb-1 text-2xl font-bold">Test yap</h1>
-        <p className="mb-4 text-ink-soft">Testte sadece öğrendiğin konulardan sorular gelir. Her soruya bir kez cevap verirsin. Sonunda sonucunu ve tekrar etmen gereken konuları görürsün.</p>
+        <h1 className="mb-1 text-2xl font-bold">Test machen</h1>
+        <p className="mb-4 text-ink-soft">Im Test kommen nur Fragen zu dem, was du schon gelernt hast. Jede Frage beantwortest du einmal. Am Ende siehst du dein Ergebnis und was du wiederholen solltest.</p>
 
         {active && active.queue.length > 0 && (
           <div className="mb-5">
-            <InfoBox tone="petrol" icon="play" title="Yarım kalan bir testin var">
-              <p className="mb-3">“{active.title}” – {active.answers.length} / {active.ex.length} soru cevaplandı.</p>
+            <InfoBox tone="petrol" icon="play" title="Du hast einen Test angefangen">
+              <p className="mb-3">„{active.title}“ – {active.answers.length} / {active.ex.length} Fragen beantwortet.</p>
               <Button size="md" to={paths.testSession()} testId="test-resume">
-                Teste devam et
+                Test fortsetzen
               </Button>
             </InfoBox>
           </div>
         )}
 
         {!studied ? (
-          <InfoBox tone="sky" icon="bulb" title="Önce bir ders yap">
-            <p className="mb-3">Test, öğrendiğin konulardan hazırlanır. Henüz bir ders yapmadın.</p>
+          <InfoBox tone="sky" icon="bulb" title="Mach zuerst eine Lektion">
+            <p className="mb-3">Der Test besteht aus dem, was du schon gelernt hast. Du hast noch keine Lektion bearbeitet.</p>
             <Button size="md" to={paths.course()}>
-              Derslerime git
+              Zum Kurs
             </Button>
           </InfoBox>
         ) : (
           <>
             <div className="mb-5">
-              <div className="mb-2 font-semibold">Kaç soru olsun?</div>
-              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Soru sayısı">
+              <div className="mb-2 font-semibold">Wie viele Fragen?</div>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Anzahl der Fragen">
                 {SIZES.map((n) => (
                   <button
                     key={n}
@@ -261,27 +262,27 @@ export function TestPage() {
                     className={cx('min-h-12 rounded-2xl border-2 text-lg font-bold', size === n ? 'border-petrol bg-petrol text-white' : 'border-line bg-surface')}
                     data-testid={`size-${n}`}
                   >
-                    {n} soru
+                    {n} Fragen
                   </button>
                 ))}
               </div>
             </div>
             <div className="flex flex-col gap-3">
-              <OptionRow icon="test" title="Genel test" text="Şimdiye kadar öğrendiğin her şey" onClick={() => start('all')} testId="test-all" />
-              <OptionRow icon="list" title="Bölüm testi" text="Bir bölüm seç" onClick={() => setScope({ kind: 'chapter', type: 'chapter' })} testId="test-chapter" />
-              <OptionRow icon="list" title="Konu testi" text="Bir alt konu seç" onClick={() => setScope({ kind: 'topic', type: 'topic' })} testId="test-topic" />
-              <OptionRow icon="flag" title="Seviye testi" text="Bir seviyenin tamamı" onClick={() => setScope({ kind: 'level', type: 'level' })} testId="test-level" />
-              <OptionRow icon="book" title="Kelime testi" text="Sadece kelimeler" onClick={() => start('vocab')} testId="test-vocab" />
-              <OptionRow icon="bulb" title="Dilbilgisi testi" text="Sadece cümle kuralları" onClick={() => start('grammar')} testId="test-grammar" />
-              <OptionRow icon="alert" title="Hatalarımdan test" text="Daha önce yanlış yaptığın sorular" onClick={() => start('mistakes')} testId="test-mistakes" />
-              <OptionRow icon="repeat" title="Karışık tekrar testi" text="Rastgele seçilmiş sorular" onClick={() => start('random')} testId="test-random" />
+              <OptionRow icon="test" title="Allgemeiner Test" text="Alles, was du bisher gelernt hast" onClick={() => start('all')} testId="test-all" />
+              <OptionRow icon="list" title="Kapiteltest" text="Ein Kapitel wählen" onClick={() => setScope({ kind: 'chapter', type: 'chapter' })} testId="test-chapter" />
+              <OptionRow icon="list" title="Thementest" text="Ein Unterkapitel wählen" onClick={() => setScope({ kind: 'topic', type: 'topic' })} testId="test-topic" />
+              <OptionRow icon="flag" title="Stufentest" text="Eine ganze Stufe" onClick={() => setScope({ kind: 'level', type: 'level' })} testId="test-level" />
+              <OptionRow icon="book" title="Wörtertest" text="Nur Wörter" onClick={() => start('vocab')} testId="test-vocab" />
+              <OptionRow icon="bulb" title="Grammatiktest" text="Nur Satzregeln" onClick={() => start('grammar')} testId="test-grammar" />
+              <OptionRow icon="alert" title="Aus meinen Fehlern" text="Fragen, die du schon einmal falsch hattest" onClick={() => start('mistakes')} testId="test-mistakes" />
+              <OptionRow icon="repeat" title="Gemischter Test" text="Zufällig ausgewählte Fragen" onClick={() => start('random')} testId="test-random" />
             </div>
           </>
         )}
 
         {recent.length > 0 && (
           <>
-            <h2 className="mb-3 mt-7 text-lg font-bold">Son testlerin</h2>
+            <h2 className="mb-3 mt-7 text-lg font-bold">Deine letzten Tests</h2>
             <div className="flex flex-col gap-2">
               {recent.map((t) => (
                 <a key={t.id} href={`#${paths.testResult(t.id)}`} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3 active:bg-sand" data-testid="recent-test">
@@ -289,7 +290,7 @@ export function TestPage() {
                     <span className="block font-semibold">{t.title}</span>
                     <span className="block text-sm text-muted">{formatDate(t.at)}</span>
                   </span>
-                  <span className={cx('rounded-full px-3 py-1 font-bold', scoreTone(percent(t.correct, t.total)))}>%{percent(t.correct, t.total)}</span>
+                  <span className={cx('shrink-0 rounded-full px-3 py-1 font-bold', scoreTone(percent(t.correct, t.total)))}>{percent(t.correct, t.total)} %</span>
                 </a>
               ))}
             </div>
@@ -298,7 +299,7 @@ export function TestPage() {
         <ScopeSheet
           open={scope !== null}
           kind={scope?.kind ?? 'chapter'}
-          title={scope?.kind === 'level' ? 'Seviye seç' : scope?.kind === 'topic' ? 'Konu seç' : 'Bölüm seç'}
+          title={scope?.kind === 'level' ? 'Stufe wählen' : scope?.kind === 'topic' ? 'Unterkapitel wählen' : 'Kapitel wählen'}
           onClose={() => setScope(null)}
           onPick={(_k, id) => {
             const t = scope!.type;
@@ -306,7 +307,7 @@ export function TestPage() {
             start(t, id);
           }}
         />
-        <Dialog open={msg !== null} title="Bilgi" confirmLabel="Tamam" cancelLabel="Kapat" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
+        <Dialog open={msg !== null} title="Hinweis" confirmLabel="OK" cancelLabel="Schließen" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
           {msg}
         </Dialog>
       </Page>
@@ -342,12 +343,12 @@ export function SessionPage({ kind }: { kind: 'review' | 'test' }) {
   if (!mine) {
     return (
       <>
-        <TopBar title={kind === 'review' ? 'Tekrar' : 'Test'} back={hub} />
+        <TopBar title={kind === 'review' ? 'Wiederholung' : 'Test'} back={hub} />
         <Page>
-          <InfoBox tone="sky" icon="bulb" title={kind === 'review' ? 'Açık bir tekrar yok' : 'Açık bir test yok'}>
-            <p className="mb-3">Yeni bir {kind === 'review' ? 'tekrar' : 'test'} başlatabilirsin.</p>
+          <InfoBox tone="sky" icon="bulb" title={kind === 'review' ? 'Keine offene Wiederholung' : 'Kein offener Test'}>
+            <p className="mb-3">Du kannst {kind === 'review' ? 'eine neue Wiederholung' : 'einen neuen Test'} starten.</p>
             <Button size="md" to={hub}>
-              {kind === 'review' ? 'Tekrar et' : 'Test yap'}
+              {kind === 'review' ? 'Wiederholen' : 'Test machen'}
             </Button>
           </InfoBox>
         </Page>
@@ -376,7 +377,7 @@ export function SessionPage({ kind }: { kind: 'review' | 'test' }) {
   };
 
   if (!ex) {
-    if (kind === 'test') return <Page><p className="text-muted">Sonuç hazırlanıyor…</p></Page>;
+    if (kind === 'test') return <Page><p className="text-muted">Ergebnis wird vorbereitet …</p></Page>;
     return <ReviewDone />;
   }
 
@@ -387,10 +388,10 @@ export function SessionPage({ kind }: { kind: 'review' | 'test' }) {
       <TopBar
         title={mine.title}
         back={hub}
-        backLabel={kind === 'review' ? 'Tekrar' : 'Test'}
+        backLabel={kind === 'review' ? 'Wiederholen' : 'Test'}
         right={
           <button type="button" onClick={() => setConfirmEnd(true)} className="min-h-11 rounded-xl px-2 text-sm font-semibold text-bad active:bg-bad-soft" data-testid="session-end">
-            Bitir
+            Beenden
           </button>
         }
         home={false}
@@ -398,11 +399,11 @@ export function SessionPage({ kind }: { kind: 'review' | 'test' }) {
       <div className="mx-auto w-full max-w-xl px-4 pt-3">
         <div className="mb-1.5 flex justify-between text-sm font-semibold text-ink-soft">
           <span data-testid="session-progress">
-            Soru {Math.min(done + 1, total)} / {total}
+            Frage {Math.min(done + 1, total)} / {total}
           </span>
-          <span>{kind === 'test' ? 'Test' : 'Tekrar'}</span>
+          <span>{kind === 'test' ? 'Test' : 'Wiederholung'}</span>
         </div>
-        <ProgressBar value={done / total} label="İlerleme" />
+        <ProgressBar value={done / total} label="Fortschritt" />
       </div>
       <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-8 pt-5">
         {mine.note && mine.answers.length === 0 && !held && (
@@ -431,16 +432,16 @@ export function SessionPage({ kind }: { kind: 'review' | 'test' }) {
       </main>
       <Dialog
         open={confirmEnd}
-        title={kind === 'test' ? 'Testi bitirmek istiyor musun?' : 'Tekrarı bitirmek istiyor musun?'}
-        confirmLabel={kind === 'test' ? 'Evet, testi bitir' : 'Evet, bitir'}
-        cancelLabel="Devam et"
+        title={kind === 'test' ? 'Test beenden?' : 'Wiederholung beenden?'}
+        confirmLabel={kind === 'test' ? 'Ja, Test beenden' : 'Ja, beenden'}
+        cancelLabel="Weitermachen"
         onCancel={() => setConfirmEnd(false)}
         onConfirm={() => {
           setConfirmEnd(false);
           end();
         }}
       >
-        {kind === 'test' ? 'Cevapladığın sorular değerlendirilir. Cevaplamadığın sorular sayılmaz.' : 'Cevapladığın sorular kaydedildi.'}
+        {kind === 'test' ? 'Gewertet werden die Fragen, die du beantwortet hast. Unbeantwortete Fragen zählen nicht.' : 'Deine Antworten sind gespeichert.'}
       </Dialog>
     </div>
   );
@@ -461,18 +462,18 @@ function ReviewDone() {
   };
   return (
     <>
-      <TopBar title={session.title} back={paths.review()} backLabel="Tekrar" />
+      <TopBar title={session.title} back={paths.review()} backLabel="Wiederholen" />
       <Page className="text-center" >
         <div data-testid="review-done">
           <div className="mb-3 mt-4 text-6xl">{correct === total ? '🌟' : '👏'}</div>
-          <h1 className="mb-2 text-2xl font-bold">Tekrar bitti!</h1>
+          <h1 className="mb-2 text-2xl font-bold">Wiederholung geschafft!</h1>
           <p className="mb-2 text-lg text-ink-soft">
-            {total} sorudan {correct} tanesini ilk denemede doğru yaptın (%{percent(correct, total)}).
+            Beim ersten Versuch hattest du {correct} von {total} Fragen richtig ({percent(correct, total)} %).
           </p>
-          <p className="mb-6 text-ink-soft">{correct < total ? 'Yanlış yaptığın soruları bir kez daha çalıştın. Bunlar ileride yine karşına çıkacak.' : 'Çok güzel! Böyle devam et.'}</p>
+          <p className="mb-6 text-ink-soft">{correct < total ? 'Die falschen Fragen hast du noch einmal geübt. Sie kommen später wieder dran.' : 'Sehr schön! Mach weiter so.'}</p>
           <div className="flex flex-col gap-3 text-left">
             <Button icon="repeat" onClick={again} testId="review-again">
-              Yeni sorularla tekrar et
+              Mit neuen Fragen wiederholen
             </Button>
             <Button
               variant="secondary"
@@ -483,7 +484,7 @@ function ReviewDone() {
               }}
               testId="review-finish"
             >
-              Tekrar menüsüne dön
+              Zurück zur Übersicht
             </Button>
             <Button
               variant="ghost"
@@ -493,7 +494,7 @@ function ReviewDone() {
                 navigate(paths.home());
               }}
             >
-              Ana sayfa
+              Startseite
             </Button>
           </div>
         </div>
@@ -528,38 +529,38 @@ export function TestResultPage({ id }: { id: string }) {
 
   return (
     <>
-      <TopBar title="Test sonucu" back={paths.test()} backLabel="Test" />
+      <TopBar title="Testergebnis" back={paths.test()} backLabel="Test" />
       <Page>
         <div data-testid="test-result">
           <p className="text-sm font-semibold text-muted">{formatDate(t.at)}</p>
           <h1 className="mb-4 text-2xl font-bold">{t.title}</h1>
           <Card className="mb-4 text-center">
             <div className={cx('mx-auto mb-2 flex h-28 w-28 items-center justify-center rounded-full text-3xl font-bold', scoreTone(pct))} data-testid="result-percent">
-              %{pct}
+              {pct} %
             </div>
             <div className="flex justify-center gap-6 text-lg">
-              <span className="font-semibold text-good">✓ {t.correct} doğru</span>
-              <span className="font-semibold text-bad">✗ {t.total - t.correct} yanlış</span>
+              <span className="font-semibold text-good">✓ {t.correct} richtig</span>
+              <span className="font-semibold text-bad">✗ {t.total - t.correct} falsch</span>
             </div>
-            <p className="mt-3 text-ink-soft">{pct >= 80 ? 'Çok iyi! Bu konuları iyi biliyorsun.' : pct >= 60 ? 'İyi gidiyorsun. Birkaç konuyu tekrar etmek faydalı olur.' : 'Bu konuları biraz daha tekrar edelim. Bu çok normal – tekrar ettikçe kolaylaşır.'}</p>
+            <p className="mt-3 text-ink-soft">{pct >= 80 ? 'Sehr gut! Diese Themen kannst du.' : pct >= 60 ? 'Du bist auf einem guten Weg. Ein paar Themen zu wiederholen, hilft dir.' : 'Diese Themen wiederholen wir noch etwas. Das ist ganz normal – mit jeder Wiederholung wird es leichter.'}</p>
           </Card>
 
           {prevPct !== null && (
             <Card className="mb-4" testId="result-compare">
-              <div className="mb-1 font-bold">Önceki testle karşılaştırma</div>
+              <div className="mb-1 font-bold">Vergleich mit dem letzten Test</div>
               <p className="text-lg">
-                Önceki: %{prevPct} → Şimdi: %{pct}{' '}
+                Vorher: {prevPct} % → Jetzt: {pct} %{' '}
                 <span className={cx('font-bold', pct > prevPct ? 'text-good' : pct < prevPct ? 'text-warn' : 'text-ink-soft')}>
-                  ({pct > prevPct ? `+${pct - prevPct} puan, daha iyi!` : pct < prevPct ? `${pct - prevPct} puan` : 'aynı'})
+                  ({pct > prevPct ? `+${pct - prevPct} Punkte, besser!` : pct < prevPct ? `${pct - prevPct} Punkte` : 'gleich'})
                 </span>
               </p>
-              <p className="text-sm text-muted">Önceki test: {formatDate(prev!.at)}</p>
+              <p className="text-sm text-muted">Letzter Test: {formatDate(prev!.at)}</p>
             </Card>
           )}
 
           {Object.keys(t.byArea).length > 1 && (
             <>
-              <h2 className="mb-2 mt-6 text-lg font-bold">Alanlara göre</h2>
+              <h2 className="mb-2 mt-6 text-lg font-bold">Nach Bereichen</h2>
               <div className="flex flex-col gap-3">
                 {Object.entries(t.byArea).map(([area, v]) => (
                   <div key={area}>
@@ -576,9 +577,9 @@ export function TestResultPage({ id }: { id: string }) {
             </>
           )}
 
-          {good.length > 0 && <ResultGroup title="İyi bildiğin konular" rows={good} tone="good" />}
-          {mid.length > 0 && <ResultGroup title="Fena değil, biraz tekrar iyi olur" rows={mid} tone="sky" />}
-          {weak.length > 0 && <ResultGroup title="Zorlandığın konular – tekrar etmeni öneririm" rows={weak} tone="warn" withReview />}
+          {good.length > 0 && <ResultGroup title="Das kannst du gut" rows={good} tone="good" />}
+          {mid.length > 0 && <ResultGroup title="Nicht schlecht – etwas Wiederholung hilft" rows={mid} tone="sky" />}
+          {weak.length > 0 && <ResultGroup title="Das solltest du wiederholen" rows={weak} tone="warn" withReview />}
 
           <div className="mt-7 flex flex-col gap-3">
             {t.correct < t.total && (
@@ -591,18 +592,18 @@ export function TestResultPage({ id }: { id: string }) {
                 }}
                 testId="result-review-mistakes"
               >
-                Hatalarımı tekrar et
+                Meine Fehler wiederholen
               </Button>
             )}
             <Button variant="secondary" icon="repeat" onClick={again} testId="result-again">
-              Testi tekrar yap (yeni sorular)
+              Test noch einmal machen (neue Fragen)
             </Button>
             <Button variant="ghost" icon="home" to={paths.home()}>
-              Ana sayfa
+              Startseite
             </Button>
           </div>
         </div>
-        <Dialog open={msg !== null} title="Bilgi" confirmLabel="Tamam" cancelLabel="Kapat" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
+        <Dialog open={msg !== null} title="Hinweis" confirmLabel="OK" cancelLabel="Schließen" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
           {msg}
         </Dialog>
       </Page>
@@ -626,10 +627,10 @@ function ResultGroup({ title, rows, tone, withReview }: { title: string; rows: {
             {withReview && (
               <div className="mt-2 flex gap-2">
                 <Button size="sm" variant="soft" full={false} icon="repeat" onClick={() => { const res = startReview('lesson', r.lid); if (res.ok) navigate(paths.reviewSession()); }}>
-                  Tekrar et
+                  Wiederholen
                 </Button>
                 <Button size="sm" variant="ghost" full={false} icon="book" to={paths.lesson(r.lid)}>
-                  Derse git
+                  Zur Lektion
                 </Button>
               </div>
             )}

@@ -1,6 +1,6 @@
 # Testbericht
 
-**Datum:** 01.12.2026 · **Version:** 1.0.0 (Etappe 0 – Grundgerüst)
+**Datum:** 01.12.2026 · **Version:** 1.1.0 (Etappe 1 – Deutsch und Spanisch-Technik)
 **Umgebung:** Node.js 22.23, Vitest 4.1, Playwright 1.63 (Chromium) mit Geräteprofil **iPhone 13** (390 × 844, Touch, Safari-User-Agent)
 
 ## Ergebnisse
@@ -8,79 +8,75 @@
 | Prüfung | Befehl | Ergebnis |
 |---|---|---|
 | Typprüfung + Produktions-Build | `npm run build` | ✅ ohne Fehler, eigene Datei je Stufe (`einstieg`, `a1`, `a2`, `b1`, `b1p`, `b2`) und für die Themenseiten, Service Worker mit 24 vorab gespeicherten Dateien |
-| Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 83 / 83 (Inhalt 19, Engine 32, Aussprache 20, Theorie 12) |
-| Browser-Tests (E2E) | `npm run test:e2e` | ✅ 15 / 15 |
+| Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 151 / 151 (Inhalt 21, Engine 36, Spanisch-Regeln 54, Anhören 28, Theorie 12) |
+| Browser-Tests (E2E) | `npm run test:e2e` | ✅ 16 / 16 |
 | Smoke-Test Produktions-Build | Playwright gegen `vite preview` | ✅ Titel „Ich lerne Spanisch“, `lang="de"`, Manifest „Ich lerne Spanisch“ / „Spanisch“ (standalone, `lang: de`, Bereich `/spanisch-lernen/`), Service Worker registriert, Speicherschlüssel `ich-lerne-spanisch`, keine Antwort-Markierungen, keine Konsolenfehler |
-| GitHub Actions „Prüfen“ | `npm ci`, `npm test`, `npm run build` auf ubuntu-latest | ✅ erfolgreich (Push auf den Arbeits-Branch, Commit `3b4e7fc`) |
-
-Die Tests sind dieselben wie in der Vorlage. Wo sie feste Inhalte der Vorlage benutzten (Lektions-IDs, Wörter, Themenseiten), prüfen sie jetzt dasselbe am Platzhalter-Inhalt.
 
 ### Inhaltsprüfung (`tests/content.test.ts`)
 Für **jede** fertige Lektion (zurzeit die 2 Platzhalter-Lektionen):
 - vollständiger Aufbau (Titel, Ziel, Einführung, Fähigkeit, Erklärung, Zusammenfassung, Wiederholungs- und Testpool)
 - gültige Aufgaben (Lösungsindex, keine doppelten Optionen, Satzbausteine, Fehlerindex, Tipp-Antworten)
-- **nur bereits eingeführte spanische Wörter** – in Wortbeispielen, Erklärungen, Aufgaben, Antwortoptionen, Lesetexten und Dialogen; erlaubt sind zusätzlich Eigennamen aus `tests/names.ts` (spanische und deutsche Namen, spanische Städte, deutsche Städte in deutscher und spanischer Schreibung)
-- keine spanischen Aufgabenstellungen (die Aufgabe muss man ohne Spanisch verstehen), Artikel bei Nomen, Aussprachehilfe im Einstieg
+- **nur bereits eingeführte spanische Wörter** – in Wortbeispielen, Erklärungen, Aufgaben, Antwortoptionen, Lesetexten und Dialogen. Als eingeführt gelten mit einem Wort auch seine angegebenen Formen (Konjugation, Pronomen), ab A1 seine Mehrzahl mit *los/las* und bei Adjektiven die weiblichen und Mehrzahlformen – genau das, was die Wortkarte zeigt (`tests/known.ts`). Erlaubt sind zusätzlich Eigennamen aus `tests/names.ts`.
+- **deutsche Aufgabenstellungen:** keine spanischen Wörter in der Aufgabenstellung, keine türkischen Reste in Aufgabenstellungen und Bedeutungen
+- **Artikel *el* oder *la* bei jedem Nomen** (und nur bei Nomen); `fem` nur bei weiblichen Nomen mit *el*, `f` nur bei Adjektiven
+- **Aussprachehilfe in Einstieg und A1** bei jedem Wort, überall im richtigen Format: Silben mit Bindestrich, jede Silbe ganz groß oder ganz klein, genau eine betonte Silbe je mehrsilbigem Wort, keine Buchstaben, die Deutschsprachige anders lesen (*z, v, y, c, q, h, ñ* – außer in *ch, tsch, th*), kein *ie, ei, eu, ue*
+- **spanische Fragen und Ausrufe** haben gleich viele *¿* wie *?* und *¡* wie *!*
 - Ablauf mit Startwerten 1, 42, 99999: mindestens 15 Übungen, Abschlusskontrolle mit ≥ 5 Aufgaben, keine doppelten Aufgaben im Block, Wortübungen nur mit bekannten Wörtern
-- Kursstruktur: 6 Stufen von Einstieg bis B2, alle Kapitel mit Unterkapiteln und Lektionen, eindeutige IDs, der Einstieg enthält nur fertige Lektionen
-- Wörter: kein Wort zweimal mit derselben Bedeutung, jedes Bild (Emoji) gehört zu genau einem Wort
-- Aufbau: keine Wortschatzlektion führt ein Gegensatzpaar oder Fast-Synonyme gleichzeitig ein (geprüfte Liste spanischer Paare, z. B. *abrir/cerrar*, *grande/pequeño*, *empezar/comenzar*); Wortschatz- und Grammatiklektionen wechseln sich ab, kein Kapitel beginnt mit einer Wortlektion
+- Kursstruktur, Wörter, Aufbau wie in Etappe 0 (6 Stufen, eindeutige IDs, kein Wort doppelt, jedes Bild einmal, keine Gegensatzpaare in einer Wortlektion, Wechsel von Wort- und Grammatiklektionen)
 
-Gegenprobe: Ein absichtlich eingefügtes unbekanntes Wort („agua“ in Lektion 1) wurde erkannt.
+Gegenprobe der neuen Formatprüfung: Falsche Schreibungen (*GRA-zias*, *BIEN*, *ka-sa*, *KA-SA*, *Ola*, *ho-LA*, *ni-ÑO*, *ca-SA*, *ka_sa*, Leerzeichen am Ende) werden erkannt; die richtigen Beispiele aus dem Bauauftrag (*GRA-thjas, BJEN, cha-MON, ja-MAR, NI-njo, KE-so, BI-no, thju-DAD, por fa-BOR, SEJS, PE-rro, A-gwa*) gehen durch. Eine falsche Silbentrennung wie *se-IS* ist formal gültig und fällt nur beim Lesen auf.
 
-Noch nicht enthalten (kommt mit den Inhalten, auf die es sich bezieht): Prüfungen der Erwerbsreihenfolge (*estar* für Ort vor der *ser/estar*-Abgrenzung, Subjuntivo erst nach *que*-Sätzen, Indefinido vor dem Kontrast mit dem Imperfecto) und „Leseregeln früh“. Die deutschen Prüfungen der Vorlage (Satzklammer vor Inversion, Lesekapitel nach Kapitel 2) gelten für Spanisch nicht und sind entfallen.
-
-### Themenseiten (`tests/theory.test.ts`)
-Für **jede** Themenseite (zurzeit 2 Platzhalter):
-- ausführlich: Kurzfassung mit mindestens 2 Punkten, mindestens 4 Abschnitte, mindestens 8 Beispiele, kein leerer Abschnitt
-- saubere Markierungen: gerade Anzahl von `` ` `` und `**` in den Erklärtexten, keine Reste von `[ ] { }` nach dem Entfernen der Farbmarkierungen
-- **nur bekannte spanische Wörter** bis zur Stufe der Seite (plus auf der Seite erklärte Zusatzformen); absichtlich falsche Sätze werden nicht auf Wörter geprüft
-- Aufbau: jede Gruppe hat Themen, eindeutige IDs, gültige Gruppen und Stufen, Verweise nur auf vorhandene Themen, Lektionen nur mit gültigen IDs
-- Reihenfolgen: die empfohlene Reihenfolge enthält jedes Thema genau einmal, die Stufen werden nie wieder leichter, Leseregeln vor allem anderen; die Sortierung nach Schwierigkeit und nach Gruppen ist korrekt
+### Spanische Regeln (`tests/spanish.test.ts`, neu)
+- **Betonung:** betonte Silbe nach den Regeln (Vokal/n/s → vorletzte, sonst letzte) und am Akzent; Doppellaute (*ciudad*), stummes *u* in *que/gui*, *ü* in *pingüino*
+- **Mehrzahl** (29 Wörter): *casas, cafés, menús, papeles, ciudades, mujeres, reyes, meses, buses, lápices, luces, raíces, canciones, autobuses, ingleses, alemanes, jardines, países, jóvenes, exámenes, imágenes, órdenes, árboles, móviles*; unverändert *lunes, crisis, cumpleaños, tórax*; *fines de semana*. Angaben der Lektion gehen vor (*caracteres*), `'-'` = keine Mehrzahl; *los/las*, auch *las aguas*
+- **Artikel-Ausnahmen:** *el día, el mapa, el problema, el idioma* (männlich auf *-a*), *la mano, la foto, la moto, la radio* (weiblich auf *-o*), *el agua, el aula* (weiblich mit *el*); regelmäßige Nomen sind keine Ausnahme
+- **Adjektive:** *rojo/roja/rojos/rojas*, *grande/grandes*, *azul/azules*, *felices*, *jóvenes*, *trabajador/trabajadora*, *mejor* ohne weibliche Form, Herkunft mit Angabe (*española, alemana, inglesa*)
+- **Verben:** regelmäßiges Präsens (*-ar/-er/-ir*), reflexive Infinitive; Partizipien regelmäßig (*hablado, comido, vivido, leído, oído, levantado*) und unregelmäßig (*hecho, dicho, visto, escrito, puesto, vuelto, abierto, roto, muerto, devuelto*), aber *movido, llovido*; Indefinido (*hablé … hablaron, comí … comieron, busqué, llegué, empecé, leyó, construyó*) und aus Angaben (*tuve/tuviste/tuvieron, hice/hiciste/hicieron, dijeron, pedí/pidió/pidieron, durmieron, fui/fueron, di/dieron*); Markierungen *qu{ie}ro, s{ie}nto, emp{ie}zo, p{ue}do, j{ue}go, p{i}do, ten{g}o, ha{g}o, sal{g}o, cono{z}co*
+- **Wortlektionen:** Verbtabelle *Verb · yo · él/ella · Bedeutung*, ab A2 mit Perfecto (*he hablado*, *me he levantado*), ab B1 mit Indefinido (*hablé*); Nomenkarte (*la mesa – las mesas*, *el lápiz – los lápices*, Ausnahme *el día* im Hinweis); Adjektivkarte (*rojos / rojas*, *españoles / españolas*); alle gezeigten Formen gelten als eingeführt
 
 ### Lern-Engine (`tests/engine.test.ts`)
-- Wiederholungssystem: eine richtige Antwort ≠ gelernt; mehrere am selben Tag zählen einmal; „gelernt“ erst nach 3 Tagen, „gefestigt“ nach langen Abständen; Fehler senken den Kasten, Korrektur am selben Tag befördert nicht
-- Text-Hilfen: Wortzerlegung, Satzbausteine, nachsichtiger Vergleich getippter Antworten (noch die Regeln der Vorlage; die spanischen Regeln – Akzente, *ñ* – folgen in Etappe 1)
-- Generatoren: Ablenker ohne überschneidende Bedeutungen (*buenos días* / *buenas tardes*, *soy* / *yo*), nur aus bekannten Wörtern; Zuordnungsaufgaben ohne Wörter gleicher Bedeutung; Artikel-Übung (noch *der/die/das*, ab Etappe 1 *el/la*)
-- Lektionsablauf: deterministisch je Startwert (Fortsetzen), richtige Reihenfolge der Abschnitte, 15–60 Übungen pro Lektion
-- Wiederholung/Test: **nur bearbeitete Lektionen** (auch Ablenker) – geprüft mit nur der ersten Lektion als bearbeitet; leere Auswahl mit Meldung, Kapiteltest für das unbearbeitete Kapitel 2 leer, Grammatiktest erst nach einer Grammatiklektion, Tests variieren zwischen Durchläufen
-- Speicher: Wiederholung falscher Antworten (genau einmal), Abschlusskontrolle wertet erste Versuche, nicht bestanden → neuer Versuch, Testauswertung je Lektion
-- Sicherung: Export/Import ergibt denselben Stand; fremde/kaputte Dateien werden abgelehnt
+- Wiederholungssystem wie in Etappe 0 (Status jetzt auf Deutsch benannt: Neu, Wird gelernt, Wiederholen, Gelernt, Gefestigt)
+- **Text-Hilfen:** Wortzerlegung mit *¿ ¡* und Farbrollen; Satzbausteine – *¿* und *¡* gehören außen an den Satz (`start`), *?* und *!* ans Ende; **Vergleich beim Tippen:** *está* exakt, *Está* Groß/Klein, *esta* / *Cancion* / *pinguino* Akzent (richtig mit Hinweis), *ano* ≠ *año*, *Espana* ≠ *España*, *n + Tilde* = *ñ*, *¿ ¡* und Satzzeichen freiwillig, Leerzeichen egal; **Suche:** Akzente, *ñ*, *ä/ö/ü/ß*, Markierungen; Überschneidung deutscher Bedeutungen (*guten Tag*, *Mädchen*, aber nicht *Tag/Feiertag*)
+- **Generatoren:** Ablenker ohne überschneidende Bedeutungen und nur aus bekannten Wörtern; Auswahlaufgaben „Was bedeutet dieses Wort?“ und „Wie heißt das auf Spanisch?“; Zuordnungen ohne Wörter gleicher Bedeutung; **Artikel-Übung:** genau zwei Optionen *el / la* in fester Reihenfolge, Lücke *___ mesa*, Übersetzung, nur bei Nomen; Erklärungen für Regel (*-o* meist männlich, *-a* meist weiblich) und Ausnahmen (*el día, la mano, el agua → las aguas*)
+- Lektionsablauf, Wiederholung/Test nur aus Bearbeitetem, Speicher, Sicherung wie in Etappe 0; fremde Sicherungen werden mit deutscher Meldung abgelehnt
+- **Einstellungen aus Version 1.0.0:** die alten Namen (`okunus`, `ses`, `sesHizi: 'yavas'`, `konuSira: 'zorluk'`) werden übernommen – im Speicher und aus einer Sicherung; neue Namen gehen vor; ungültige Werte (`'riesig'`, `'schnell'`, `'constructor'`, `'ja'`) und kaputte Angaben ergeben den Standard
 
-### Aussprache (`tests/speech.test.ts`)
-- Vorlesetext für alle Wörter und Beispielsätze: nicht leer, ohne „…“, Klammern, Schrägstriche oder doppelte Leerzeichen
-- Stimmenwahl: noch die deutsche Stimmenwahl der Vorlage; die spanische Stimmenwahl (es-ES vor anderen, nie eine nicht-spanische) folgt in Etappe 1
+### Anhören (`tests/speech.test.ts`)
+- **Vorlesetext** (15 Fälle + alle Wörter und Beispielsätze): Artikel + Wort (*la mesa*), Platzhalter „…“ und „___“, Schrägstriche, Klammerzusätze, Hervorhebungen und Farbrollen werden sauber entfernt; *¿ ¡* bleiben für die Satzmelodie erhalten
+- **Stimmenwahl:** nie eine nicht-spanische Stimme – auch nicht Katalanisch (*ca-ES*), Baskisch (*eu-ES*), Galicisch (*gl-ES*); spanische Stimmen in allen Schreibweisen (*es*, *es_ES*, *ES-es*); **Mónica (es-ES)** vor Spaßstimmen und fremden Sprachen; eine Stimme aus Spanien hat immer Vorrang, auch vor einer verbesserten aus Mexiko; unter den Stimmen aus Spanien verbesserte Qualität zuerst; ohne Stimme aus Spanien eine andere spanische als Ersatz
+- **`speak()` mit nachgebildeten Stimmen:** liest mit Mónica (`es-ES`, Tempo 0,6 bei „langsam“); nur mexikanische Stimme → `ok-fallback` mit Paulina (`es-MX`); nur deutsche/englische Stimmen → `no-spanish-voice`, nichts wird vorgelesen; noch keine Stimmenliste → Sprache `es-ES`; ohne Sprachausgabe → `unsupported`
+
+### Themenseiten (`tests/theory.test.ts`)
+Wie in Etappe 0, mit den neuen Sortierwerten `empfohlen`, `schwierigkeit`, `gruppen` und den spanischen Wortformen aus `tests/known.ts`.
 
 ### Browser-Tests (`e2e/app.test.cjs`, iPhone 13)
-1. Startseite: `lang="de"`, Begrüßung, alle Hauptmenüs, kein horizontaler Scroll, keine Fehler
-2. Navigation: Kurs → Einstieg → Kapitel 1 → Lektion → Zurück → Startseite; alle Bereiche mit Zurück; eine geplante Lektion (A1) zeigt den Hinweis statt Übungen; unbekannte Adresse mit Weg zurück
-3. Lektion 1 komplett mit absichtlichen Fehlern: mind. 15 Übungen, ≥ 3 Übungsarten, Zusammenfassung mit den schwierigen Stellen, Status „abgeschlossen“, Startseite zeigt die nächste Lektion und die Tagesstatistik
-4. Neuladen mitten in einer Lektion: gleiche Stelle, gleicher Fortschritt; Fortsetzen über die Startseite
-5. Abschlusskontrolle absichtlich nicht bestanden → Lektion bleibt offen → neuer Versuch → abgeschlossen
-6. Wiederholen: Tageswiederholung bis zum Ende, Kapitel-Wiederholung starten und beenden
-7. Test machen: allgemeiner Test (10 Fragen) → Ergebnis; zweiter Test → Vergleich; Liste der Tests; vorzeitig beenden → Ergebnis
-8. Lernstand und Wortliste mit Suche
-9. Einstellungen: Schriftgröße (kein horizontaler Scroll bei sehr großer Schrift), Aussprachehilfe aus/an, Sicherung als Text (Kennung `ich-lerne-spanisch`) → alles löschen → wiederherstellen; fehlerhafte Sicherung wird abgelehnt
-10. Sehr große Schrift: ganze Lektion *Ich bin … – Soy …* ohne Überbreite in jedem Schritt (mit dem Hinweis auf die vorherige Lektion), breite Erklärtabelle als Karten; alle Wortkarten der ersten Lektion passen
-11. Grammatik erklärt: Liste, Sortierung (Empfohlen als Standard, nummeriert, beginnt mit der Aussprache; Schwierigkeit; Gruppen; die Wahl bleibt nach dem Neuladen erhalten), Suche (Groß/Klein egal, „keine Treffer“), Themenseite *Soy und eres* mit Kurzfassung, Farblegende, ≥ 4 Abschnitten, Beispielen, Satzbau-Bausteinen in Rollenfarben und typischen Fehlern, Position im Lernweg, vorheriges/nächstes Thema, Verweis auf ein verwechselbares Thema; Themenseite → Lektion (mit Hinweis und „Trotzdem starten“) → Themenverweis in der Lektion → zurück in die Lektion
-12. Jede Themenseite bei sehr großer Schrift: keine Rohmarkierungen, kein horizontaler Scroll, keine Fehler
+1. Startseite: Titel „Ich lerne Spanisch“, `lang="de"`, „Hallo! Lass uns weiter Spanisch lernen.“, „Erste Lektion starten“, alle Hauptmenüs, kein horizontaler Scroll, keine Fehler
+2. Navigation: Kurs → Einstieg → Kapitel 1 → Lektion → Zurück → Startseite; alle Bereiche mit deutscher Überschrift und Zurück; geplante Lektion „Diese Lektion wird gerade geschrieben“; „Seite nicht gefunden“ mit „Zur Startseite“; **Hilfe:** mindestens 10 Regeln der Aussprachehilfe (mit *gracias [GRA-thjas]*) und der Weg zur Stimme aus Spanien
+3. Lektion 1 komplett mit absichtlichen Fehlern: „Lektion abgeschlossen!“, „Was hast du gelernt?“, Status, „Weiterlernen“, Tagesstatistik
+4. Neuladen mitten in einer Lektion: gleiche Stelle; Startseite zeigt „Hier warst du zuletzt“
+5. Abschlusskontrolle nicht bestanden („Noch nicht ganz …“) → neuer Versuch → abgeschlossen
+6. Wiederholen: Tageswiederholung bis „Wiederholung geschafft!“, Kapitel-Wiederholung starten und beenden
+7. Test machen: allgemeiner Test → Ergebnis in Prozent (z. B. „60 %“), zweiter Test → Vergleich, vorzeitig beenden
+8. Mein Lernstand („Abgeschlossene Lektionen“) und Meine Wörter: Suche nach *gracias*, **ohne Akzent und groß** (*ADIOS* findet *adiós*) und nach der deutschen Bedeutung (*tschüss*)
+9. Einstellungen: Schriftgröße; **Aussprachehilfe** in der Wortliste sichtbar („Aussprache: [O-la]“), nach dem Ausschalten nicht mehr; Sicherung als Text → löschen → wiederherstellen; fehlerhafte Sicherung mit deutscher Meldung
+10. Sehr große Schrift: ganze Lektion *Ich bin … – Soy …* ohne Überbreite, breite Tabelle als Karten, alle Wortkarten passen
+11. Grammatik erklärt: Sortierung *Empfohlen / Schwierigkeit / Gruppen* (gespeichert), Suche, Themenseite mit Farblegende und Satzbau-Bausteinen, Position „Empfohlene Reihenfolge · 2 / 2“, Verweise, Themenseite → Lektion → Thema → „Zurück zur Lektion“
+12. Jede Themenseite bei sehr großer Schrift ohne Rohmarkierungen und ohne Überbreite
 13. Offline: nach dem ersten Laden ohne Netz neu laden und navigieren
-14. Anhören (Sprachausgabe nachgebildet): Lautsprecher-Knopf auf der Wortkarte, Tempo, „Stimme testen“, Gerät ohne passende Stimme → nichts vorgelesen, Hinweis; ausgeschaltet → kein Knopf; keine Überbreite
-15. Ladefehler: Stufen-Paket A2 nicht erreichbar → verständliche Meldung ohne Überbreite → „Erneut versuchen“ lädt die App
-
-Angepasst an den Platzhalter-Inhalt: Test 10 und der Lektionsteil von Test 11 setzen den Lernstand vorher über die Einstellungen zurück, weil es nur zwei Lektionen gibt (sonst wären beide schon erledigt und der Hinweis „vorherige Lektion“ erschiene nicht). Test 11 blättert von der zweiten Themenseite zurück und wieder vor, weil sie die letzte ist.
+14. **Tippen (neu):** Sondertasten *ñ á é í ó ú ü ¿ ¡* vorhanden, *ú* wird eingefügt, ⇧ zeigt *Ñ*; *tu* statt *tú* gilt als richtig mit „Achte auf den Akzent: „tú““; Satzbau *¿Eres de Madrid?*: nur 3 Bausteine, *¿* steht fest vorn, *?* hinten
+15. **Anhören (mit nachgebildeten Stimmen):** Wortkarte mit Aussprachehilfe *[O-la]* und Knopf „Spanische Aussprache anhören“ → Mónica, `es-ES`, Tempo 0,9; Einstellungen: „Langsam“ und „Stimme testen“ → „¡Hola! Aprendo español.“ mit 0,6, „Die Stimme funktioniert ✓ (Mónica, es-ES)“, Liste nur spanischer Stimmen („Mónica (Spanien)“, „Paulina (es-MX)“); Gerät nur mit mexikanischer Stimme → Paulina liest vor, Hinweis „keine Stimme aus Spanien“; Gerät ohne spanische Stimme → nichts vorgelesen, Hinweis; ausgeschaltet → kein Knopf; keine Überbreite bei sehr großer Schrift
+16. Ladefehler: „Die Lektionen konnten nicht geladen werden.“ → „Erneut versuchen“ lädt die App
 
 ### Sichtprüfung
-24 Bildschirmfotos im iPhone-Format bei normaler und sehr großer Schrift: Startseite, Kurs, Kapitel, Einführung, Wortkarte, Erklärung mit Tabelle, Übungen, Themenliste, Themenseite, Satzbau-Bausteine, geplante Lektion. Keine Überbreite; breite Tabellen erscheinen bei sehr großer Schrift als Karten; Satzbau-Bausteine in Rollenfarben.
+44 Bildschirmfotos im iPhone-Format bei normaler und sehr großer Schrift: Startseite, Kurs, Stufe, Kapitel, Einführung, Wortkarte, Erklärung, Übung, Block geschafft, Abschlusskontrolle, bestanden, Zusammenfassung, Wiederholen, Test machen, Testergebnis, Mein Lernstand, Meine Wörter, Einstellungen (oben und „Anhören“), Hilfe, Grammatik erklärt, Themenseite; dazu Tippen mit Sondertasten, Akzent-Hinweis und Satzbau mit *¿…?*. Keine Überbreite auf irgendeiner Seite (auch automatisch gemessen).
 
 Gefunden und behoben:
-- **Kopfzeile der Startseite:** Der neue App-Name nahm den Knöpfen „Yardım“ und „Ayarlar“ den Platz, ihre Beschriftungen brachen mitten im Wort um. Jetzt schrumpfen die Knöpfe nicht mehr, und der App-Name bricht zwischen den Wörtern um.
-
-Gefunden, noch offen (aus der Vorlage, wird in Etappe 1 mit den deutschen Beschriftungen behoben):
-- Im Kopf eines Übungsblocks bricht der Knopf „Açıklama“ bei sehr großer Schrift mitten im Wort um.
+- **Wörter brachen mitten im Wort um**, weil deutsche Wörter länger sind als die türkischen der Vorlage: „Zurü-ck“ (untere Leiste, normale Schrift), „Erklärun-g“ (Kopf eines Übungsblocks, sehr große Schrift – aus der Vorlage bekannt), „Startseit-e“ und „Spanis-ch“ (Kopfzeilen, sehr große Schrift), „Aussprachehil-fe“ (Einstellungen), „1/ 2“ (Lernstand), „Lektion / 1“. Jetzt: „Zurück“ und „Erklärung“ behalten ihre Breite, Kopfzeilen-Knöpfe zeigen bei großer Schrift nur das Symbol, Schalter rutschen bei Platzmangel unter die Überschrift, Zähler und „Lektion 1“ sind nicht trennbar, deutscher Text wird mit Silbentrennung umbrochen.
+- **Karte „Tageswiederholung“** (aus der Vorlage): weiße Schrift auf weißer Karte, weil die Hintergrundfarbe der Karte die Petrolfarbe überdeckte. Jetzt farbig und lesbar.
+- Missverständlich „Fertig“ bei Kapiteln (neben „0 / 1 abgeschlossen“) → „Verfügbar“.
 
 ## Nicht getestet / Einschränkungen
-- **Echtes Safari/WebKit auf dem iPhone** (in dieser Umgebung nur Chromium). Empfehlung: nach der Veröffentlichung einmal auf dem iPhone durchklicken und „Zum Home-Bildschirm“ testen.
-- **Echte Sprachausgabe:** In dieser Etappe liest „Anhören“ noch mit einer deutschen Stimme vor (wie in der Vorlage). Die spanische Stimme kommt in Etappe 1.
-- **Oberfläche:** noch türkisch (aus der Vorlage); die deutsche Oberfläche kommt in Etappe 1.
-- Die Veröffentlichung auf GitHub Pages geschieht erst nach dem Merge nach `main` und dem Einschalten von Pages.
+- **Echtes Safari/WebKit auf dem iPhone** (in dieser Umgebung nur Chromium). Die deutsche Silbentrennung (`hyphens: auto`) wurde im Test-Chromium per Bildschirmfoto geprüft („Tageswiederho-lung“, „beant-wortete“); Safari auf dem iPhone unterstützt sie ebenfalls. Empfehlung: nach der Veröffentlichung einmal auf dem iPhone durchklicken.
+- **Echte Sprachausgabe:** Im Test-Chromium gibt es keine Stimmen; Tests und Browser-Tests bilden die Sprachausgabe nach. Welche spanischen Stimmen ein Gerät hat, hängt vom Gerät ab (iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Spanisch (Spanien)).
+- Die Artikel-Übung, die Mehrzahl auf der Wortkarte und die Formen der Adjektive sind mit Testwörtern geprüft; der Platzhalter-Inhalt enthält noch keine Nomen und Adjektive. Im Browser erscheinen sie mit den echten Lektionen ab Etappe 2.
+- Die Veröffentlichung auf GitHub Pages geschieht erst nach dem Merge nach `main`.

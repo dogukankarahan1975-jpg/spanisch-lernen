@@ -24,9 +24,9 @@
   --color-warn-soft: #fbf0dc;
   --color-gold: #e0a43a;
 
-  --color-der: #2f67ad;
-  --color-die: #b8412f;
-  --color-das: #2b7d4f;
+  /* Artikel: männlich (el, los) blau, weiblich (la, las) rot */
+  --color-el: #2f67ad;
+  --color-la: #b8412f;
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
 
@@ -51,10 +51,23 @@ html[data-font='xlarge'] {
   font-size: 137.5%; /* 22px */
 }
 
-/* Sehr lange Wörter (z. B. „Staatsangehörigkeit“ oder ein langes deutsches Wort mitten im türkischen Text)
+/* Sehr lange Wörter (z. B. „empadronamiento“ oder ein langes spanisches Wort mitten im deutschen Text)
    dürfen bei großer Schrift nie über den Bildschirmrand ragen: notfalls wird das Wort umbrochen. */
 body {
   overflow-wrap: anywhere;
+  /* Lange deutsche Wörter (z. B. „Tageswiederholung“) lieber richtig trennen als irgendwo umbrechen (html lang="de"). */
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+/* Spanischer Lerntext wird nicht getrennt: Ein Trennstrich könnte wie ein Teil des Wortes aussehen.
+   Ausnahme: das große Wort auf der Wortkarte (.hyphens-auto), damit sehr lange Wörter passen. */
+[lang='es'] {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+.hyphens-auto [lang='es'] {
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
 /* Ausnahme Tabellen: Eine zu breite Tabelle wird als Karten gezeigt, statt Wörter zu zerschneiden. */
 .fit-table,
@@ -62,19 +75,25 @@ body {
   overflow-wrap: normal;
 }
 
-/* Untere Leiste der Lektion: Bei großer Schrift zeigt „Geri“ nur den Pfeil,
-   damit der Weiter-Knopf (z. B. „Alıştırmalara başla“) ganz auf den Bildschirm passt. */
+/* Untere Leiste der Lektion: „Zurück“ bleibt so breit wie sein Wort (kein Umbruch mitten im Wort).
+   Bei großer Schrift zeigt es nur den Pfeil, damit der Weiter-Knopf (z. B. „Übungen starten“) ganz auf den Bildschirm passt. */
 .nav-back {
-  flex: 1 1 0%;
+  flex: 0 0 auto;
+}
+.nav-back .btn-label {
+  white-space: nowrap;
 }
 html[data-font='large'] .nav-back,
 html[data-font='xlarge'] .nav-back {
-  flex: 0 0 auto;
   padding-left: 1rem;
   padding-right: 1rem;
 }
+/* Kopfzeilen-Knöpfe (Startseite, Hilfe, Einstellungen): bei großer Schrift nur das Symbol.
+   Der Name bleibt für Screenreader lesbar. So brechen lange deutsche Wörter nicht mitten im Wort um. */
 html[data-font='large'] .nav-back .btn-label,
-html[data-font='xlarge'] .nav-back .btn-label {
+html[data-font='xlarge'] .nav-back .btn-label,
+html[data-font='large'] .compact-label,
+html[data-font='xlarge'] .compact-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -148,8 +167,8 @@ select {
   padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
 }
 
-/* Farbrollen in deutschen Beispielen (Konu anlatımı): gleiche Farbe = gleiche Aufgabe im Satz.
-   Dunkle Schrift auf heller Fläche, gut lesbar; Unterstreichung zusätzlich für „olumsuzluk“. */
+/* Farbrollen in spanischen Beispielen (Grammatik erklärt): gleiche Farbe = gleiche Aufgabe im Satz.
+   Dunkle Schrift auf heller Fläche, gut lesbar; Unterstreichung zusätzlich für die Verneinung. */
 .role {
   border-radius: 0.35em;
   padding: 0 0.18em;
@@ -173,10 +192,6 @@ select {
   color: #683a9a;
   background: #eee2f8;
 }
-.role-g {
-  color: #76461b;
-  background: #f1e3d2;
-}
 .role-t {
   color: #775300;
   background: #fbedc6;
@@ -191,7 +206,7 @@ select {
   text-decoration: underline;
   text-decoration-thickness: 2px;
 }
-.role .mark-de {
+.role .mark-es {
   background: transparent;
   color: inherit;
   text-decoration: underline;
@@ -199,8 +214,8 @@ select {
   text-underline-offset: 3px;
 }
 
-/* Hervorgehobene Teile in deutschen Beispielen (z. B. Endungen). */
-.mark-de {
+/* Hervorgehobene Teile in spanischen Beispielen (z. B. Endungen, Stammwechsel). */
+.mark-es {
   color: var(--color-petrol);
   background: var(--color-petrol-soft);
   border-radius: 0.3em;

@@ -133,13 +133,14 @@ export function prevReadyLesson(lessonId: string): Lesson | undefined {
   return i === undefined || i === 0 ? undefined : readyLessons[i - 1];
 }
 
-/** Lesbare Bezeichnung: "Başlangıç · Bölüm 2 · Ders 3". */
+/** Lesbare Bezeichnung: „Einstieg · Kapitel 2 · Lektion 3“. */
 export function lessonLabel(lessonId: string): string {
   const loc = entryById.get(lessonId);
   if (!loc) return '';
-  return `${loc.level.code} · Bölüm ${loc.chapterIndex + 1} · Ders ${loc.numberInChapter}`;
+  // Geschützte Leerzeichen: „Lektion 1“ bricht nie zwischen Wort und Zahl um.
+  return `${loc.level.code} · Kapitel\u00a0${loc.chapterIndex + 1} · Lektion\u00a0${loc.numberInChapter}`;
 }
 
 export function displayWord(w: Word): string {
-  return w.art ? `${w.art} ${w.de}` : w.de;
+  return w.art ? `${w.art} ${w.es}` : w.es;
 }

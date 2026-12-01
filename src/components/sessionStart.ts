@@ -28,7 +28,7 @@ export function startReview(mode: ReviewMode, scope: string | undefined, state: 
 export function startTest(type: TestType, scope: string | undefined, size: number, state: ProgressState = useProgress.getState()): StartResult {
   const built = buildTest(type, scope, state, Date.now(), newSeed(), size);
   if ('empty' in built) return { ok: false, message: built.empty };
-  if (built.ex.length < 3) return { ok: false, message: 'Bu test için henüz yeterli soru yok. Önce birkaç ders daha yap.' };
+  if (built.ex.length < 3) return { ok: false, message: 'Für diesen Test gibt es noch nicht genug Fragen. Mach zuerst noch ein paar Lektionen.' };
   state.startSession({
     id: `s${Date.now().toString(36)}`,
     kind: 'test',

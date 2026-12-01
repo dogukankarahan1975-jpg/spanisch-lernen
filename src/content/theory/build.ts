@@ -2,14 +2,14 @@
 import type { ExplainTable } from '../types';
 import type { TheoryBlock, TheoryExample, TheorySection } from './types';
 
-type Ex = [de: string, tr: string, note?: string];
-const toEx = ([de, tr, note]: Ex): TheoryExample => (note ? { de, tr, note } : { de, tr });
+type Ex = [es: string, de: string, note?: string];
+const toEx = ([es, de, note]: Ex): TheoryExample => (note ? { es, de, note } : { es, de });
 
 /** Abschnitt mit Überschrift. */
 export const sec = (title: string, ...blocks: TheoryBlock[]): TheorySection => ({ title, blocks });
 /** Absatz. */
 export const p = (text: string): TheoryBlock => ({ t: 'p', text });
-/** Beispiele: ex(['Ich arbeite.', 'Çalışıyorum.'], …). */
+/** Beispiele: ex(['Soy Anna.', 'Ich bin Anna.'], …). */
 export const ex = (...items: Ex[]): TheoryBlock => ({ t: 'ex', items: items.map(toEx) });
 /** Tabelle. */
 export const table = (head: string[], rows: string[][], opt: Omit<ExplainTable, 'head' | 'rows'> = {}): TheoryBlock => ({ t: 'table', table: { head, rows, ...opt } });

@@ -6,6 +6,7 @@ import { TOPICS } from '../src/content/theory/topics';
 import type { TheoryTopic } from '../src/content/theory/types';
 import { stripMarks, wordTokens } from '../src/engine/text';
 import { NAMES } from './names';
+import { knownForms } from './known';
 
 const LEVELS = ['Einstieg', 'A1', 'A2', 'B1', 'B1+', 'B2'];
 
@@ -18,12 +19,7 @@ const knownAtEnd = new Map<string, Set<string>>();
     const code = entryById.get(l.id)!.level.code;
     while (LEVELS[li] !== code) knownAtEnd.set(LEVELS[li], new Set(known)), li++;
     const lvl = entryById.get(l.id)!.levelIndex;
-    for (const w of l.words) {
-      wordTokens(w.de).forEach((t) => known.add(t));
-      if (w.art) known.add(w.art);
-      w.forms?.forEach((f) => wordTokens(f).forEach((t) => known.add(t)));
-      if (lvl >= 1 && w.pl && w.pl !== '-') wordTokens(w.pl).forEach((t) => known.add(t));
-    }
+    for (const w of l.words) knownForms(w, lvl).forEach((t) => known.add(t));
     l.known?.forEach((f) => wordTokens(f).forEach((t) => known.add(t)));
   }
   for (; li < LEVELS.length; li++) knownAtEnd.set(LEVELS[li], new Set(known));
@@ -72,8 +68,8 @@ function spanishTexts(t: TheoryTopic): { where: string; text: string; check: boo
   t.sections.forEach((s, si) =>
     s.blocks.forEach((b, bi) => {
       const w = `s${si}.b${bi}`;
-      if (b.t === 'ex') b.items.forEach((x, i) => out.push({ where: `${w}.${i}`, text: x.de, check: true }));
-      if (b.t === 'cmp') b.cols.forEach((c, i) => c.ex?.forEach((x, j) => out.push({ where: `${w}.${i}.${j}`, text: x.de, check: true })));
+      if (b.t === 'ex') b.items.forEach((x, i) => out.push({ where: `${w}.${i}`, text: x.es, check: true }));
+      if (b.t === 'cmp') b.cols.forEach((c, i) => c.ex?.forEach((x, j) => out.push({ where: `${w}.${i}.${j}`, text: x.es, check: true })));
       if (b.t === 'wrong')
         b.items.forEach((x, i) => {
           out.push({ where: `${w}.${i}.good`, text: x.good, check: true });
@@ -81,7 +77,7 @@ function spanishTexts(t: TheoryTopic): { where: string; text: string; check: boo
           out.push({ where: `${w}.${i}.bad`, text: x.bad, check: false });
         });
       if (b.t === 'table')
-        b.table.rows.forEach((r, ri) => r.forEach((c, ci) => b.table.deCols?.includes(ci) && out.push({ where: `${w}.r${ri}c${ci}`, text: c, check: true })));
+        b.table.rows.forEach((r, ri) => r.forEach((c, ci) => b.table.esCols?.includes(ci) && out.push({ where: `${w}.r${ri}c${ci}`, text: c, check: true })));
     }),
   );
   return out;
@@ -129,12 +125,12 @@ describe('Grammatik erklärt: Reihenfolgen', () => {
   });
 
   it('sortiert nach Reihenfolge, Stufe und Gruppe', () => {
-    expect(sortTopics(TOPICS, 'onerilen').map((t) => t.id)).toEqual(THEORY_PATH);
-    const byLevel = sortTopics(TOPICS, 'zorluk').map((t) => THEORY_LEVELS.indexOf(t.level));
+    expect(sortTopics(TOPICS, 'empfohlen').map((t) => t.id)).toEqual(THEORY_PATH);
+    const byLevel = sortTopics(TOPICS, 'schwierigkeit').map((t) => THEORY_LEVELS.indexOf(t.level));
     expect(byLevel).toEqual([...byLevel].sort((a, b) => a - b));
-    const byCat = sortTopics(TOPICS, 'grup').map((t) => THEORY_CATS.findIndex((c) => c.id === t.cat));
+    const byCat = sortTopics(TOPICS, 'gruppen').map((t) => THEORY_CATS.findIndex((c) => c.id === t.cat));
     expect(byCat).toEqual([...byCat].sort((a, b) => a - b));
-    for (const s of ['onerilen', 'zorluk', 'grup'] as const) expect(sortTopics(TOPICS, s)).toHaveLength(TOPICS.length);
+    for (const s of ['empfohlen', 'schwierigkeit', 'gruppen'] as const) expect(sortTopics(TOPICS, s)).toHaveLength(TOPICS.length);
   });
 });
 

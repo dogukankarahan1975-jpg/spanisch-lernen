@@ -1,4 +1,4 @@
-// Ayarlar: Schriftgröße, Okunuş, Sesli okunuş (Aussprache anhören), Sichern/Wiederherstellen, Zurücksetzen.
+// Einstellungen: Schriftgröße, Aussprachehilfe, Anhören, Sichern/Wiederherstellen, Zurücksetzen.
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { backupFileName, describeBackup, makeBackup, parseBackup } from '../store/backup';
 import { isStorageOk, onStorageStatus, snapshot, useProgress } from '../store/progress';
@@ -6,56 +6,72 @@ import type { FontSize, PersistedData, SpeechSpeed } from '../store/types';
 import { paths } from '../router';
 import { Button, Card, Dialog, InfoBox, Page, TopBar, cx } from '../ui/kit';
 import { Icon } from '../ui/Icon';
-import { SPEECH_RATE, germanVoice, germanVoices, speak, speechSupported } from '../ui/speech';
+import { SPEECH_RATE, isSpainVoice, spanishVoice, spanishVoices, speak, speechSupported } from '../ui/speech';
 
 const SPEEDS: { id: SpeechSpeed; label: string }[] = [
   { id: 'normal', label: 'Normal' },
-  { id: 'yavas', label: 'Yavaş' },
+  { id: 'langsam', label: 'Langsam' },
 ];
 
-/** „Sesi dene“: liest einen kurzen Satz vor und zeigt genau, was das Gerät meldet – oder was fehlt. */
+/** So lädt man eine spanische Stimme aus Spanien auf das iPhone. */
+const IPHONE_VOICE = 'iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Spanisch (Spanien) → eine Stimme laden (z. B. Mónica).';
+
+/** Hinweis, wenn nur eine spanische Stimme aus einem anderen Land da ist (z. B. Mexiko). */
+const FALLBACK_LINES = [
+  'Auf diesem Gerät gibt es keine Stimme aus Spanien. Deshalb liest eine andere spanische Stimme vor. Die Aussprache ist etwas anders: „z“ und „ce/ci“ klingen dann wie „s“.',
+  IPHONE_VOICE,
+];
+
+const NOT_SUPPORTED = 'Dieser Browser kann nicht vorlesen. Öffne die App auf dem iPhone mit Safari.';
+
+/** „Stimme testen“: liest einen kurzen Satz vor und zeigt genau, was das Gerät meldet – oder was fehlt. */
 function SpeechTest({ speed }: { speed: SpeechSpeed }) {
   const [info, setInfo] = useState<{ tone: 'good' | 'bad' | 'sky'; lines: string[] } | null>(null);
-  const voices = germanVoices();
+  const voices = spanishVoices();
   const NOTHING_HEARD = [
-    'Ses başlamadı. Şunları dene:',
-    '1. iPhone’un yanındaki sessiz mod düğmesini kapat (turuncu görünmesin).',
-    '2. Uygulama açıkken sesi yükselt.',
-    '3. Bluetooth kulaklık bağlıysa ses oradan gelir.',
-    '4. Uygulamayı tamamen kapatıp yeniden aç.',
-    '5. iPhone Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Almanca: Bir ses (ör. Anna) indir.',
+    'Es ist nichts zu hören. Probier Folgendes:',
+    '1. Schalte am iPhone den Stummschalter an der Seite aus (es darf kein Orange zu sehen sein).',
+    '2. Mach den Ton lauter, während die App offen ist.',
+    '3. Ist ein Bluetooth-Kopfhörer verbunden, kommt der Ton dort heraus.',
+    '4. Schließe die App ganz und öffne sie neu.',
+    `5. ${IPHONE_VOICE}`,
   ];
   return (
     <div>
       <p className="mb-2 text-sm text-ink-soft" data-testid="speech-voices">
-        {voices.length ? `Bu cihazdaki Almanca sesler: ${voices.map((v) => v.name).join(', ')}` : 'Cihaz henüz Almanca ses bildirmedi (deneme düğmesine dokun).'}
+        {voices.length
+          ? `Spanische Stimmen auf diesem Gerät: ${voices.map((v) => `${v.name} (${isSpainVoice(v) ? 'Spanien' : v.lang})`).join(', ')}`
+          : 'Das Gerät hat noch keine spanische Stimme gemeldet. Tippe auf „Stimme testen“.'}
       </p>
       <Button
         variant="secondary"
         icon="speaker"
         onClick={() => {
-          const v = germanVoice();
-          const r = speak('Guten Tag! Ich lerne Deutsch.', {
+          const v = spanishVoice();
+          const who = v ? ` (${v.name}, ${v.lang})` : '';
+          const extra = v && !isSpainVoice(v) ? FALLBACK_LINES : [];
+          const r = speak('¡Hola! Aprendo español.', {
             rate: SPEECH_RATE[speed],
-            onStart: () => setInfo({ tone: 'good', lines: [v ? `Ses çalışıyor ✓ (${v.name}, ${v.lang})` : 'Ses çalışıyor ✓'] }),
+            onStart: () => setInfo({ tone: 'good', lines: [`Die Stimme funktioniert ✓${who}`, ...extra] }),
             onError: () => setInfo({ tone: 'bad', lines: NOTHING_HEARD }),
             onNoStart: () => setInfo({ tone: 'bad', lines: NOTHING_HEARD }),
           });
-          if (r === 'ok') setInfo({ tone: 'sky', lines: [v ? `Okunuyor… (${v.name}, ${v.lang})` : 'Okunuyor… (cihazın Almanca sesi)'] });
-          else if (r === 'no-german-voice') {
+          if (r === 'ok') setInfo({ tone: 'sky', lines: [v ? `Wird vorgelesen …${who}` : 'Wird vorgelesen … (spanische Stimme des Geräts)'] });
+          else if (r === 'ok-fallback') setInfo({ tone: 'sky', lines: [`Wird vorgelesen …${who}`, ...FALLBACK_LINES] });
+          else if (r === 'no-spanish-voice') {
             setInfo({
               tone: 'bad',
               lines: [
-                'Bu cihazda Almanca ses bulunamadı.',
-                'iPhone: Ayarlar → Erişilebilirlik → Seslendirilen İçerik → Sesler → Almanca → bir ses (ör. Anna) indir.',
-                'Android: “Metin okuma” ayarlarından Almanca ses indirilebilir.',
+                'Auf diesem Gerät wurde keine spanische Stimme gefunden.',
+                IPHONE_VOICE,
+                'Android: In den Einstellungen unter „Text-in-Sprache“ eine spanische Stimme (Spanien) laden.',
               ],
             });
-          } else setInfo({ tone: 'bad', lines: ['Bu tarayıcı sesli okumayı desteklemiyor. iPhone’da uygulamayı Safari ile aç.'] });
+          } else setInfo({ tone: 'bad', lines: [NOT_SUPPORTED] });
         }}
         testId="speech-test"
       >
-        Sesi dene
+        Stimme testen
       </Button>
       {info && (
         <div
@@ -74,9 +90,12 @@ function SpeechTest({ speed }: { speed: SpeechSpeed }) {
 
 const FONTS: { id: FontSize; label: string; px: string }[] = [
   { id: 'normal', label: 'Normal', px: 'text-lg' },
-  { id: 'large', label: 'Büyük', px: 'text-xl' },
-  { id: 'xlarge', label: 'Çok büyük', px: 'text-2xl' },
+  { id: 'large', label: 'Groß', px: 'text-xl' },
+  { id: 'xlarge', label: 'Sehr groß', px: 'text-2xl' },
 ];
+
+/** „1 Lektion“, „2 Lektionen“ … */
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 async function exportBackup(): Promise<'shared' | 'downloaded' | 'cancelled'> {
   const text = makeBackup(snapshot());
@@ -100,6 +119,23 @@ async function exportBackup(): Promise<'shared' | 'downloaded' | 'cancelled'> {
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 5000);
   return 'downloaded';
+}
+
+/** Ein-/Aus-Schalter; `label` ist sein Name für Screenreader (der Zustand kommt über aria-checked). */
+function Switch({ on, onChange, label, testId }: { on: boolean; onChange: (v: boolean) => void; label: string; testId: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={cx('relative h-9 w-16 shrink-0 rounded-full transition-colors', on ? 'bg-petrol' : 'bg-line')}
+      data-testid={testId}
+    >
+      <span className={cx('absolute top-1 h-7 w-7 rounded-full bg-white shadow transition-[left]', on ? 'left-8' : 'left-1')} />
+    </button>
+  );
 }
 
 export function SettingsPage() {
@@ -131,14 +167,14 @@ export function SettingsPage() {
 
   return (
     <>
-      <TopBar title="Ayarlar" back={paths.home()} backLabel="Ana sayfa" home={false} />
+      <TopBar title="Einstellungen" back={paths.home()} backLabel="Startseite" home={false} />
       <Page>
-        <h1 className="mb-5 text-2xl font-bold">Ayarlar</h1>
+        <h1 className="mb-5 text-2xl font-bold">Einstellungen</h1>
 
         <Card className="mb-4">
-          <h2 className="mb-1 text-lg font-bold">Yazı boyutu</h2>
-          <p className="mb-3 text-ink-soft">Yazılar sana göre büyük olsun.</p>
-          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Yazı boyutu">
+          <h2 className="mb-1 text-lg font-bold">Schriftgröße</h2>
+          <p className="mb-3 text-ink-soft">Stell die Schrift so groß ein, wie es für dich angenehm ist.</p>
+          <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Schriftgröße">
             {FONTS.map((f) => (
               <button
                 key={f.id}
@@ -157,60 +193,40 @@ export function SettingsPage() {
         </Card>
 
         <Card className="mb-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold">Okunuşu göster</h2>
-              <p className="text-ink-soft">
-                Almanca kelimelerin yanında Türkçe harflerle yaklaşık okunuşu gösterir. Örnek: Wasser <span className="font-semibold">[vasır]</span>
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.okunus}
-              onClick={() => setSettings({ okunus: !settings.okunus })}
-              className={cx('relative h-9 w-16 shrink-0 rounded-full transition-colors', settings.okunus ? 'bg-petrol' : 'bg-line')}
-              data-testid="toggle-okunus"
-            >
-              <span className={cx('absolute top-1 h-7 w-7 rounded-full bg-white shadow transition-[left]', settings.okunus ? 'left-8' : 'left-1')} />
-              <span className="sr-only">{settings.okunus ? 'Açık' : 'Kapalı'}</span>
-            </button>
+          {/* Passt die Überschrift nicht neben den Schalter (sehr große Schrift), rutscht der Schalter in die nächste Zeile. */}
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 className="text-lg font-bold">Aussprachehilfe</h2>
+            <Switch on={settings.aussprachehilfe} onChange={(v) => setSettings({ aussprachehilfe: v })} label="Aussprachehilfe" testId="toggle-aussprachehilfe" />
           </div>
+          <p className="text-ink-soft">
+            Zeigt neben spanischen Wörtern, wie man sie ungefähr ausspricht – mit deutschen Buchstaben. Die betonte Silbe steht in Großbuchstaben. Beispiel: <span lang="es">gracias</span>{' '}
+            <span className="font-semibold">[GRA-thjas]</span>
+          </p>
         </Card>
 
         <Card className="mb-4">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-bold">Sesli okunuş</h2>
-              <p className="text-ink-soft">
-                Yeni kelimelerin yanında <Icon name="speaker" size={18} className="inline align-text-bottom text-petrol" /> <strong>Dinle</strong> düğmesi çıkar. Dokununca kelimenin Almanca okunuşunu duyarsın.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={settings.ses}
-              onClick={() => setSettings({ ses: !settings.ses })}
-              className={cx('relative h-9 w-16 shrink-0 rounded-full transition-colors', settings.ses ? 'bg-petrol' : 'bg-line')}
-              data-testid="toggle-ses"
-            >
-              <span className={cx('absolute top-1 h-7 w-7 rounded-full bg-white shadow transition-[left]', settings.ses ? 'left-8' : 'left-1')} />
-              <span className="sr-only">{settings.ses ? 'Açık' : 'Kapalı'}</span>
-            </button>
+          {/* Passt die Überschrift nicht neben den Schalter (sehr große Schrift), rutscht der Schalter in die nächste Zeile. */}
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 className="text-lg font-bold">Anhören</h2>
+            <Switch on={settings.anhoeren} onChange={(v) => setSettings({ anhoeren: v })} label="Anhören" testId="toggle-anhoeren" />
           </div>
-          {settings.ses && speechSupported() && (
+          <p className="text-ink-soft">
+            Bei neuen Wörtern erscheint der Knopf <Icon name="speaker" size={18} className="inline align-text-bottom text-petrol" /> <strong>Anhören</strong>. Wenn du ihn antippst, hörst du das Wort auf
+            Spanisch. Das ist freiwillig – keine Aufgabe setzt das Hören voraus.
+          </p>
+          {settings.anhoeren && speechSupported() && (
             <div className="mt-4 flex flex-col gap-3">
               <div>
-                <div className="mb-2 font-semibold">Konuşma hızı</div>
-                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Konuşma hızı">
+                <div className="mb-2 font-semibold">Sprechtempo</div>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Sprechtempo">
                   {SPEEDS.map((sp) => (
                     <button
                       key={sp.id}
                       type="button"
                       role="radio"
-                      aria-checked={settings.sesHizi === sp.id}
-                      onClick={() => setSettings({ sesHizi: sp.id })}
-                      className={cx('min-h-12 rounded-2xl border-2 font-semibold', settings.sesHizi === sp.id ? 'border-petrol bg-petrol-soft text-petrol-dark' : 'border-line bg-surface')}
+                      aria-checked={settings.tempo === sp.id}
+                      onClick={() => setSettings({ tempo: sp.id })}
+                      className={cx('min-h-12 rounded-2xl border-2 font-semibold', settings.tempo === sp.id ? 'border-petrol bg-petrol-soft text-petrol-dark' : 'border-line bg-surface')}
                       data-testid={`speed-${sp.id}`}
                     >
                       {sp.label}
@@ -218,40 +234,35 @@ export function SettingsPage() {
                   ))}
                 </div>
               </div>
-              <SpeechTest speed={settings.sesHizi} />
+              <SpeechTest speed={settings.tempo} />
               <p className="text-sm text-ink-soft">
-                Kelimeler telefonun kendi Almanca sesiyle okunur: ücretsizdir, iPhone’da internet gerekmez. Ses gelmiyorsa telefonun sesini aç ve sessiz modu kapat. Mikrofon kullanılmaz – uygulama seni dinlemez.
+                Vorgelesen wird mit der spanischen Stimme deines Geräts: kostenlos, auf dem iPhone ohne Internet. Eine Stimme aus Spanien hat immer Vorrang. Hörst du nichts, mach den Ton lauter und
+                schalte den Stummschalter aus. Das Mikrofon wird nie benutzt – die App hört dir nicht zu.
               </p>
             </div>
           )}
-          {settings.ses && !speechSupported() && (
-            <p className="mt-3 rounded-xl bg-bad-soft p-3 text-bad">Bu tarayıcı sesli okumayı desteklemiyor. iPhone’da uygulamayı Safari ile aç.</p>
-          )}
+          {settings.anhoeren && !speechSupported() && <p className="mt-3 rounded-xl bg-bad-soft p-3 text-bad">{NOT_SUPPORTED}</p>}
         </Card>
 
         <Card className="mb-4">
-          <h2 className="mb-1 text-lg font-bold">Yedekleme</h2>
+          <h2 className="mb-1 text-lg font-bold">Sicherung</h2>
           <p className="mb-4 text-ink-soft">
-            İlerlemen sadece bu telefonda kayıtlı. Telefon değiştirirsen veya uygulamayı silersen kaybolmaması için ara sıra yedek al. Yedeği WhatsApp’ta kendine, e-postaya veya “Dosyalar”a kaydedebilirsin.
+            Dein Lernstand ist nur auf diesem Gerät gespeichert. Mach ab und zu eine Sicherung, damit nichts verloren geht, wenn du das Handy wechselst oder die App löschst. Du kannst die Sicherung
+            zum Beispiel per WhatsApp an dich selbst schicken, per E-Mail senden oder in „Dateien“ speichern.
           </p>
           <div className="flex flex-col gap-3">
             <Button
               icon="download"
               onClick={async () => {
                 const r = await exportBackup();
-                if (r !== 'cancelled') setNote(r === 'shared' ? 'Yedek hazırlandı ve paylaşıldı.' : 'Yedek dosyası indirildi.');
+                if (r !== 'cancelled') setNote(r === 'shared' ? 'Die Sicherung wurde erstellt und geteilt.' : 'Die Sicherungsdatei wurde heruntergeladen.');
               }}
               testId="backup-export"
             >
-              Yedek al (dosya olarak kaydet)
+              Sicherung erstellen (als Datei)
             </Button>
-            <Button
-              variant="secondary"
-              icon="upload"
-              onClick={() => fileRef.current?.click()}
-              testId="backup-import"
-            >
-              Yedeği geri yükle (dosyadan)
+            <Button variant="secondary" icon="upload" onClick={() => fileRef.current?.click()} testId="backup-import">
+              Sicherung laden (aus Datei)
             </Button>
             <input
               ref={fileRef}
@@ -276,18 +287,22 @@ export function SettingsPage() {
                 }}
                 testId="backup-show-code"
               >
-                Yedeği metin olarak göster
+                Sicherung als Text zeigen
               </Button>
               <Button variant="ghost" size="sm" full={false} onClick={() => setPaste(true)} testId="backup-paste-open">
-                Metinden geri yükle
+                Aus Text laden
               </Button>
             </div>
           </div>
           {note && <p className="mt-3 rounded-xl bg-good-soft p-3 text-good">{note}</p>}
-          {error && <p className="mt-3 rounded-xl bg-bad-soft p-3 text-bad" data-testid="backup-error">{error}</p>}
+          {error && (
+            <p className="mt-3 rounded-xl bg-bad-soft p-3 text-bad" data-testid="backup-error">
+              {error}
+            </p>
+          )}
           {showCode && (
             <div className="mt-4">
-              <p className="mb-2 text-sm text-ink-soft">Bu metnin tamamını kopyalayıp güvenli bir yere (ör. kendine bir mesaj) kaydedebilirsin.</p>
+              <p className="mb-2 text-sm text-ink-soft">Kopiere diesen ganzen Text und bewahre ihn sicher auf, zum Beispiel als Nachricht an dich selbst.</p>
               <textarea readOnly value={code} className="h-32 w-full rounded-xl border-2 border-line bg-bg p-2 font-mono text-xs" onFocus={(e) => e.target.select()} data-testid="backup-code" />
               <div className="mt-2 flex gap-2">
                 <Button
@@ -296,30 +311,30 @@ export function SettingsPage() {
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(code);
-                      setNote('Metin kopyalandı.');
+                      setNote('Der Text wurde kopiert.');
                     } catch {
-                      setNote('Kopyalanamadı. Metne dokunup “Tümünü Seç” ve “Kopyala” ile kopyalayabilirsin.');
+                      setNote('Kopieren hat nicht geklappt. Tippe in den Text, wähle „Alles auswählen“ und dann „Kopieren“.');
                     }
                   }}
                 >
-                  Kopyala
+                  Kopieren
                 </Button>
                 <Button size="sm" variant="ghost" full={false} onClick={() => setShowCode(false)}>
-                  Kapat
+                  Schließen
                 </Button>
               </div>
             </div>
           )}
           {paste && (
             <div className="mt-4">
-              <p className="mb-2 text-sm text-ink-soft">Daha önce kopyaladığın yedek metnini buraya yapıştır.</p>
+              <p className="mb-2 text-sm text-ink-soft">Füge hier den Sicherungstext ein, den du früher kopiert hast.</p>
               <textarea value={pasteText} onChange={(e) => setPasteText(e.target.value)} className="h-32 w-full rounded-xl border-2 border-line bg-surface p-2 font-mono text-xs" data-testid="backup-paste" />
               <div className="mt-2 flex gap-2">
                 <Button size="sm" full={false} disabled={!pasteText.trim()} onClick={() => handleText(pasteText)} testId="backup-paste-apply">
-                  Geri yükle
+                  Laden
                 </Button>
                 <Button size="sm" variant="ghost" full={false} onClick={() => setPaste(false)}>
-                  Kapat
+                  Schließen
                 </Button>
               </div>
             </div>
@@ -327,65 +342,66 @@ export function SettingsPage() {
         </Card>
 
         <Card className="mb-4">
-          <h2 className="mb-1 text-lg font-bold">Baştan başla</h2>
-          <p className="mb-3 text-ink-soft">Bütün ilerlemeyi siler. Bu geri alınamaz. Önce yedek almanı öneririm.</p>
+          <h2 className="mb-1 text-lg font-bold">Von vorne anfangen</h2>
+          <p className="mb-3 text-ink-soft">Löscht deinen ganzen Lernstand. Das kann man nicht rückgängig machen. Mach am besten vorher eine Sicherung.</p>
           <Button variant="secondary" icon="trash" onClick={() => setConfirmReset(true)} className="text-bad" testId="reset-open">
-            Tüm ilerlemeyi sil
+            Ganzen Lernstand löschen
           </Button>
         </Card>
 
         <Card>
-          <h2 className="mb-2 text-lg font-bold">Uygulama hakkında</h2>
+          <h2 className="mb-2 text-lg font-bold">Über die App</h2>
           <ul className="space-y-1 text-ink-soft">
-            <li>Sürüm: {__APP_VERSION__}</li>
-            <li>Kayıt: {storageOk ? 'Bu cihazda kaydediliyor ✓' : 'Şu an kaydedilemiyor!'}</li>
-            <li>İnternetsiz kullanım: {offline ? 'Hazır ✓' : 'İlk açılıştan sonra hazır olur'}</li>
-            <li>Reklam yok, hesap yok. Verilerin hiçbir sunucuya gönderilmez.</li>
+            <li>Version: {__APP_VERSION__}</li>
+            <li>Speichern: {storageOk ? 'auf diesem Gerät ✓' : 'gerade nicht möglich!'}</li>
+            <li>Ohne Internet: {offline ? 'bereit ✓' : 'nach dem ersten Öffnen bereit'}</li>
+            <li>Keine Werbung, kein Konto. Deine Daten werden an keinen Server geschickt.</li>
           </ul>
         </Card>
 
         {!storageOk && (
           <div className="mt-4">
             <InfoBox tone="bad" icon="alert">
-              Tarayıcı şu anda veri kaydetmeye izin vermiyor. “Gizli” mod kapalı olmalı.
+              Der Browser erlaubt gerade nicht, Daten zu speichern. Das „private Surfen“ muss ausgeschaltet sein.
             </InfoBox>
           </div>
         )}
 
         <Dialog
           open={pending !== null}
-          title="Yedek geri yüklensin mi?"
-          confirmLabel="Evet, geri yükle"
+          title="Sicherung laden?"
+          confirmLabel="Ja, laden"
           onCancel={() => setPending(null)}
           onConfirm={() => {
             if (pending) importData(pending);
             setPending(null);
             setPaste(false);
             setPasteText('');
-            setNote('Yedek geri yüklendi. İlerlemen hazır.');
+            setNote('Die Sicherung wurde geladen. Dein Lernstand ist wieder da.');
           }}
         >
           {pendingInfo && (
             <>
-              Bu yedekte {pendingInfo.lessonsStarted} ders başlanmış, {pendingInfo.lessonsDone} ders tamamlanmış ve {pendingInfo.tests} test var.
+              Diese Sicherung enthält {count(pendingInfo.lessonsStarted, 'begonnene Lektion', 'begonnene Lektionen')}, {count(pendingInfo.lessonsDone, 'abgeschlossene Lektion', 'abgeschlossene Lektionen')}{' '}
+              und {count(pendingInfo.tests, 'Test', 'Tests')}.
               <br />
-              <strong>Dikkat:</strong> Bu cihazdaki şimdiki ilerleme bu yedekle değiştirilir.
+              <strong>Achtung:</strong> Der jetzige Lernstand auf diesem Gerät wird durch die Sicherung ersetzt.
             </>
           )}
         </Dialog>
         <Dialog
           open={confirmReset}
           danger
-          title="Bütün ilerleme silinsin mi?"
-          confirmLabel="Evet, her şeyi sil"
+          title="Ganzen Lernstand löschen?"
+          confirmLabel="Ja, alles löschen"
           onCancel={() => setConfirmReset(false)}
           onConfirm={() => {
             resetAll();
             setConfirmReset(false);
-            setNote('Tüm ilerleme silindi. Baştan başlayabilirsin.');
+            setNote('Dein Lernstand wurde gelöscht. Du kannst von vorne anfangen.');
           }}
         >
-          Tamamladığın dersler, kelimelerin durumu ve test sonuçların silinir. Bu işlem geri alınamaz.
+          Abgeschlossene Lektionen, der Stand deiner Wörter und deine Testergebnisse werden gelöscht. Das kann man nicht rückgängig machen.
         </Dialog>
       </Page>
     </>

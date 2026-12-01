@@ -1,120 +1,146 @@
-// Wortschatz-Lektionen („Kelime dersi“).
+// Wortschatz-Lektionen („Wörter: …“).
 // Aus Wörtern mit Beispielsatz entsteht eine vollständige Lektion:
-//  - Erklärkarten: Nomen mit Artikel und Mehrzahl, Verben mit ihren wichtigsten Formen,
-//  - Lückensätze (mit türkischer Bedeutung, damit genau ein Wort passt),
+//  - Erklärkarten: Nomen mit Artikel und Mehrzahl, Verben mit ihren wichtigsten Formen, Adjektive mit ihren Formen,
+//  - Lückensätze (mit deutscher Bedeutung, damit genau ein Wort passt),
 //  - Satzbau (kurze Beispielsätze ordnen) und Satzverständnis.
 // Die üblichen Wortübungen (Bedeutung, Bild, Zuordnen, Artikel …) erzeugt die Engine wie bei jeder Lektion.
 //
-// Im Beispielsatz markieren geschweifte Klammern das neue Wort: "Ich esse gern {Kartoffeln}."
+// Im Beispielsatz markieren geschweifte Klammern das neue Wort: "Me gustan las {patatas}."
 import { lesson } from './build';
+import {
+  adjectiveForms,
+  genderHint,
+  indefinidoFrom,
+  markIrregular,
+  participleOf,
+  pluralArticle,
+  pluralForm,
+  regularIndefinido,
+  regularPresent,
+  verbBase,
+} from './spanish';
+import { orderTiles } from '../engine/text';
 import type { Article, ChapterDef, ChoiceEx, ExerciseDraft, ExplainStep, Lesson, OrderEx, PartOfSpeech, WordInput } from './types';
 
 export interface VWord extends WordInput {
-  /** Verb: er/sie-Form im Präsens, z. B. "fährt", "ruft an", "freut sich". */
-  er?: string;
-  /** Verb: Perfekt mit Hilfsverb, z. B. "ist gefahren" (leer = in der Tabelle nicht zeigen). */
-  perf?: string;
-  /** Verb: ich-Form für die Tabelle, falls sie nicht regelmäßig ist oder keinen Sinn ergibt ("–" bei „es regnet“). */
-  ich?: string;
+  /** Verb: yo-Form im Präsens, z. B. "hablo", "me levanto", "quiero", "tengo". */
+  yo?: string;
+  /** Verb: él/ella-Form im Präsens, z. B. "habla", "se levanta", "quiere", "tiene". */
+  el?: string;
+  /** Verb: Partizip, wenn es weder der Regel (-ado/-ido) noch der Liste in spanish.ts folgt. */
+  part?: string;
+  /** Verb: Indefinido für yo und él/ella, wenn unregelmäßig (["tuve", "tuvo"]); sonst nach der Regel. */
+  indef?: [yo: string, el: string];
 }
 
-type Ex = [de: string, tr: string];
-type X = Partial<Omit<VWord, 'de' | 'tr' | 'pos' | 'art' | 'ex' | 'pl' | 'er' | 'perf'>>;
+type Ex = [es: string, de: string];
+type X = Partial<Omit<VWord, 'es' | 'de' | 'pos' | 'art' | 'ex' | 'yo' | 'el'>>;
 
-/** ID aus dem deutschen Wort: "Kühlschrank" → "kuehlschrank", "sich freuen" → "sich-freuen". */
-export function autoId(de: string): string {
-  return de
+/** ID aus dem spanischen Wort: "buenos días" → "buenos-dias", "año" → "anyo", "levantarse" → "levantarse". */
+export function autoId(es: string): string {
+  return es
     .toLowerCase()
-    .replace(/ä/g, 'ae')
-    .replace(/ö/g, 'oe')
-    .replace(/ü/g, 'ue')
-    .replace(/ß/g, 'ss')
+    .replace(/ñ/g, 'ny')
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
 
-function mk(pos: PartOfSpeech, de: string, tr: string, ok: string, ex: Ex, x: X = {}): VWord {
+function mk(pos: PartOfSpeech, es: string, de: string, aus: string, ex: Ex, x: X = {}): VWord {
   const { id, ...rest } = x;
-  return { id: id ?? autoId(de), de, tr, pos, ok, ex: { de: ex[0], tr: ex[1] }, ...rest };
+  return { id: id ?? autoId(es), es, de, pos, aus, ex: { es: ex[0], de: ex[1] }, ...rest };
 }
 
-/** Nomen: N('die', 'Kartoffel', 'Kartoffeln', 'patates', 'kartofıl', ['Ich esse gern {Kartoffeln}.', 'Patatesi severek yerim.']) – Mehrzahl "-" = keine. */
-export const N = (art: Article, de: string, pl: string, tr: string, ok: string, ex: Ex, x?: X): VWord => ({ ...mk('noun', de, tr, ok, ex, x), art, pl });
-/** Verb: V('kochen', 'kocht', 'hat gekocht', 'yemek pişirmek', 'kohın', [...]). Perfekt leer lassen, wenn es noch nicht gezeigt werden soll. */
-export const V = (de: string, er: string, perf: string, tr: string, ok: string, ex: Ex, x?: X): VWord => ({
-  ...mk('verb', de, tr, ok, ex, x),
-  er,
-  perf: perf || undefined,
-});
-/** Adjektiv. */
-export const A = (de: string, tr: string, ok: string, ex: Ex, x?: X): VWord => mk('adj', de, tr, ok, ex, x);
+/** Nomen: N('la', 'mesa', 'Tisch', 'ME-sa', ['La {mesa} es nueva.', 'Der Tisch ist neu.']). Mehrzahl nach der Regel, sonst `x.pl` ("-" = keine). */
+export const N = (art: Article, es: string, de: string, aus: string, ex: Ex, x?: X): VWord => ({ ...mk('noun', es, de, aus, ex, x), art });
+/** Verb: V('hablar', 'hablo', 'habla', 'sprechen', 'a-BLAR', [...]). Unregelmäßiges steht in den Formen (quiero, tengo) und in `x`. */
+export const V = (es: string, yo: string, el: string, de: string, aus: string, ex: Ex, x?: X): VWord => ({ ...mk('verb', es, de, aus, ex, x), yo, el });
+/** Adjektiv: A('rojo', 'rot', 'RO-cho', [...]); weibliche Form nach der Regel, sonst `x.f` (española). */
+export const A = (es: string, de: string, aus: string, ex: Ex, x?: X): VWord => mk('adj', es, de, aus, ex, x);
 /** Adverb. */
-export const D = (de: string, tr: string, ok: string, ex: Ex, x?: X): VWord => mk('adv', de, tr, ok, ex, x);
+export const D = (es: string, de: string, aus: string, ex: Ex, x?: X): VWord => mk('adv', es, de, aus, ex, x);
 /** Wendung / feste Verbindung. */
-export const P = (de: string, tr: string, ok: string, ex: Ex, x?: X): VWord => mk('phrase', de, tr, ok, ex, x);
+export const P = (es: string, de: string, aus: string, ex: Ex, x?: X): VWord => mk('phrase', es, de, aus, ex, x);
 /** Sonstiges (Präposition, Konjunktion, Pronomen …). */
-export const O = (de: string, tr: string, ok: string, ex: Ex, x?: X): VWord => mk('other', de, tr, ok, ex, x);
+export const O = (es: string, de: string, aus: string, ex: Ex, x?: X): VWord => mk('other', es, de, aus, ex, x);
 
 // ---------------------------------------------------------------------------
-// Wortformen (damit Beispielsätze und Tabellen nur „bekannte“ Wörter enthalten)
+// Stufe aus der Lektions-ID ("a2-k-…" → A2): ab A2 zeigt die Verbtabelle das Perfecto, ab B1 das Indefinido.
 
-/** ich-Form eines Verbs im Präsens (Grundverb ohne Vorsilbe/„sich“). */
-function ichOf(inf: string): string {
-  if (inf.endsWith('eln')) return `${inf.slice(0, -3)}le`;
-  if (inf.endsWith('ern')) return `${inf.slice(0, -1)}e`;
-  if (inf.endsWith('en')) return `${inf.slice(0, -2)}e`;
-  if (inf.endsWith('n')) return `${inf.slice(0, -1)}e`;
-  return inf;
+const LEVEL_RANK: Record<string, number> = { e: 0, a1: 1, a2: 2, b1: 3, b1p: 4, b2: 5 };
+export function levelRank(lessonId: string): number {
+  return LEVEL_RANK[lessonId.split('-')[0]] ?? 1;
 }
 
-/** Zerlegt ein Verb: "sich anmelden" + "meldet sich an" → Grundverb "melden", Rest ["sich", "an"]. */
-function verbParts(w: VWord): { base: string; rest: string[]; finite: string } {
-  const erTokens = (w.er ?? '').split(' ').filter(Boolean);
-  const finite = erTokens[0] ?? '';
-  const rest = erTokens.slice(1);
-  let base = w.de.replace(/^sich\s+/, '');
-  const particle = rest.find((t) => t !== 'sich' && base.startsWith(t) && base.length > t.length + 2);
-  if (particle) base = base.slice(particle.length);
-  return { base, rest, finite };
+// ---------------------------------------------------------------------------
+// Verbformen
+
+const REFLEXIVE_PRONOUNS = ['me', 'te', 'se', 'nos', 'os'];
+const HABER = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+const plain = (s: string) => s.replace(/[{}]/g, '');
+
+/** Zerlegt eine angegebene Form in Pronomen und Verb: "me levanto" → ["me", "levanto"]. */
+function splitPronoun(form: string): [string, string] {
+  const parts = form.trim().split(/\s+/);
+  return parts.length > 1 && REFLEXIVE_PRONOUNS.includes(parts[0]) ? [parts[0], parts.slice(1).join(' ')] : ['', form.trim()];
 }
 
-/** ich-Form mit Vorsilbe und „mich“: "sich anmelden" → "melde mich an". */
-export function ichForm(w: VWord): string {
-  const { base, rest } = verbParts(w);
-  return [ichOf(base), ...rest.map((t) => (t === 'sich' ? 'mich' : t))].join(' ');
+export interface VerbInfo {
+  /** yo- und él-Form mit Markierung {…} für alles, was von der Regel abweicht. */
+  yo: string;
+  el: string;
+  /** Wurde etwas markiert (Stammwechsel oder unregelmäßige yo-Form)? */
+  irregular: boolean;
+  reflexive: boolean;
+  participle: string;
+  /** Indefinido yo, ellos/ellas usw. */
+  indefinido: string[];
+  /** Alle Formen, die mit dem Verb als bekannt gelten (für die Inhaltsprüfung). */
+  forms: string[];
 }
 
-function verbForms(w: VWord): string[] {
-  if (!w.er) return [];
-  const { base, rest, finite } = verbParts(w);
-  const du = /(s|ß|z|x)t$/.test(finite) ? finite : finite.replace(/t$/, 'st');
-  const ihr = base.endsWith('en') ? `${base.slice(0, -2)}t` : `${base.slice(0, -1)}t`;
-  return [ichOf(base), du, finite, ihr, base, ...rest, 'mich', 'dich', 'uns', 'euch', ...(w.perf ? w.perf.split(' ') : [])];
+/** Formen eines Verbs aus Infinitiv, yo- und él-Form (und den Angaben für Unregelmäßiges). */
+export function verbInfo(w: Pick<VWord, 'es' | 'yo' | 'el' | 'part' | 'indef'>, rank = 1): VerbInfo {
+  const { reflexive } = verbBase(w.es);
+  const reg = regularPresent(w.es);
+  const [yoPron, yoVerb] = splitPronoun(w.yo ?? '');
+  const [elPron, elVerb] = splitPronoun(w.el ?? '');
+  const yoMarked = markIrregular(yoVerb || reg[0], reg[0]);
+  const elMarked = markIrregular(elVerb || reg[2], reg[2]);
+  const yo = [yoPron, yoMarked].filter(Boolean).join(' ');
+  const el = [elPron, elMarked].filter(Boolean).join(' ');
+  const yoPlain = plain(yoMarked);
+  const elPlain = plain(elMarked);
+  // tú und ellos aus der él-Form (habla → hablas, hablan; quiere → quieres, quieren); nosotros/vosotros nach der Regel.
+  const present = [yoPlain, `${elPlain}s`, elPlain, reg[3], reg[4], `${elPlain}n`];
+  const participle = w.part ?? participleOf(w.es);
+  const indefinido = w.indef ? indefinidoFrom(w.indef[0], w.indef[1], w.es) : regularIndefinido(w.es);
+  const forms = [...present, ...(reflexive ? REFLEXIVE_PRONOUNS : []), w.es];
+  if (rank >= 2) forms.push(participle, ...HABER);
+  if (rank >= 3) forms.push(...indefinido);
+  return { yo, el, irregular: yoMarked !== yoPlain || elMarked !== elPlain, reflexive, participle, indefinido, forms: [...new Set(forms)] };
 }
 
 function nounForms(w: VWord): string[] {
-  const out: string[] = [];
-  if (w.pl && w.pl !== '-') {
-    out.push(w.pl);
-    if (!/[ns]$/.test(w.pl)) out.push(`${w.pl}n`);
-  }
-  if (w.art === 'der' || w.art === 'das') out.push(`${w.de}s`, `${w.de}es`);
-  if (w.art === 'der') out.push(`${w.de}n`, `${w.de}en`);
-  return out;
+  const pl = pluralForm(w);
+  return pl ? [pl, pluralArticle(w)] : [];
 }
 
 function adjForms(w: VWord): string[] {
-  if (/\s/.test(w.de)) return [];
-  return ['e', 'en', 'er', 'es', 'em'].map((e) => w.de + e);
+  if (/\s/.test(w.es)) return [];
+  const f = adjectiveForms(w.es, w.f);
+  return [f.f, f.mPl, f.fPl];
 }
 
-function withForms(w: VWord): WordInput {
-  const extra = w.pos === 'verb' ? verbForms(w) : w.pos === 'noun' ? nounForms(w) : w.pos === 'adj' ? adjForms(w) : [];
-  const { er: _er, perf: _perf, ich: _ich, ...word } = w;
-  void _er;
-  void _perf;
-  void _ich;
-  const forms = [...new Set([...(w.forms ?? []), ...extra])].filter((f) => f && f !== w.de);
+function withForms(w: VWord, rank: number): WordInput {
+  const extra = w.pos === 'verb' ? verbInfo(w, rank).forms : w.pos === 'noun' ? nounForms(w) : w.pos === 'adj' ? adjForms(w) : [];
+  const { yo: _yo, el: _el, part: _part, indef: _indef, ...word } = w;
+  void _yo;
+  void _el;
+  void _part;
+  void _indef;
+  const forms = [...new Set([...(w.forms ?? []), ...extra])].filter((x) => x && x !== w.es);
   return forms.length ? { ...word, forms } : word;
 }
 
@@ -125,23 +151,23 @@ const MARK = /\{([^}]+)\}/;
 
 /** Das markierte Wort im Beispielsatz. */
 export function markedOf(w: WordInput): string | undefined {
-  return w.ex?.de.match(MARK)?.[1];
+  return w.ex?.es.match(MARK)?.[1];
 }
 
-const display = (w: WordInput) => (w.art ? `${w.art} ${w.de}` : w.de);
+const display = (w: WordInput) => (w.art ? `${w.art} ${w.es}` : w.es);
 
-function trParts(s: string): string[] {
+function deParts(s: string): string[] {
   return s
-    .toLocaleLowerCase('tr')
+    .toLocaleLowerCase('de')
     .replace(/\([^)]*\)/g, ' ')
     .split(/[/;,]/)
     .map((p) => p.replace(/[.!?]/g, '').trim())
     .filter(Boolean);
 }
 
-function trOverlap(a: string, b: string): boolean {
-  const pa = trParts(a);
-  const pb = trParts(b);
+function deOverlap(a: string, b: string): boolean {
+  const pa = deParts(a);
+  const pb = deParts(b);
   return pa.some((x) => pb.some((y) => x === y || ` ${x} `.includes(` ${y} `) || ` ${y} `.includes(` ${x} `)));
 }
 
@@ -149,11 +175,11 @@ function trOverlap(a: string, b: string): boolean {
 function others(w: VWord, all: VWord[], n: number, ok: (o: VWord) => boolean = () => true): VWord[] {
   const i = all.indexOf(w);
   const rotated = [...all.slice(i + 1), ...all.slice(0, i)];
-  const fits = (o: VWord) => o !== w && ok(o) && !trOverlap(o.tr, w.tr) && !(w.syn && o.syn === w.syn);
+  const fits = (o: VWord) => o !== w && ok(o) && !deOverlap(o.de, w.de) && !(w.syn && o.syn === w.syn);
   const out: VWord[] = [];
   for (const o of [...rotated.filter((o) => fits(o) && o.pos === w.pos), ...rotated.filter((o) => fits(o) && o.pos !== w.pos)]) {
     if (out.length >= n) break;
-    if (out.some((p) => trOverlap(p.tr, o.tr) || (p.syn && p.syn === o.syn))) continue;
+    if (out.some((p) => deOverlap(p.de, o.de) || (p.syn && p.syn === o.syn))) continue;
     out.push(o);
   }
   return out;
@@ -171,13 +197,13 @@ function gapEx(w: VWord, all: VWord[], n: number): ExerciseDraft | null {
   if (opts.length < 2) return null;
   const ex: Omit<ChoiceEx, 'id' | 'tests'> & { tests: string[] } = {
     kind: 'choice',
-    q: 'Boşluğa hangi kelime gelir?',
-    de: w.ex.de.replace(MARK, '___'),
-    tr: w.ex.tr,
-    opts: opts.map((de) => ({ de })),
+    q: 'Welches Wort passt in die Lücke?',
+    es: w.ex.es.replace(MARK, '___'),
+    de: w.ex.de,
+    opts: opts.map((es) => ({ es })),
     a: 0,
     tier: 2,
-    why: `\`${display(w)}\` = ${w.tr}`,
+    why: `\`${display(w)}\` = ${w.de}`,
     tests: [`w:${w.id}`],
   };
   return ex;
@@ -185,13 +211,13 @@ function gapEx(w: VWord, all: VWord[], n: number): ExerciseDraft | null {
 
 function senseEx(w: VWord, all: VWord[], n: number): ExerciseDraft | null {
   if (!w.ex) return null;
-  const rest = others(w, all, n - 1, (o) => Boolean(o.ex) && o.ex!.tr !== w.ex!.tr);
+  const rest = others(w, all, n - 1, (o) => Boolean(o.ex) && o.ex!.de !== w.ex!.de);
   if (!rest.length) return null;
   const ex: Omit<ChoiceEx, 'id' | 'tests'> & { tests: string[] } = {
     kind: 'choice',
-    q: 'Bu cümle ne demek?',
-    de: w.ex.de,
-    opts: [w.ex.tr, ...rest.map((o) => o.ex!.tr)].map((tr) => ({ tr })),
+    q: 'Was bedeutet dieser Satz?',
+    es: w.ex.es,
+    opts: [w.ex.de, ...rest.map((o) => o.ex!.de)].map((de) => ({ de })),
     a: 0,
     tier: 2,
     tests: [`w:${w.id}`],
@@ -201,24 +227,24 @@ function senseEx(w: VWord, all: VWord[], n: number): ExerciseDraft | null {
 
 /** Wörter, deren Stellung im Satz frei ist – solche Sätze eignen sich nicht zum Ordnen. */
 const MOVABLE = new Set(
-  'heute morgen gestern gern gerne oft immer jetzt hier dort da auch sehr schon noch bald dann manchmal abends morgens mittags nachts nachmittags vormittags leider vielleicht natürlich wirklich zuerst später wieder nie selten meistens sofort gleich endlich zusammen allein schnell langsam montags sonntags am im um'.split(
+  'hoy mañana ayer ahora siempre nunca también tampoco ya todavía aquí allí ahí luego después antes pronto tarde temprano normalmente quizás además entonces juntos solo sola muy bien mal mucho poco veces'.split(
     ' ',
   ),
 );
 
 function orderEx(w: VWord): ExerciseDraft | null {
   if (!w.ex) return null;
-  const de = w.ex.de.replace(/[{}]/g, '');
-  if (/[,;:"„“–]/.test(de) || !/[.!?]$/.test(de)) return null;
-  const tiles = de.replace(/[.!?]+$/, '').split(/\s+/);
+  const es = w.ex.es.replace(/[{}]/g, '');
+  if (/[,;:"„“–]/.test(es) || !/[.!?]$/.test(es)) return null;
+  const { tiles } = orderTiles(es);
   if (tiles.length < 3 || tiles.length > 6) return null;
   if (new Set(tiles.map((t) => t.toLowerCase())).size !== tiles.length) return null;
   if (tiles.some((t) => MOVABLE.has(t.toLowerCase()))) return null;
   const ex: Omit<OrderEx, 'id' | 'tests'> & { tests: string[] } = {
     kind: 'order',
-    q: 'Kelimeleri doğru sıraya koy.',
-    de,
-    tr: w.ex.tr,
+    q: 'Bring die Wörter in die richtige Reihenfolge.',
+    es,
+    de: w.ex.de,
     tier: 3,
     tests: [`w:${w.id}`],
   };
@@ -230,50 +256,79 @@ function orderEx(w: VWord): ExerciseDraft | null {
 
 function nounCard(nouns: VWord[]): ExplainStep {
   const none = nouns.some((w) => w.pl === '-');
+  const exceptions = nouns.filter((w) => ['masc-a', 'fem-o', 'fem-el'].includes(genderHint(w)));
+  const femEl = exceptions.filter((w) => w.fem);
+  const notes: string[] = [];
+  if (exceptions.some((w) => !w.fem)) {
+    notes.push(`Merke dir diese Ausnahmen: ${exceptions.filter((w) => !w.fem).map((w) => `\`${display(w)}\``).join(', ')} – das Wortende passt nicht zum Artikel.`);
+  }
+  for (const w of femEl) notes.push(`\`${display(w)}\` ist weiblich. Vor betontem a- steht in der Einzahl \`el\`, in der Mehrzahl \`las\`.`);
   return {
-    title: 'İsimler: artikel ve çoğul',
-    text: ['Her ismi **artikeliyle** (der, die, das) birlikte öğren.', 'Çoğulda artikel her zaman **die** olur.'],
+    title: 'Nomen: Artikel und Mehrzahl',
+    text: ['Lerne jedes Nomen mit seinem **Artikel**: `el` (männlich) oder `la` (weiblich).', 'In der Mehrzahl heißt der Artikel `los` oder `las`.'],
     table: {
-      head: ['Tekil', 'Çoğul', 'Anlamı'],
-      rows: nouns.map((w) => [`${w.art} ${w.de}`, w.pl && w.pl !== '-' ? `die ${w.pl}` : '–', w.tr]),
-      deCols: [0, 1],
+      head: ['Einzahl', 'Mehrzahl', 'Bedeutung'],
+      rows: nouns.map((w) => {
+        const pl = pluralForm(w);
+        return [`${w.art} ${w.es}`, pl ? `${pluralArticle(w)} ${pl}` : '–', w.de];
+      }),
+      esCols: [0, 1],
     },
-    tip: none ? '“–” = Bu kelime genellikle çoğul kullanılmaz.' : undefined,
+    tip: none ? '„–“ = Dieses Wort benutzt man meist nicht in der Mehrzahl.' : undefined,
+    warn: notes.length ? notes.join(' ') : undefined,
   };
 }
 
-function verbCard(verbs: VWord[]): ExplainStep {
-  const perfMode = verbs.some((w) => w.perf);
-  if (perfMode) {
-    return {
-      title: 'Fiiller',
-      text: ['Her fiilin **er/sie** hâlini ve geçmiş zamanını (**Perfekt**) birlikte öğren.'],
-      table: {
-        head: ['Fiil', 'er / sie', 'Perfekt', 'Anlamı'],
-        rows: verbs.map((w) => [w.de, w.er ?? '–', w.perf ? `er ${w.perf}` : '–', w.tr]),
-        deCols: [0, 1, 2],
-      },
-    };
+function verbCard(verbs: VWord[], rank: number): ExplainStep {
+  const infos = verbs.map((w) => verbInfo(w, rank));
+  const head = ['Verb', 'yo', 'él / ella'];
+  if (rank >= 2) head.push('Perfecto');
+  if (rank >= 3) head.push('Indefinido');
+  head.push('Bedeutung');
+  const rows = verbs.map((w, i) => {
+    const info = infos[i];
+    const row = [w.es, info.yo, info.el];
+    if (rank >= 2) row.push(`${info.reflexive ? 'me ' : ''}he ${info.participle}`);
+    if (rank >= 3) row.push(info.indefinido[0]);
+    row.push(w.de);
+    return row;
+  });
+  const esCols = head.map((_, i) => i).filter((i) => i < head.length - 1);
+  const text = ['Das Verb ändert sich mit der Person. Achte auf die Formen für **yo** (ich) und **él/ella** (er/sie).'];
+  const marked = infos.find((x) => x.irregular);
+  if (marked) text.push(`Farbig markiert ist, was nicht nach der Regel geht: ein Stammwechsel (e → ie, o → ue, e → i) oder eine unregelmäßige yo-Form, z. B. \`${marked.yo}\`.`);
+  const refl = verbs.findIndex((w) => verbBase(w.es).reflexive);
+  if (refl >= 0) text.push(`Verben auf **-se** sind reflexiv: \`${verbs[refl].es}\` → \`${plain(infos[refl].yo)}\`, \`${plain(infos[refl].el)}\`.`);
+  if (rank >= 2) {
+    text.push('**Perfecto**: `he` + Partizip (ich habe … gemacht).');
+    if (refl >= 0) text.push(`Bei Verben auf **-se** steht das Pronomen vor \`he\`: \`me he ${infos[refl].participle}\`.`);
   }
+  return { title: 'Verben', text, table: { head, rows, esCols } };
+}
+
+function adjCard(adjs: VWord[]): ExplainStep {
   return {
-    title: 'Fiiller',
-    text: ['Fiil, kişiye göre değişir. **ich** ve **er/sie** hâllerine dikkat et.'],
+    title: 'Adjektive passen sich an',
+    text: ['Ein Adjektiv richtet sich nach dem Nomen: männlich oder weiblich, Einzahl oder Mehrzahl.'],
     table: {
-      head: ['Fiil', 'ich', 'er / sie', 'Anlamı'],
-      rows: verbs.map((w) => [w.de, w.ich ?? ichForm(w), w.er ?? '–', w.tr]),
-      deCols: [0, 1, 2],
+      head: ['männlich', 'weiblich', 'Mehrzahl', 'Bedeutung'],
+      rows: adjs.map((w) => {
+        const f = adjectiveForms(w.es, w.f);
+        return [f.m, f.f, f.mPl === f.fPl ? f.mPl : `${f.mPl} / ${f.fPl}`, w.de];
+      }),
+      esCols: [0, 1, 2],
     },
   };
 }
 
 function sentenceCard(words: VWord[]): ExplainStep {
   return {
-    title: 'Cümlede',
-    text: ['Yeni kelimeleri cümle içinde oku. 🔊 ile dinleyebilirsin.'],
+    title: 'Im Satz',
+    text: ['Lies die neuen Wörter im Satz. Mit dem Lautsprecher-Knopf kannst du sie anhören.'],
     examples: words
       .filter((w) => w.ex)
       .slice(0, 4)
-      .map((w) => ({ de: w.ex!.de, tr: w.ex!.tr })),
+      .map((w) => ({ es: w.ex!.es, de: w.ex!.de })),
   };
 }
 
@@ -281,9 +336,9 @@ function sentenceCard(words: VWord[]): ExplainStep {
 
 export interface VocabInput {
   id: string;
-  /** Kurzer Titel, z. B. "Mutfak" → Lektion „Kelimeler: Mutfak“. */
+  /** Kurzer Titel, z. B. "Küche" → Lektion „Wörter: Küche“. */
   title: string;
-  /** Worum es geht (türkisch, klein geschrieben), z. B. "mutfakta kullandığımız eşyalar". */
+  /** Worum es geht (deutsch, klein geschrieben), z. B. "Dinge in der Küche". */
   about: string;
   words: VWord[];
   /** Kategorie für Nomen ohne eigene Kategorie (für passende Ablenker). */
@@ -307,14 +362,17 @@ const GAP_OPTIONS = 4;
 
 export function vocab(v: VocabInput): Lesson {
   if (v.after) AFTER.set(v.id, v.after);
+  const rank = levelRank(v.id);
   const words = v.words.map((w) => (v.cat && w.pos === 'noun' && !w.cat ? { ...w, cat: v.cat } : w));
   const n = words.length;
   const nouns = words.filter((w) => w.pos === 'noun');
   const verbs = words.filter((w) => w.pos === 'verb');
+  const adjs = words.filter((w) => w.pos === 'adj');
 
   const explain: ExplainStep[] = [];
   if (nouns.length >= 2) explain.push(nounCard(nouns));
-  if (verbs.length >= 1) explain.push(verbCard(verbs));
+  if (verbs.length >= 1) explain.push(verbCard(verbs, rank));
+  if (adjs.length >= 2) explain.push(adjCard(adjs));
   if (!explain.length) explain.push(sentenceCard(words));
   explain.push(...(v.notes ?? []));
 
@@ -341,17 +399,17 @@ export function vocab(v: VocabInput): Lesson {
   const list = words.map((w) => `\`${display(w)}\``).join(', ');
   return lesson({
     id: v.id,
-    title: `Kelimeler: ${v.title}`,
-    goal: `Bu derste ${n} yeni kelime öğreneceksin: ${v.about}.`,
-    intro: [`Bu bir **kelime dersi**. Konu: ${v.about}.`, 'Her kelimeyi bir örnek cümleyle göreceksin. 🔊 düğmesine dokunarak okunuşunu dinleyebilirsin.'],
-    words: words.map(withForms),
+    title: `Wörter: ${v.title}`,
+    goal: `In dieser Lektion lernst du ${n} neue Wörter: ${v.about}.`,
+    intro: [`Das ist eine **Wortschatzlektion**. Thema: ${v.about}.`, 'Du siehst jedes Wort in einem Beispielsatz. Mit dem Lautsprecher-Knopf kannst du es anhören.'],
+    words: words.map((w) => withForms(w, rank)),
     reuse: v.reuse,
-    skills: [{ id: `${v.id}-k`, title: `Kelimeler: ${v.title}`, type: 'vocab' }],
+    skills: [{ id: `${v.id}-k`, title: `Wörter: ${v.title}`, type: 'vocab' }],
     explain,
     practice,
     review,
     test,
-    summary: [`${n} yeni kelime: ${list}`, 'Bu kelimeler artık günlük tekrarda da karşına çıkacak.'],
+    summary: [`${n} neue Wörter: ${list}`, 'Diese Wörter kommen ab jetzt auch in der Tageswiederholung.'],
     known: v.known,
     gen: { article: nouns.length >= 3 },
   });

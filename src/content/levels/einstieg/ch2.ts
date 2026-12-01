@@ -2,7 +2,7 @@
 // Wird mit der Etappe „Einstieg“ durch den vollständigen Einstiegskurs ersetzt.
 import type { ChapterDef } from '../../types';
 import { lesson } from '../../build';
-import { compare, err, ex, gap, meaning, order, other, pron, read, situation, translate } from '../../helpers';
+import { compare, err, ex, gap, meaning, order, other, pron, read, situation, translate, typeIn } from '../../helpers';
 
 // ---------------------------------------------------------------------------
 const soy = lesson({
@@ -15,15 +15,15 @@ const soy = lesson({
   ],
   words: [
     other('soy', 'soy', 'ich bin', {
-      ok: 'SOI',
+      aus: 'SOI',
       cat: 'ser',
       note: '`soy` heißt „ich bin“. Das **ich** steckt schon in der Form – du musst `yo` nicht dazusagen.',
     }),
-    pron('yo', 'yo', 'ich', { ok: 'JO', cat: 'person' }),
-    other('eres', 'eres', 'du bist', { ok: 'E-res', cat: 'ser' }),
-    pron('tu', 'tú', 'du', { ok: 'TU', cat: 'person', note: 'Achte auf den Akzent: `tú` mit Akzent heißt **du**.' }),
-    other('de', 'de', 'aus / von', { ok: 'DE', cat: 'praep' }),
-    other('y', 'y', 'und', { ok: 'I', cat: 'konj', note: '`y` allein spricht man wie ein kurzes **i**.' }),
+    pron('yo', 'yo', 'ich', { aus: 'JO', cat: 'person' }),
+    other('eres', 'eres', 'du bist', { aus: 'E-res', cat: 'ser' }),
+    pron('tu', 'tú', 'du', { aus: 'TU', cat: 'person', note: 'Achte auf den Akzent: `tú` mit Akzent heißt **du**.' }),
+    other('de', 'de', 'aus / von', { aus: 'DE', cat: 'praep' }),
+    other('y', 'y', 'und', { aus: 'I', cat: 'konj', note: '`y` allein spricht man wie ein kurzes **i**.' }),
   ],
   reuse: ['hola', 'si', 'no'],
   skills: [{ id: 'e-soy', title: 'Soy … (ich bin …)', type: 'grammar' }],
@@ -42,9 +42,9 @@ const soy = lesson({
         'Im Spanischen reicht ein Wort: `soy`. An der Form `soy` sieht man schon, dass **ich** gemeint ist.',
       ],
       pairs: [
-        { tr: 'Ich bin Anna.', de: '{Soy} Anna.' },
-        { tr: 'Ich bin aus Madrid.', de: '{Soy} de Madrid.' },
-        { tr: 'Ich bin Carmen.', de: '{Soy} Carmen.' },
+        { de: 'Ich bin Anna.', es: '{Soy} Anna.' },
+        { de: 'Ich bin aus Madrid.', es: '{Soy} de Madrid.' },
+        { de: 'Ich bin Carmen.', es: '{Soy} Carmen.' },
       ],
     },
     {
@@ -54,8 +54,8 @@ const soy = lesson({
         'Meistens lässt man `yo` aber weg. Man sagt es nur, wenn man **ich** betonen möchte.',
       ],
       examples: [
-        { de: 'Soy Anna.', tr: 'Ich bin Anna.' },
-        { de: 'Yo soy Anna.', tr: 'ICH bin Anna. (betont)' },
+        { es: 'Soy Anna.', de: 'Ich bin Anna.' },
+        { es: 'Yo soy Anna.', de: 'ICH bin Anna. (betont)' },
       ],
       tip: 'Kurz gesagt: `soy` allein reicht. `yo` brauchst du nur, wenn du **ich** betonen willst.',
     },
@@ -68,7 +68,7 @@ const soy = lesson({
           ['ich bin', 'soy', 'Soy Anna.', 'Ich bin Anna.'],
           ['du bist', 'eres', 'Eres Pablo.', 'Du bist Pablo.'],
         ],
-        deCols: [1, 2],
+        esCols: [1, 2],
       },
       warn: 'Achte auf die Form: Mit **ich** steht `soy`, mit **du** steht `eres`. „Tú soy …“ ist falsch. Richtig: `Tú eres Pablo.`',
     },
@@ -76,8 +76,8 @@ const soy = lesson({
       title: 'Woher kommst du? de = aus',
       text: ['Mit `de` sagst du, woher du kommst: `Soy de Madrid.` = Ich bin aus Madrid.', 'Mit `y` (und) verbindest du zwei Sätze.'],
       examples: [
-        { de: 'Soy de Berlín.', tr: 'Ich bin aus Berlin.' },
-        { de: 'Soy Anna y soy de Berlín.', tr: 'Ich bin Anna und ich bin aus Berlin.' },
+        { es: 'Soy de Berlín.', de: 'Ich bin aus Berlin.' },
+        { es: 'Soy Anna y soy de Berlín.', de: 'Ich bin Anna und ich bin aus Berlin.' },
       ],
     },
   ],
@@ -91,13 +91,15 @@ const soy = lesson({
     meaning('Eres Pablo.', ['Du bist Pablo.', 'Ich bin Pablo.', 'Hallo, Pablo.'], 0),
     order('Soy de Madrid.', 'Ich bin aus Madrid.'),
     order('Tú eres de Sevilla.', 'Du bist aus Sevilla.'),
+    order('¿Eres de Madrid?', 'Bist du aus Madrid?', { why: 'Eine Frage steht im Spanischen zwischen `¿` und `?`.' }),
+    typeIn('Wie heißt das auf Spanisch? Tippe das Wort.', ['tú'], { de: 'du', why: '`tú` mit Akzent heißt **du**.' }),
     err('Yo eres Anna.', 1, 'soy', 'Ich bin Anna.', 'Mit `yo` (ich) steht immer `soy`.'),
     err('Tú soy Pablo.', 1, 'eres', 'Du bist Pablo.', 'Mit `tú` (du) steht immer `eres`.'),
     situation('Du stellst dich vor. Du heißt Anna. Was sagst du?', ['Hola, soy Anna.', 'Hola, eres Anna.', 'Adiós, Anna.'], 0),
     situation('Du sprichst mit Pablo. Du willst sagen: „Du bist aus Madrid.“', ['Eres de Madrid.', 'Soy de Madrid.', 'Tú soy de Madrid.'], 0),
   ),
   review: ex(
-    read({ dialog: [{ who: 'Anna', de: 'Hola. Soy Anna. Soy de Berlín.' }, { who: 'Carmen', de: 'Hola, Anna. Yo soy Carmen y soy de Sevilla.' }] }, [
+    read({ dialog: [{ who: 'Anna', es: 'Hola. Soy Anna. Soy de Berlín.' }, { who: 'Carmen', es: 'Hola, Anna. Yo soy Carmen y soy de Sevilla.' }] }, [
       { q: 'Woher ist Anna?', opts: ['aus Berlin', 'aus Sevilla', 'aus Madrid'], a: 0 },
       { q: 'Wer ist aus Sevilla?', opts: ['Carmen', 'Anna', 'Pablo'], a: 0 },
     ]),
