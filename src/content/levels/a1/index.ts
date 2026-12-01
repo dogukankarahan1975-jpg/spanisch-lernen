@@ -3,10 +3,12 @@ import type { LevelDef, Lesson } from '../../types';
 import { withVocab } from '../../vocab';
 import { A1_CH1, A1_CH1_VOCAB } from './ch1';
 import { A1_CH2, A1_CH2_VOCAB } from './ch2';
+import { A1_CH3, A1_CH3_VOCAB } from './ch3';
 
 const A1_VOCAB: Record<string, Lesson[]> = {
   'a1-1': A1_CH1_VOCAB,
   'a1-2': A1_CH2_VOCAB,
+  'a1-3': A1_CH3_VOCAB,
 };
 
 export const A1: LevelDef = {
@@ -15,5 +17,5 @@ export const A1: LevelDef = {
   title: 'A1 – Die Grundlagen',
   description: 'Die wichtigsten Sätze für den Alltag in Spanien: sich vorstellen, Familie, Wohnung, Einkaufen, Uhrzeit und Tagesablauf. Grammatik Schritt für Schritt.',
   optionCount: 4,
-  chapters: [A1_CH1, A1_CH2].map((ch) => withVocab(ch, A1_VOCAB, ['a1-13'])),
+  chapters: [A1_CH1, A1_CH2, A1_CH3].map((ch) => withVocab(ch, A1_VOCAB, ['a1-13'])),
 };
