@@ -2,13 +2,13 @@
 
 Dieser Lehrplan führt Erwachsene mit Muttersprache Deutsch ohne Spanisch-Vorkenntnisse **vom Einstieg (unter A1) bis zur B2-Orientierung** im **europäischen Spanisch**. Aufbau, Umfang, Lektionsformat und Didaktik sind dieselben wie in der Vorlage „Almanca Öğreniyorum“; die Inhalte werden für das Spanische **neu geschrieben, nicht übersetzt**.
 
-> **Stand 1.1.0 (Etappe 1 – Deutsch und Spanisch-Technik):** 2 Platzhalter-Lektionen im Einstieg (16 Wörter, 100 Übungen je Durchgang) und 2 Platzhalter-Themenseiten. Die Stufen A1 bis B2 sind geplant. Die echten Lektionen entstehen in den Etappen 2 (Einstieg) bis 7 (B2), die Themenseiten in Etappe 8. B2 bleibt ein langfristiges Ziel: Die Lektionen führen in Richtung B2, sie ersetzen keine B2-Prüfung (DELE B2).
+> **Stand 1.2.0 (Etappe 2 – Einstieg):** Der Einstieg ist fertig: 6 Kapitel, 30 Lektionen, 191 Wörter, rund 1 400 Übungen je Durchgang, Aussprachehilfe für jedes Wort. Dazu 2 Platzhalter-Themenseiten. Die Stufen A1 bis B2 sind geplant. Die echten Lektionen entstehen in den Etappen 2 (Einstieg) bis 7 (B2), die Themenseiten in Etappe 8. B2 bleibt ein langfristiges Ziel: Die Lektionen führen in Richtung B2, sie ersetzen keine B2-Prüfung (DELE B2).
 
 ## Umfang (Ziel)
 
 | Stufe | Lektionen (ungefähr) | Wörter insgesamt (ungefähr) | Stand |
 |---|---|---|---|
-| Einstieg | 30 | 170 | 2 Platzhalter-Lektionen, 16 Wörter |
+| Einstieg | 30 | 170 | ✅ 30 Lektionen, 191 Wörter |
 | A1 | 85 | 900 | geplant |
 | A2 | 80 | 1 600 | geplant |
 | B1 | 86 | 2 400 | geplant |
@@ -51,7 +51,7 @@ Dieser Lehrplan führt Erwachsene mit Muttersprache Deutsch ohne Spanisch-Vorken
 | **Keine Gegensätze und Fast-Synonyme in derselben Wortlektion** | Gleichzeitig neu gelernte Gegensätze und Fast-Synonyme werden häufiger verwechselt (Tinkham 1993; Waring 1997; Nation 2000). Thematisch zusammengehörige Wörter lernt man dagegen gut zusammen (Tinkham 1997). | Geprüfte Liste von Paaren in `tests/content.test.ts`. |
 | **Wortfamilien bleiben zusammen** | Wörter einer Wortfamilie erleichtern sich gegenseitig das Lernen (Bauer & Nation 1993; Nation 2013). | z. B. *profesor/profesora*, *trabajar/trabajo*. |
 | **Feste Wendungen früh** | Häufige Wendungen werden zuerst als Ganzes gelernt und erst später zerlegt (Myles, Hooper & Mitchell 1998). | *me gusta, lo siento, ¿qué tal?* früh als Wendung, die Regel dahinter später. |
-| **Leseregeln früh und systematisch** | Systematischer Unterricht der Laut-Buchstaben-Beziehungen wirkt früh am besten (National Reading Panel 2000; Ehri u. a. 2001). Spanisch gehört zu den sehr regelmäßig geschriebenen Sprachen; Leseanfänger lernen das Entziffern dort schnell (Seymour, Aro & Erskine 2003). | Leseregeln (1) direkt nach den ersten Wörtern, Leseregeln (2) am Ende des Einstiegs. |
+| **Leseregeln früh und systematisch** | Systematischer Unterricht der Laut-Buchstaben-Beziehungen wirkt früh am besten (National Reading Panel 2000; Ehri u. a. 2001). Spanisch gehört zu den sehr regelmäßig geschriebenen Sprachen; Leseanfänger lernen das Entziffern dort schnell (Seymour, Aro & Erskine 2003). | Leseregeln (1) gleich nach dem Alphabet und vor den ersten Wortfeldern, Leseregeln (2) am Ende des Einstiegs. |
 
 ### Spanisch-spezifische Befunde
 
@@ -64,7 +64,7 @@ Dieser Lehrplan führt Erwachsene mit Muttersprache Deutsch ohne Spanisch-Vorken
 | **Subjuntivo** | Lernende beherrschen die Moduswahl am Ende der Mittelstufe meist noch nicht, weil Nebensätze selbst noch Mühe machen (Collentine 1995). | Zuerst *que*-Sätze mit Indikativ, dann Subjuntivo mit klaren Auslösern, zuletzt schwierigere Fälle. |
 | **Objektpronomen (Klitika)** | Brauchen lange; als feste Wendungen sind sie früh nutzbar (siehe „Feste Wendungen früh“). | *me gusta, lo siento* früh als Wendung, Objektpronomen systematisch ab A2. |
 
-**Automatische Prüfungen:** Gegensatzpaare und der Wechsel von Wort- und Grammatiklektionen werden schon jetzt geprüft. Die Prüfungen der Erwerbsreihenfolge (*estar* für Ort vor der *ser/estar*-Abgrenzung, Subjuntivo erst nach *que*-Sätzen, Indefinido vor dem Kontrast mit dem Imperfecto, Leseregeln früh) kommen mit den Lektionen, auf die sie sich beziehen (Etappen 2–5).
+**Automatische Prüfungen:** Gegensatzpaare, der Wechsel von Wort- und Grammatiklektionen und die Lage der Leseregeln (Leseregeln (1) gleich nach dem Alphabet, Leseregeln (2) am Ende des Einstiegs) werden geprüft. Die übrigen Prüfungen der Erwerbsreihenfolge (*estar* für Ort vor der *ser/estar*-Abgrenzung, Subjuntivo erst nach *que*-Sätzen, Indefinido vor dem Kontrast mit dem Imperfecto) kommen mit den Lektionen, auf die sie sich beziehen (Etappen 3–5).
 
 ### Quellen
 
@@ -117,7 +117,7 @@ Die wichtigsten Stolpersteine für Deutschsprachige, die die Seiten erklären: *
 
 **Geplante Gruppen** (Etappe 8, rund 60–70 Seiten): Satzbau · Zeiten · Fragen · Verben · Nomen und Pronomen · Ergänzungen (statt Fälle) · Präpositionen · Adjektive und Adverbien · Nebensätze · Modi und Stil · Alltag. Die empfohlene Reihenfolge folgt dem Kurs Stufe für Stufe, Grundlagen zuerst, per Test gesichert.
 
-**Zurzeit (Platzhalter):** *Aussprache und Lesen: Wie liest man Spanisch?* (Alltag, Einstieg) · *Soy und eres: ich bin, du bist* (Verben, Einstieg).
+**Zurzeit (Platzhalter):** *Aussprache und Lesen: Wie liest man Spanisch?* (Alltag, Einstieg; verweist auf die Leseregeln (1)) · *Soy und eres: ich bin, du bist* (Verben, Einstieg; verweist auf „Soy“ und „Eres, es“).
 
 | Prinzip | Befund | Umsetzung |
 |---|---|---|
@@ -157,11 +157,42 @@ Die genaue Einteilung in Kapitel und Lektionen entsteht Stufe für Stufe (Etappe
 
 ### Stufe 0 · Einstieg – Einstieg ins Spanische
 
-**Kapitel 1: Hallo, Spanisch!** – Grüßen, danken, ja und nein sagen.
-- Unterkapitel 1.1 Erste Wörter: Hallo und danke – erste Wörter 🧪 (10 Wörter, 54 Übungen)
+30 Lektionen, 191 Wörter (jedes mit Aussprachehilfe), rund 1 400 Übungen je Durchgang. Die Zahlen in Klammern: neue Wörter, Übungen je Durchgang.
 
-**Kapitel 2: Erste Sätze** – Sagen, wer du bist und woher du kommst.
-- Unterkapitel 2.1 Ich bin …: Ich bin … – Soy … 🧪 (6 Wörter, 44 Übungen)
+**Kapitel 1: Spanisch kennenlernen** – Was ist ein Wort? Wörter, die du schon kennst, und das spanische Alphabet.
+- 1.1 Wörter und ihre Bedeutung: Was ist ein Wort? ✅ (6, 45) · Wörter, die du schon kennst ✅ (8, 53)
+- 1.2 Das Alphabet: Das spanische Alphabet ✅ (6, 46)
+
+**Kapitel 2: Leseregeln (1)** – Vokale, c und z, g und j, h, ll, ñ, r und v.
+- 2.1 Richtig lesen: Vokale: kurz und klar ✅ (6, 46) · c, z und qu ✅ (6, 46) · g, j und gu ✅ (6, 45) · h, ll, y und ñ ✅ (7, 48) · r, rr, b und v ✅ (6, 47)
+
+**Kapitel 3: Erste Wörter** – Grüßen und höflich sein, Menschen und Familie, Zuhause und Essen, Farben und Zahlen bis 100.
+- 3.1 Grüßen und höflich sein: Buenos días – grüßen zu jeder Tageszeit ✅ (5, 44) · ¿Qué tal? – Wie geht’s? ✅ (7, 48) · Perdón, no entiendo ✅ (7, 49)
+- 3.2 Menschen und Familie: Menschen ✅ (8, 50) · Die Familie ✅ (9, 50)
+- 3.3 Zuhause und Essen: Zuhause ✅ (7, 50) · Essen und Trinken ✅ (8, 52)
+- 3.4 Farben: Farben ✅ (7, 52)
+- 3.5 Zahlen: 0 bis 5 ✅ (6, 44) · 6 bis 10 ✅ (5, 45) · 11 bis 20 ✅ (10, 50) · 20 bis 100 ✅ (9, 49)
+
+**Kapitel 4: Wortarten** – Nomen mit *el* und *la*, Verben und Adjektive.
+- 4.1 Nomen und Artikel: Was ist ein Nomen? – el und la ✅ (6, 52)
+- 4.2 Verben: Was ist ein Verb? ✅ (8, 52)
+- 4.3 Adjektive: Wie ist es? – Adjektive ✅ (6, 46)
+
+**Kapitel 5: Erste Sätze** – Was ist das? Wer bin ich? Wer bist du?
+- 5.1 Was ist das?: ¿Qué es? – Es un / una … ✅ (5, 43)
+- 5.2 Ich, du, er, sie: Ich bin … – Soy … ✅ (5, 43) · Du bist, er ist, sie ist – eres, es ✅ (4, 40)
+- 5.3 Kurze Texte verstehen: Kurze Texte verstehen ✅ (3, 37)
+
+**Kapitel 6: Leseregeln (2)** – Betonung und Akzentzeichen, Doppellaute und Fremdwörter.
+- 6.1 Noch mehr Regeln: Betonung und Akzentzeichen ✅ (5, 48) · Doppellaute ✅ (5, 46) · Fremdwörter: x, k, w und y ✅ (5, 46)
+
+**Didaktische Entscheidungen im Einstieg**
+- **Leseregeln früh:** Nach dem Alphabet kommen sofort die Leseregeln (1) – jede Regel mit Buchstabenkarten, Beispielwörtern und Aufgaben „Wie liest man …?“. Die Leseregeln (2) (Betonung, Doppellaute, Fremdwörter) stehen am Ende, wenn genug Wörter bekannt sind.
+- **Kontrast zum Deutschen**, wo er stolpern lässt: *z/ce/ci* = th, *j* = ch wie in „Bach“, *ll* = j, *v* = b, *ie* = je (kein langes i), *ei* = e + i (kein „ai“), das *e* am Wortende deutlich; Nomen klein geschrieben; Adjektiv hinter dem Nomen; anderes Genus (*el coche, la mesa, el sol, la luna*).
+- **Artikel:** *el/la* von Anfang an farbig, erklärt in „Was ist ein Nomen?“ mit Regel (*-o/-a*) und Ausnahmen (*el día, la mano*); die Artikel-Übung beginnt erst dort. *el agua* wird beim Essen als Besonderheit vorgestellt.
+- **Feste Wendungen früh:** *¿qué tal?, lo siento, no entiendo, más despacio, por favor, de nada* als Ganzes, die Grammatik dahinter später.
+- **Sätze mit *es* als Vorschau:** Bei den Farben erscheinen erste Sätze (*El limón es amarillo.*) zum Verstehen; gebildet werden sie ab „Was ist das?“.
+- **Schreiben schrittweise:** Buchstaben legen ab dem Alphabet, erstes Tippen am Ende (*él*, *lápiz*) mit den Sondertasten.
 
 ### Stufen 1–5 · A1, A2, B1, B1+, B2
 

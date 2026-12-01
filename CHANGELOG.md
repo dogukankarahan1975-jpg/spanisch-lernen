@@ -1,5 +1,21 @@
 # Änderungen
 
+## 1.2.0 – 2026-12-01
+
+**Etappe 2 – Einstieg.** Die Platzhalter sind durch den vollständigen Einstiegskurs ersetzt: **6 Kapitel, 30 Lektionen, 191 Wörter**, jedes Wort mit Aussprachehilfe, rund 1 400 Übungen je Durchgang.
+
+- **Kapitel 1 – Spanisch kennenlernen:** Was ist ein Wort? · Wörter, die du schon kennst (*hotel, taxi, chocolate, música, café* …) · Das spanische Alphabet (mit **ñ** und Akzenten).
+- **Kapitel 2 – Leseregeln (1)**, gleich nach dem Alphabet: Vokale (kurz und klar) · *c, z, qu* (th wie in Spanien) · *g, j, gu* (ch wie in „Bach“) · *h, ll, y, ñ* · *r, rr, b, v*. Jede Regel mit Buchstabenkarten, Beispielwörtern und Aufgaben „Wie liest man …?“.
+- **Kapitel 3 – Erste Wörter:** Grüße zu jeder Tageszeit (mit den spanischen Essenszeiten) · *¿Qué tal?* mit *tú* und *usted* · *Perdón, no entiendo* (Entschuldigen, Nachfragen, *más despacio*, *de nada*) · Menschen (*-o/-a*, *-or/-ora*, *señor/señora*) · Familie (mit *los padres* = die Eltern) · Zuhause · Essen und Trinken (mit *el agua*) · Farben (hinter dem Nomen, erste Sätze mit *es*) · Zahlen 0–5, 6–10, 11–20, 20–100.
+- **Kapitel 4 – Wortarten:** Nomen mit *el/la* (klein geschrieben, Regel *-o/-a*, Ausnahmen *el día, la mano*, anderes Genus als im Deutschen) · Verben auf *-ar, -er, -ir* · Adjektive (hinter dem Nomen, Angleichung *nuevo/nueva*).
+- **Kapitel 5 – Erste Sätze:** *¿Qué es esto? – Es un / una …* · *Soy …* (*yo* meist weglassen, *de* für die Herkunft, Beruf ohne Artikel) · *eres, es* (*él/ella/usted*, *él* ≠ *el*) · Kurze Texte verstehen (*y, pero, o, también*, *no* vor dem Verb).
+- **Kapitel 6 – Leseregeln (2)** am Ende: Betonung und Akzentzeichen · Doppellaute (*ue* = we, *ie* = je, *ei* = e + i) · Fremdwörter (*x, k, w*, *y* am Ende).
+- **Artikel-Übung:** beginnt erst mit der Lektion über Nomen und Artikel. Übt eine Lektion Artikel, kommen alle Ausnahmen der Lektion dazu (*el día, la mano* …). Wortlektionen üben Artikel ab drei Nomen und immer, wenn eine Ausnahme dabei ist.
+- **Tippen:** erste Tipp-Aufgaben am Ende des Einstiegs (*él*, *lápiz*) mit den Sondertasten.
+- **Grammatik erklärt:** Die Platzhalter-Themenseiten verweisen jetzt auf die neuen Lektionen (Aussprache → Leseregeln (1), Soy und eres → „Soy“ und „Eres, es“).
+- **Darstellung:** Eine Aussprachehilfe wie [KE-so] bricht nicht mehr am Bindestrich um – weder auf der Wortkarte noch im Fließtext.
+- **Tests:** Inhaltsprüfung für alle 30 Lektionen (nur bekannte Wörter, Aussprachehilfe in deutschen Buchstaben, *¿…?/¡…!*, *el/la*, deutsche Aufgabenstellungen); neu: Lage der Leseregeln (1) und (2) im Einstieg; Satzzeichen-Prüfung ohne absichtlich falsche Antwortoptionen; Engine-Tests mit echten Einstiegswörtern (Artikel-Übung erst ab der Artikel-Lektion); Browser-Tests mit den neuen Lektionen. Geprüft: 349 Unit-Tests, 16 Browser-Tests, Build, Smoke-Test, Bildschirmfotos bei normaler und sehr großer Schrift.
+
 ## 1.1.0 – 2026-12-01
 
 **Etappe 1 – Deutsch und Spanisch-Technik.** Die Oberfläche ist jetzt komplett deutsch, und alles, was von der Lernsprache abhängt, folgt den Regeln des europäischen Spanisch.

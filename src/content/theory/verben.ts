@@ -74,7 +74,7 @@ export const VERBEN: TheoryTopic[] = [
       ),
     ],
     confuse: [{ id: 'aussprache', why: '`soy` (ich bin) und `sí` (ja) sehen ähnlich aus, klingen aber verschieden: [SOI] und [SI].' }],
-    lessons: ['e-soy'],
+    lessons: ['e-soy', 'e-eres'],
     keywords: ['ser', 'sein', 'ich bin', 'du bist', 'yo', 'tú'],
   },
 ];

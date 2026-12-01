@@ -109,6 +109,23 @@ function lessonSpanish(l: Lesson): LearnText[] {
   return out;
 }
 
+/**
+ * Spanische Sätze, deren Satzzeichen stimmen müssen. Absichtlich falsche Texte sind ausgenommen:
+ * bei Auswahlaufgaben die falschen Optionen (z. B. „Qué tal?“ in „Welcher Satz ist richtig?“) und der falsche Satz
+ * einer Korrekturaufgabe.
+ */
+function punctuationTexts(l: Lesson): LearnText[] {
+  const out = lessonSpanish(l).filter((g) => !g.inline && !/\.(opt\d+|es)$/.test(g.where));
+  for (const e of [...l.practice, ...l.review, ...l.test]) {
+    if (e.kind !== 'choice') continue;
+    const right = e.opts[e.a]?.es;
+    if (right) out.push({ where: `${e.id}.richtig`, text: right });
+    if (e.es && !/Fehler/.test(e.q)) out.push({ where: `${e.id}.es`, text: e.es });
+  }
+  for (const e of [...l.practice, ...l.review, ...l.test]) if (e.kind !== 'choice' && 'es' in e && typeof e.es === 'string') out.push({ where: `${e.id}.es`, text: e.es });
+  return out;
+}
+
 /** Bekannte Wörter bis einschließlich Lektion i (mit Konjugation, Mehrzahl, Adjektivformen und Pronomen, siehe known.ts). */
 function knownUpTo(i: number): Set<string> {
   const known = new Set<string>(NAMES);
@@ -270,8 +287,7 @@ describe('Lektionen', () => {
 
       it('spanische Fragen und Ausrufe haben ¿…? und ¡…!', () => {
         const bad: string[] = [];
-        for (const g of lessonSpanish(l)) {
-          if (g.inline) continue;
+        for (const g of punctuationTexts(l)) {
           const t = stripMarks(g.text);
           const count = (c: string) => t.split(c).length - 1;
           if (count('?') !== count('¿') || count('!') !== count('¡')) bad.push(`${g.where}: ${t}`);
@@ -354,6 +370,17 @@ describe('Aufbau', () => {
       for (const [a, b] of PAIRS) if (ws.includes(a) && ws.includes(b)) hits.push(`${l.id}: ${a} / ${b}`);
     }
     expect(hits).toEqual([]);
+  });
+
+  it('Leseregeln (1) früh, gleich nach dem Alphabet; Leseregeln (2) am Ende des Einstiegs', () => {
+    // Systematische Leseregeln wirken früh am besten (National Reading Panel 2000; Ehri u. a. 2001).
+    const ids = levels[0].chapters.map((c) => c.id);
+    expect(ids.indexOf('e-lr1'), 'Leseregeln (1) direkt nach „Spanisch kennenlernen“').toBe(1);
+    expect(ids.indexOf('e-lr1'), 'Leseregeln (1) vor den ersten Wortfeldern').toBeLessThan(ids.indexOf('e2'));
+    expect(ids[ids.length - 1], 'Leseregeln (2) am Ende des Einstiegs').toBe('e-lr2');
+    // Jede Leseregel-Lektion übt Buchstaben (Fähigkeit vom Typ „letters“).
+    for (const id of ['e-lr1', 'e-lr2'])
+      for (const t of chapterById.get(id)!.chapter.topics) for (const l of t.lessons.filter(isReady)) expect(l.skills[0].type, l.id).toBe('letters');
   });
 
   it('Wortschatz- und Grammatiklektionen wechseln sich ab (kein langer Wortblock)', () => {

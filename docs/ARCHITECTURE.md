@@ -2,7 +2,7 @@
 
 Die Technik ist 1:1 die der Vorlage „Almanca Öğreniyorum“ (`deutsch-lernen`, Version 2.11.0). Dieses Dokument beschreibt sie für „Ich lerne Spanisch“ und nennt die Stellen, die sich durch die neue Lernsprache ändern.
 
-> **Stand 1.1.0 (Etappe 1):** Code und Abläufe sind übernommen, die Identität ist geändert, die Oberfläche ist deutsch, die Felder heißen `es`/`de`/`aus`, und alle sprachabhängigen Stellen (Artikel, Mehrzahl, Adjektive, Verbformen, Tippen, Satzbau, Vorlesen, Suche, Farbrollen) folgen den spanischen Regeln – siehe Abschnitt „Sprachabhängige Stellen“.
+> **Stand 1.2.0 (Etappe 2, Einstieg fertig; Technik seit 1.1.0):** Code und Abläufe sind übernommen, die Identität ist geändert, die Oberfläche ist deutsch, die Felder heißen `es`/`de`/`aus`, und alle sprachabhängigen Stellen (Artikel, Mehrzahl, Adjektive, Verbformen, Tippen, Satzbau, Vorlesen, Suche, Farbrollen) folgen den spanischen Regeln – siehe Abschnitt „Sprachabhängige Stellen“.
 
 ## Überblick
 
@@ -25,7 +25,7 @@ Technik: React 19, TypeScript (strict), Vite 8, Tailwind CSS 4, zustand 5, vite-
 | Name (Manifest, `index.html`, Titel) | Ich lerne Spanisch |
 | Kurzname (Home-Bildschirm) | Spanisch |
 | Beschreibung | Spanisch von Anfang an – mit Erklärungen auf Deutsch. |
-| `package.json` | `ich-lerne-spanisch`, Version 1.1.0 |
+| `package.json` | `ich-lerne-spanisch`, Version 1.2.0 |
 | Vite `base` / Pages-Pfad | `/spanisch-lernen/` (über `BASE_PATH` änderbar) |
 | Speicherschlüssel (`STORAGE_KEY`), Kennung der Sicherung (`BACKUP_APP`) | `ich-lerne-spanisch` |
 | Sprache der Seite (`<html lang>`, Manifest) | `de` |
@@ -90,7 +90,7 @@ Jede Stufe ist ein eigenes Paket: `src/content/levels/index.ts` listet sie als `
 Einführung → Wortkarten → Wortübersicht → (kurzer Wiedererkennungsblock) → Erklärungen → Übungsblöcke à 5 → Wiederholung → Abschlusskontrolle → Zusammenfassung.
 
 - Automatische Wortübungen (`engine/generate.ts`): Wort→Bedeutung, Bedeutung→Wort, Bild→Wort, Wort→Bild, Richtig/Falsch, Zuordnen, Buchstaben, Artikel.
-- **Artikel-Übung:** zwei Optionen *el / la* in fester Reihenfolge, mit Erklärung (Regel *-o* meist männlich, *-a* meist weiblich, oder die Ausnahme). Mit `gen.article` werden die ersten Nomen einer Lektion geübt; Ausnahmen (*el día, el mapa, el problema, el idioma, la mano, la foto, la moto, la radio, el agua, el aula* …) werden **immer** gesondert geübt.
+- **Artikel-Übung:** zwei Optionen *el / la* in fester Reihenfolge, mit Erklärung (Regel *-o* meist männlich, *-a* meist weiblich, oder die Ausnahme). Mit `gen.article` werden die ersten Nomen einer Lektion geübt und zusätzlich **jede Ausnahme** (*el día, el mapa, el problema, el idioma, la mano, la foto, la moto, la radio, el agua, el aula* …). Wortlektionen schalten die Artikel-Übung ab drei Nomen ein und immer, wenn eine Ausnahme dabei ist. Ohne `gen.article` gibt es keine Artikel-Übung – so wird im Einstieg nichts abgefragt, bevor die Artikel erklärt sind.
 - **Ablenker** stammen nur aus Wörtern, die bis zu dieser Lektion eingeführt wurden, bevorzugt aus derselben Kategorie. Ausgeschlossen sind Wörter derselben Synonymgruppe und Wörter mit überschneidender Bedeutung (z. B. *buenos días* / *buenas tardes*, beide „guten Tag“).
 - Reihenfolge: vom Wiedererkennen zum Zuordnen/Übersetzen zum Bilden.
 - **Deterministisch:** Der Ablauf hängt nur vom Startwert ab. Der Startwert wird gespeichert, deshalb geht eine unterbrochene Lektion genau an derselben Aufgabe weiter.
@@ -151,7 +151,7 @@ Jede Antwort wird **sofort** gespeichert. Ist der Speicher nicht verfügbar (z. 
 | Bereich | Vorlage | Jetzt |
 |---|---|---|
 | Artikel (`content/types.ts`, `ui/kit.tsx`) | der / die / das in Blau / Rot / Grün | *el / la* (Mehrzahl *los / las*) in Blau / Rot (Farb-Tokens `--color-el`, `--color-la`) |
-| Artikel-Übung (`engine/generate.ts`) | 3 Optionen | 2 Optionen (*el / la*), Ausnahmen werden immer gesondert geübt und erklärt |
+| Artikel-Übung (`engine/generate.ts`) | 3 Optionen | 2 Optionen (*el / la*), Ausnahmen werden bei jeder Artikel-Übung zusätzlich geübt und erklärt |
 | Mehrzahl (`content/spanish.ts`) | deutsche Pluralformen | spanische Regeln, auf Wortkarten ab A1 mit *los/las* |
 | Verbformen (`content/vocab.ts`) | *ich / er* + Perfekt | *yo · él/ella*, ab A2 Perfecto, ab B1 Indefinido, *-se*, Markierungen |
 | Adjektive (`content/spanish.ts`, Wortkarte ab A1) | deutsche Endungen | *-o/-a/-os/-as*, *-e/-es*, Konsonant + *-es*, *-or → -ora* |
@@ -163,7 +163,7 @@ Jede Antwort wird **sofort** gespeichert. Ist der Speicher nicht verfügbar (z. 
 | Suche (Theorie, Wortliste) | türkische Buchstaben angleichen | Akzente, ñ, ä/ö/ü/ß angleichen |
 | Farbrollen | mit Genitiv | ohne Genitiv, direktes/indirektes Objekt |
 
-**Deutsche Oberfläche und lange Wörter:** Deutsche Wörter sind oft lang („Tageswiederholung“, „Abschlusskontrolle“). Kopfzeilen-Knöpfe zeigen bei großer Schrift nur ihr Symbol (der Name bleibt für Screenreader), „Zurück“ und „Erklärung“ brechen nie um, und deutscher Text wird mit Silbentrennung umbrochen (`hyphens: auto`, Seitensprache `de`). Spanischer Lerntext wird nicht getrennt, damit kein Trennstrich wie ein Teil des Wortes aussieht.
+**Deutsche Oberfläche und lange Wörter:** Deutsche Wörter sind oft lang („Tageswiederholung“, „Abschlusskontrolle“). Kopfzeilen-Knöpfe zeigen bei großer Schrift nur ihr Symbol (der Name bleibt für Screenreader), „Zurück“ und „Erklärung“ brechen nie um, und deutscher Text wird mit Silbentrennung umbrochen (`hyphens: auto`, Seitensprache `de`). Spanischer Lerntext wird nicht getrennt, damit kein Trennstrich wie ein Teil des Wortes aussieht. Eine Aussprachehilfe wie [KE-so] bricht nie am Bindestrich um – weder auf der Wortkarte noch im Fließtext.
 
 ## Qualitätssicherung
 

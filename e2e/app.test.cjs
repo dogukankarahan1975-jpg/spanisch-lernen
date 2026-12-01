@@ -130,12 +130,12 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
     await page.click('[data-testid=level-einstieg]');
     await page.waitForSelector('[data-testid=chapter-e1]');
     await page.click('[data-testid=chapter-e1]');
-    await page.waitForSelector('[data-testid=lesson-e-hola]');
+    await page.waitForSelector('[data-testid=lesson-e-wort]');
     await noHorizontalScroll(page);
-    await page.click('[data-testid=lesson-e-hola]');
+    await page.click('[data-testid=lesson-e-wort]');
     await page.waitForSelector('[data-testid=intro]');
     await page.click('[data-testid=nav-back]');
-    await page.waitForSelector('[data-testid=lesson-e-hola]');
+    await page.waitForSelector('[data-testid=lesson-e-wort]');
     await page.click('[data-testid=nav-home]');
     await page.waitForSelector('[data-testid=continue-card]');
     // Alle Hauptbereiche und ihr Zurück-Knopf
@@ -186,10 +186,10 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
     assert.match(await page.textContent('[data-testid=summary]'), /Was hast du gelernt\?/);
     // Status im Kapitel
     await go(page, '/kapitel/e1');
-    assert.equal(await page.getAttribute('[data-testid=lesson-e-hola]', 'data-state'), 'completed');
+    assert.equal(await page.getAttribute('[data-testid=lesson-e-wort]', 'data-state'), 'completed');
     // Startseite zeigt die nächste Lektion
     await go(page, '/');
-    assert.match(await page.textContent('[data-testid=continue-title]'), /Ich bin … – Soy …/);
+    assert.match(await page.textContent('[data-testid=continue-title]'), /Wörter, die du schon kennst/);
     assert.match(await page.textContent('[data-testid=continue-btn]'), /Weiterlernen/);
     assert.equal(await page.locator('[data-testid=today]').count(), 1);
     assert.deepEqual(errors, []);
@@ -221,17 +221,18 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
   test('Abschlusskontrolle nicht bestanden → neuer Versuch möglich, Lektion nicht abgeschlossen', async () => {
     const { page } = ctx;
     await go(page, '/lektion/e-soy');
-    await page.waitForSelector('[data-testid=lesson]');
+    // e-soy liegt mitten im Einstieg: Zuerst kommt der Hinweis auf die vorherige Lektion („Trotzdem starten“).
+    await page.waitForSelector('[data-testid=lesson], [data-testid=gate-continue]');
     const r = await playLesson(page, { failFinal: true });
     assert.ok(r.failed, 'Kontrolle hätte nicht bestanden werden dürfen');
     assert.match(await page.textContent('[data-testid=final-failed]'), /Noch nicht ganz/);
-    await go(page, '/kapitel/e2');
+    await go(page, '/kapitel/e4');
     assert.equal(await page.getAttribute('[data-testid=lesson-e-soy]', 'data-state'), 'started');
     await go(page, '/lektion/e-soy');
     await page.click('[data-testid=final-retry]');
     const r2 = await playLesson(page, {});
     assert.ok(r2.done);
-    await go(page, '/kapitel/e2');
+    await go(page, '/kapitel/e4');
     assert.equal(await page.getAttribute('[data-testid=lesson-e-soy]', 'data-state'), 'completed');
   });
 
@@ -325,14 +326,14 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
     await page.click('[data-testid=reset-open]');
     await page.click('[data-testid=dialog-confirm]');
     await go(page, '/kapitel/e1');
-    assert.equal(await page.getAttribute('[data-testid=lesson-e-hola]', 'data-state'), 'new');
+    assert.equal(await page.getAttribute('[data-testid=lesson-e-wort]', 'data-state'), 'new');
     await go(page, '/einstellungen');
     await page.click('[data-testid=backup-paste-open]');
     await page.fill('[data-testid=backup-paste]', code);
     await page.click('[data-testid=backup-paste-apply]');
     await page.click('[data-testid=dialog-confirm]');
     await go(page, '/kapitel/e1');
-    assert.equal(await page.getAttribute('[data-testid=lesson-e-hola]', 'data-state'), 'completed');
+    assert.equal(await page.getAttribute('[data-testid=lesson-e-wort]', 'data-state'), 'completed');
     // Fehlerhafte Sicherung
     await go(page, '/einstellungen');
     await page.click('[data-testid=backup-paste-open]');
@@ -348,7 +349,7 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
     await resetProgress(page);
     await go(page, '/einstellungen');
     await page.click('[data-testid=font-xlarge]');
-    await go(page, '/lektion/e-soy');
+    await go(page, '/lektion/e-menschen');
     await page.waitForSelector('[data-testid=lesson], [data-testid=gate-continue]');
     if (await page.locator('[data-testid=gate-continue]').count()) await page.click('[data-testid=gate-continue]');
     await page.waitForSelector('[data-testid=lesson]');
@@ -366,18 +367,18 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
     }
     assert.ok(done, 'Zusammenfassung nicht erreicht');
     assert.ok(layouts.has('cards'), 'breite Tabelle wurde nicht als Karten gezeigt: ' + [...layouts].join(','));
-    // Alle Wortkarten der ersten Lektion passen ebenfalls (längste Wendung: „buenas noches“)
-    await go(page, '/lektion/e-hola');
+    // Alle Wortkarten der Lektion mit dem längsten Wort passen ebenfalls („restaurante“)
+    await go(page, '/lektion/e-bekannt');
     await page.waitForSelector('[data-testid=lesson], [data-testid=gate-continue]');
     if (await page.locator('[data-testid=gate-continue]').count()) await page.click('[data-testid=gate-continue]');
     await page.waitForSelector('[data-testid=lesson]');
     let longWordSeen = false;
     for (let i = 0; i < 30 && !(await page.locator('[data-testid=exercise]').count()); i++) {
       await noHorizontalScroll(page);
-      if ((await page.locator('[data-testid=word-card]').count()) && (await page.textContent('[data-testid=word-card]')).includes('buenas noches')) longWordSeen = true;
+      if ((await page.locator('[data-testid=word-card]').count()) && (await page.textContent('[data-testid=word-card]')).includes('restaurante')) longWordSeen = true;
       await page.click('[data-testid=step-next]');
     }
-    assert.ok(longWordSeen, 'Wortkarte „buenas noches“ nicht gesehen');
+    assert.ok(longWordSeen, 'Wortkarte „restaurante“ nicht gesehen');
     await go(page, '/einstellungen');
     await page.click('[data-testid=font-normal]');
     assert.deepEqual(errors, []);
@@ -507,7 +508,7 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
   test('Tippen: Sondertasten, fehlender Akzent zählt mit Hinweis, Satzbau mit ¿…?', async () => {
     const { page, errors } = ctx;
     await resetProgress(page);
-    await go(page, '/lektion/e-soy');
+    await go(page, '/lektion/e-eres');
     await page.waitForSelector('[data-testid=lesson], [data-testid=gate-continue]');
     if (await page.locator('[data-testid=gate-continue]').count()) await page.click('[data-testid=gate-continue]');
     await page.waitForSelector('[data-testid=lesson]');
@@ -522,21 +523,21 @@ describe('Ich lerne Spanisch – Browser-Tests', () => {
         const kind = await ex.getAttribute('data-kind');
         const sol = kind === 'order' ? await page.getAttribute('[data-testid=order-answer]', 'data-solution') : null;
         if (kind === 'type') {
-          // Sondertasten: Ein „ú“ wird an der Cursorstelle eingefügt; mit ⇧ gibt es Großbuchstaben.
-          await page.fill('[data-testid=type-input]', 't');
-          await page.locator('[data-testid=special-key]', { hasText: /^ú$/ }).click();
-          assert.equal(await page.inputValue('[data-testid=type-input]'), 'tú');
+          // Sondertasten: Ein „é“ wird an der Cursorstelle eingefügt; mit ⇧ gibt es Großbuchstaben.
+          await page.fill('[data-testid=type-input]', 'x');
+          await page.locator('[data-testid=special-key]', { hasText: /^é$/ }).click();
+          assert.equal(await page.inputValue('[data-testid=type-input]'), 'xé');
           for (const c of ['ñ', 'á', 'é', 'í', 'ó', 'ú', 'ü', '¿', '¡']) assert.equal(await page.locator('[data-testid=special-key]', { hasText: new RegExp(`^${c}$`) }).count(), 1, c);
           await page.click('[data-testid=special-shift]');
           assert.equal(await page.locator('[data-testid=special-key]', { hasText: /^Ñ$/ }).count(), 1);
           await page.click('[data-testid=special-shift]');
           await noHorizontalScroll(page);
           // Ohne Akzent getippt: richtig, aber mit Hinweis
-          await page.fill('[data-testid=type-input]', 'tu');
+          await page.fill('[data-testid=type-input]', 'el');
           await page.click('[data-testid=check]');
           await page.locator('[data-testid=feedback]').waitFor();
           assert.equal(await page.getAttribute('[data-testid=feedback]', 'data-ok'), '1');
-          assert.match(await page.textContent('[data-testid=feedback]'), /Achte auf den Akzent: „tú“/);
+          assert.match(await page.textContent('[data-testid=feedback]'), /Achte auf den Akzent: „él“/);
           await page.click('[data-testid=continue]');
           typed = true;
         } else if (kind === 'order' && sol === 'Eres|de|Madrid') {

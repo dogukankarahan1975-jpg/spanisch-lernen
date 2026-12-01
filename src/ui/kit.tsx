@@ -225,11 +225,21 @@ function Gaps({ text }: { text: string }) {
 }
 
 /** Deutscher Erklärtext mit **fett** und `spanisch`. */
+/** Aussprachehilfe im Fließtext, z. B. [KE-so] oder [BWE-nas NO-tsches]. */
+const AUS_IN_TEXT = /^\[[A-Za-z][A-Za-z -]*\]$/;
+
 export function De({ children, className }: { children: string; className?: string }) {
-  const tokens = children.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
+  const tokens = children.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[A-Za-z][A-Za-z -]*\])/g).filter(Boolean);
   return (
     <span className={className}>
       {tokens.map((t, i) => {
+        // Eine Aussprachehilfe bricht nie am Bindestrich um: [KE-so] bleibt zusammen.
+        if (AUS_IN_TEXT.test(t))
+          return (
+            <span key={i} className="whitespace-nowrap">
+              {t}
+            </span>
+          );
         // Fett darf spanische Stellen enthalten: **`soy`** → fett und spanisch formatiert.
         if (t.startsWith('**') && t.endsWith('**'))
           return (
@@ -266,9 +276,19 @@ export function WordEs({ es, art, className }: { es: string; art?: Article | Plu
 export function Aussprachehilfe({ text, className }: { text?: string; className?: string }) {
   const on = useProgress((s) => s.settings.aussprachehilfe);
   if (!on || !text) return null;
+  // Jedes Wort bleibt zusammen ([tam-BJEN] bricht nicht am Bindestrich um); zwischen Wörtern darf umbrochen werden.
+  const words = `[${text}]`.split(' ');
   return (
     <span className={cx('text-muted', className)}>
-      Aussprache: <span className="font-semibold text-ink-soft">[{text}]</span>
+      Aussprache:{' '}
+      <span className="font-semibold text-ink-soft">
+        {words.map((w, i) => (
+          <span key={i}>
+            {i > 0 ? ' ' : null}
+            <span className="whitespace-nowrap">{w}</span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
