@@ -11,7 +11,7 @@
 | Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 83 / 83 (Inhalt 19, Engine 32, Aussprache 20, Theorie 12) |
 | Browser-Tests (E2E) | `npm run test:e2e` | ✅ 15 / 15 |
 | Smoke-Test Produktions-Build | Playwright gegen `vite preview` | ✅ Titel „Ich lerne Spanisch“, `lang="de"`, Manifest „Ich lerne Spanisch“ / „Spanisch“ (standalone, `lang: de`, Bereich `/spanisch-lernen/`), Service Worker registriert, Speicherschlüssel `ich-lerne-spanisch`, keine Antwort-Markierungen, keine Konsolenfehler |
-| GitHub Actions „Prüfen“ | `npm ci`, `npm test`, `npm run build` auf ubuntu-latest | läuft nach dem Push auf den Arbeits-Branch (Ergebnis unter *Actions*) |
+| GitHub Actions „Prüfen“ | `npm ci`, `npm test`, `npm run build` auf ubuntu-latest | ✅ erfolgreich (Push auf den Arbeits-Branch, Commit `3b4e7fc`) |
 
 Die Tests sind dieselben wie in der Vorlage. Wo sie feste Inhalte der Vorlage benutzten (Lektions-IDs, Wörter, Themenseiten), prüfen sie jetzt dasselbe am Platzhalter-Inhalt.
 
