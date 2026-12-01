@@ -1,0 +1,246 @@
+@import 'tailwindcss';
+
+/* Designsystem: ruhiges Cremeweiß, Petrol als Hauptfarbe, sanftes Blau, dezente Grüntöne. */
+@theme {
+  --color-bg: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-sand: #f3eee6;
+  --color-line: #e5ddd1;
+  --color-ink: #1d2b2f;
+  --color-ink-soft: #44565b;
+  --color-muted: #6a7a7e;
+
+  --color-petrol: #0e5e63;
+  --color-petrol-dark: #0a4649;
+  --color-petrol-soft: #e2efee;
+  --color-sky: #3a6ea5;
+  --color-sky-soft: #e7eef7;
+
+  --color-good: #2c7a4b;
+  --color-good-soft: #e4f2e9;
+  --color-bad: #b4442f;
+  --color-bad-soft: #fbebe7;
+  --color-warn: #9a6410;
+  --color-warn-soft: #fbf0dc;
+  --color-gold: #e0a43a;
+
+  --color-der: #2f67ad;
+  --color-die: #b8412f;
+  --color-das: #2b7d4f;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(29 43 47 / 0.06), 0 4px 14px rgb(29 43 47 / 0.05);
+  --shadow-lift: 0 2px 4px rgb(29 43 47 / 0.08), 0 10px 28px rgb(29 43 47 / 0.1);
+}
+
+:root {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Schriftgröße (Einstellungen): alle Größen sind in rem und wachsen mit. */
+html {
+  font-size: 112.5%; /* 18px */
+}
+html[data-font='large'] {
+  font-size: 125%; /* 20px */
+}
+html[data-font='xlarge'] {
+  font-size: 137.5%; /* 22px */
+}
+
+/* Sehr lange Wörter (z. B. „Staatsangehörigkeit“ oder ein langes deutsches Wort mitten im türkischen Text)
+   dürfen bei großer Schrift nie über den Bildschirmrand ragen: notfalls wird das Wort umbrochen. */
+body {
+  overflow-wrap: anywhere;
+}
+/* Ausnahme Tabellen: Eine zu breite Tabelle wird als Karten gezeigt, statt Wörter zu zerschneiden. */
+.fit-table,
+.fit-table * {
+  overflow-wrap: normal;
+}
+
+/* Untere Leiste der Lektion: Bei großer Schrift zeigt „Geri“ nur den Pfeil,
+   damit der Weiter-Knopf (z. B. „Alıştırmalara başla“) ganz auf den Bildschirm passt. */
+.nav-back {
+  flex: 1 1 0%;
+}
+html[data-font='large'] .nav-back,
+html[data-font='xlarge'] .nav-back {
+  flex: 0 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+html[data-font='large'] .nav-back .btn-label,
+html[data-font='xlarge'] .nav-back .btn-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  line-height: 1.5;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+button,
+a,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 2px;
+}
+
+/* iOS zoomt bei Eingabefeldern unter 16px – deshalb mindestens 1rem. */
+input,
+textarea,
+select {
+  font-size: max(1rem, 16px);
+}
+
+.boot {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--color-petrol);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+.boot small {
+  color: var(--color-muted);
+  font-weight: 400;
+  font-size: 1rem;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+
+/* Farbrollen in deutschen Beispielen (Konu anlatımı): gleiche Farbe = gleiche Aufgabe im Satz.
+   Dunkle Schrift auf heller Fläche, gut lesbar; Unterstreichung zusätzlich für „olumsuzluk“. */
+.role {
+  border-radius: 0.35em;
+  padding: 0 0.18em;
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.role-v {
+  color: #a3400b;
+  background: #fde3d1;
+}
+.role-s {
+  color: #1d5592;
+  background: #e2ecf9;
+}
+.role-a {
+  color: #1d6a3b;
+  background: #dcf0e3;
+}
+.role-d {
+  color: #683a9a;
+  background: #eee2f8;
+}
+.role-g {
+  color: #76461b;
+  background: #f1e3d2;
+}
+.role-t {
+  color: #775300;
+  background: #fbedc6;
+}
+.role-k {
+  color: #9a1d58;
+  background: #fbe1ee;
+}
+.role-n {
+  color: #b3261e;
+  background: #fde4e1;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.role .mark-de {
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+
+/* Hervorgehobene Teile in deutschen Beispielen (z. B. Endungen). */
+.mark-de {
+  color: var(--color-petrol);
+  background: var(--color-petrol-soft);
+  border-radius: 0.3em;
+  padding: 0 0.12em;
+  font-weight: 800;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+.shake {
+  animation: shake 0.28s ease-in-out 1;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.rise {
+  animation: rise 0.18s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .rise {
+    animation: none;
+  }
+}

@@ -1,0 +1,819 @@
+// Lektionsplayer: Giriş → Kelimeler → Açıklama → Alıştırmalar → Tekrar → Son kontrol → Özet.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { Exercise, ExplainStep, Lesson, PlannedLesson } from '../content/types';
+import { isReady } from '../content/types';
+import { allEntries, entryById, lessonLabel, nextReadyLesson, prevReadyLesson, skillById, wordById, type LessonLoc } from '../content';
+import { buildLessonPlan, countExercises, FINAL_SIZE, PASS_RATIO, sectionLabel, type LessonPlan, type Step } from '../engine/lessonPlan';
+import { deriveSeed } from '../engine/rng';
+import { statusOf } from '../engine/srs';
+import { useProgress } from '../store/progress';
+import type { LessonRun } from '../store/types';
+import { navigate, paths } from '../router';
+import { ExerciseView } from '../components/exercises/ExerciseView';
+import { ExplainTable } from '../components/ExplainTable';
+import { startReview } from '../components/sessionStart';
+import {
+  BottomBar,
+  Button,
+  Card,
+  ColorSwatch,
+  De,
+  Dialog,
+  InfoBox,
+  Okunus,
+  Page,
+  ProgressBar,
+  Sheet,
+  StatusPill,
+  TopBar,
+  Tr,
+  WordDe,
+  cx,
+  percent,
+} from '../ui/kit';
+import { Icon } from '../ui/Icon';
+import { SpeakButton } from '../ui/Speak';
+import { speechText } from '../ui/speech';
+import { NotFound } from './NotFound';
+import { TheoryLinks } from './TheoryPages';
+
+export function LessonPage({ lessonId }: { lessonId: string }) {
+  const loc = entryById.get(lessonId);
+  if (!loc) return <NotFound />;
+  if (!isReady(loc.entry)) return <PlannedView entry={loc.entry} loc={loc} />;
+  return <LessonRunner key={lessonId} lesson={loc.entry} loc={loc} />;
+}
+
+// ---------------- geplante Lektion ----------------
+
+function PlannedView({ entry, loc }: { entry: PlannedLesson; loc: LessonLoc }) {
+  return (
+    <>
+      <TopBar title={entry.title} back={paths.chapter(loc.chapter.id)} backLabel="Bölüm" />
+      <Page>
+        <p className="mb-1 text-sm font-semibold text-muted">{lessonLabel(entry.id)}</p>
+        <h1 className="mb-4 text-2xl font-bold">{entry.title}</h1>
+        <InfoBox tone="warn" icon="clock" title="Bu ders hazırlanıyor">
+          Bu dersin içeriği henüz hazır değil. Hazır olan derslerle devam edebilirsin. Bu ders hazır olunca burada görünecek.
+        </InfoBox>
+        <Card className="mt-5">
+          <div className="mb-2 font-bold">Bu derste öğrenilecek:</div>
+          <p className="mb-2">{entry.goal}</p>
+          {entry.points && (
+            <ul className="list-disc space-y-1 pl-5 text-ink-soft">
+              {entry.points.map((p, i) => (
+                <li key={i}>
+                  <Tr>{p}</Tr>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <div className="mt-6 flex flex-col gap-3">
+          <Button to={paths.chapter(loc.chapter.id)} variant="secondary" icon="back">
+            Bölüme dön
+          </Button>
+          <Button to={paths.home()} variant="ghost" icon="home">
+            Ana sayfa
+          </Button>
+        </div>
+      </Page>
+    </>
+  );
+}
+
+// ---------------- Lektion ----------------
+
+function LessonRunner({ lesson, loc }: { lesson: Lesson; loc: LessonLoc }) {
+  const lp = useProgress((s) => s.lessons[lesson.id]);
+  const openLesson = useProgress((s) => s.openLesson);
+  const prev = prevReadyLesson(lesson.id);
+  const prevDone = useProgress((s) => (prev ? s.lessons[prev.id]?.status === 'completed' : true));
+  const [gateOk, setGateOk] = useState(false);
+  const needsGate = !lp && !prevDone && !gateOk;
+
+  useEffect(() => {
+    if (!needsGate) openLesson(lesson.id);
+  }, [needsGate, lesson.id, openLesson]);
+
+  if (needsGate && prev) {
+    return (
+      <>
+        <TopBar title={lesson.title} back={paths.chapter(loc.chapter.id)} backLabel="Bölüm" />
+        <Page>
+          <h1 className="mb-4 text-2xl font-bold">{lesson.title}</h1>
+          <InfoBox tone="warn" icon="alert" title="Önce önceki dersi yapmanı öneririm">
+            Bu dersteki bazı kelimeleri önceki derslerde öğreniyoruz. Sırayla gitmek daha kolay olur.
+          </InfoBox>
+          <div className="mt-6 flex flex-col gap-3">
+            <Button to={paths.lesson(prev.id)} icon="back">
+              Önceki derse git: {prev.title}
+            </Button>
+            <Button variant="secondary" onClick={() => setGateOk(true)} testId="gate-continue">
+              Yine de bu dersi başlat
+            </Button>
+          </div>
+        </Page>
+      </>
+    );
+  }
+
+  if (!lp?.run) {
+    return (
+      <>
+        <TopBar title={lesson.title} back={paths.chapter(loc.chapter.id)} backLabel="Bölüm" />
+        <Page>
+          <p className="text-muted">Yükleniyor…</p>
+        </Page>
+      </>
+    );
+  }
+  return <LessonBody lesson={lesson} loc={loc} run={lp.run} />;
+}
+
+function LessonBody({ lesson, loc, run }: { lesson: Lesson; loc: LessonLoc; run: LessonRun }) {
+  const plan = useMemo(() => buildLessonPlan(lesson, run.seed, run.finalAttempt), [lesson, run.seed, run.finalAttempt]);
+  const goToStep = useProgress((s) => s.goToStep);
+  const initBlock = useProgress((s) => s.initBlock);
+  const stepIndex = Math.min(run.step, plan.steps.length - 1);
+  const step = plan.steps[stepIndex];
+  const [contents, setContents] = useState(false);
+  const [explainSheet, setExplainSheet] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Übungsblock vorbereiten (oder fortsetzen).
+  const blockReady = step.t !== 'block' || (run.block !== null && run.block.step === stepIndex);
+  useEffect(() => {
+    if (step.t === 'block' && !blockReady) initBlock(lesson.id, stepIndex, step.ex.map((e) => e.id));
+  }, [step, blockReady, stepIndex, lesson.id, initBlock]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [stepIndex]);
+
+  const go = (i: number) => goToStep(lesson.id, Math.max(0, Math.min(plan.steps.length - 1, i)));
+  const next = () => go(stepIndex + 1);
+  const back = () => go(stepIndex - 1);
+
+  let content: ReactNode = null;
+  let nav: ReactNode = null;
+  const navButtons = (nextLabel = 'İleri') => (
+    <BottomBar>
+      {stepIndex > 0 && (
+        <Button variant="secondary" full={false} className="nav-back relative" icon="back" onClick={back} testId="step-back">
+          Geri
+        </Button>
+      )}
+      <Button full={false} className="flex-[2]" iconRight="next" onClick={next} testId="step-next">
+        {nextLabel}
+      </Button>
+    </BottomBar>
+  );
+
+  switch (step.t) {
+    case 'intro':
+      content = <IntroStep lesson={lesson} plan={plan} run={run} />;
+      nav = navButtons(run.maxStep > 0 ? 'Devam et' : 'Başla');
+      break;
+    case 'word':
+      content = <WordStep lesson={lesson} step={step} levelIndex={loc.levelIndex} />;
+      nav = navButtons();
+      break;
+    case 'words':
+      content = <WordsOverview lesson={lesson} onAgain={() => go(plan.wordsStart)} />;
+      nav = navButtons('Alıştırmaya geç');
+      break;
+    case 'explain':
+      content = <ExplainCard step={lesson.explain[step.i]} index={step.i} total={step.n} />;
+      nav = navButtons(step.i === step.n - 1 ? 'Alıştırmalara başla' : 'İleri');
+      break;
+    case 'block':
+      content = blockReady ? (
+        <BlockRunner
+          key={`${stepIndex}-${run.finalAttempt}`}
+          lesson={lesson}
+          plan={plan}
+          step={step}
+          stepIndex={stepIndex}
+          run={run}
+          onNext={next}
+          onShowExplain={() => setExplainSheet(true)}
+        />
+      ) : (
+        <p className="text-muted">Hazırlanıyor…</p>
+      );
+      break;
+    case 'summary':
+      content = <SummaryStep lesson={lesson} loc={loc} plan={plan} run={run} go={go} />;
+      break;
+  }
+
+  const sectionText = (() => {
+    if (step.t === 'word') return `Yeni kelimeler · ${step.i + 1}/${step.n}`;
+    if (step.t === 'explain') return `Açıklama · ${step.i + 1}/${step.n}`;
+    if (step.t === 'block' && step.phase === 'practice') return `Alıştırma ${step.i + 1}/${step.n}`;
+    return sectionLabel(step);
+  })();
+
+  return (
+    <div className="flex min-h-dvh flex-col" ref={topRef} data-testid="lesson" data-step={stepIndex} data-steptype={step.t}>
+      <TopBar
+        title={`Ders ${loc.numberInChapter}`}
+        back={paths.chapter(loc.chapter.id)}
+        backLabel="Bölüm"
+      />
+      <div className="mx-auto w-full max-w-xl px-4 pt-3">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <span className="text-sm font-bold text-petrol-dark" data-testid="section-label">
+            {sectionText}
+          </span>
+          <button type="button" onClick={() => setContents(true)} className="flex min-h-10 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-petrol active:bg-petrol-soft" data-testid="contents-open">
+            <Icon name="list" size={18} />
+            Bölümler
+          </button>
+        </div>
+        <ProgressBar value={(stepIndex + 1) / plan.steps.length} label="Dersteki ilerleme" />
+        {stepIndex < run.maxStep && step.t !== 'block' && step.t !== 'summary' && (
+          <button type="button" onClick={() => go(run.maxStep)} className="mt-3 w-full rounded-2xl bg-sky-soft px-4 py-2 text-left font-semibold text-sky" data-testid="resume-max">
+            Kaldığın yere dön: {sectionLabel(plan.steps[run.maxStep])} →
+          </button>
+        )}
+      </div>
+      <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-8 pt-5">{content}</main>
+      {nav}
+      <ContentsSheet open={contents} onClose={() => setContents(false)} plan={plan} run={run} stepIndex={stepIndex} lesson={lesson} go={(i) => { setContents(false); go(i); }} />
+      <Sheet open={explainSheet} title="Açıklama" onClose={() => setExplainSheet(false)}>
+        <div className="space-y-4">
+          {lesson.explain.map((e, i) => (
+            <ExplainCard key={i} step={e} index={i} total={lesson.explain.length} />
+          ))}
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+// ---------------- Schritte ----------------
+
+function IntroStep({ lesson, plan, run }: { lesson: Lesson; plan: LessonPlan; run: LessonRun }) {
+  const lp = useProgress((s) => s.lessons[lesson.id]);
+  return (
+    <div data-testid="intro">
+      <p className="mb-1 text-sm font-semibold text-muted">{lessonLabel(lesson.id)}</p>
+      <h1 className="mb-4 text-3xl font-bold leading-tight text-ink">{lesson.title}</h1>
+      <div className="mb-5 rounded-3xl bg-petrol p-5 text-white shadow-card">
+        <div className="mb-1 text-sm font-semibold uppercase tracking-wide text-white/75">Bu derste</div>
+        <p className="text-xl font-semibold leading-snug">{lesson.goal}</p>
+      </div>
+      <div className="space-y-3 text-lg leading-relaxed">
+        {lesson.intro.map((p, i) => (
+          <p key={i}>
+            <Tr>{p}</Tr>
+          </p>
+        ))}
+      </div>
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="rounded-2xl bg-surface p-4 text-center shadow-card">
+          <div className="text-3xl font-bold text-petrol">{lesson.words.length}</div>
+          <div className="text-ink-soft">yeni kelime</div>
+        </div>
+        <div className="rounded-2xl bg-surface p-4 text-center shadow-card">
+          <div className="text-3xl font-bold text-petrol">{countExercises(plan)}</div>
+          <div className="text-ink-soft">alıştırma</div>
+        </div>
+      </div>
+      <TheoryLinks lessonId={lesson.id} className="mt-6" />
+      {lp?.status === 'completed' && (
+        <div className="mt-5">
+          <InfoBox tone="good" icon="check" title="Bu dersi daha önce tamamladın">
+            En iyi sonucun: %{lp.bestScore ?? 0}. Şimdi dersi tekrar ediyorsun.
+          </InfoBox>
+        </div>
+      )}
+      <p className="mt-5 text-ink-soft">
+        İstediğin zaman çıkabilirsin. Kaldığın yer otomatik olarak kaydedilir{run.maxStep > 0 ? '.' : '. Hazırsan başlayalım!'}
+      </p>
+    </div>
+  );
+}
+
+/** Lange Wörter (z. B. „Staatsangehörigkeit“) etwas kleiner, damit sie auch bei großer Schrift passen. */
+function headSize(de: string): string {
+  const longest = Math.max(...de.split(/\s+/).map((t) => t.length));
+  return longest > 14 ? 'text-2xl' : longest > 10 ? 'text-3xl' : 'text-4xl';
+}
+
+function WordStep({ lesson, step, levelIndex }: { lesson: Lesson; step: Extract<Step, { t: 'word' }>; levelIndex: number }) {
+  const w = step.word;
+  return (
+    <div data-testid="word-card">
+      <p className="mb-3 text-center font-semibold text-muted">
+        Yeni kelime {step.i + 1} / {step.n}
+      </p>
+      <Card className="text-center [overflow-wrap:anywhere]">
+        <div className="flex flex-col items-center gap-2 py-2">
+          {w.em && (
+            <span className="text-7xl leading-none" role="img" aria-label="resim">
+              {w.em}
+            </span>
+          )}
+          {w.sw && <ColorSwatch color={w.sw} />}
+          <div className={cx('mt-2 max-w-full font-bold leading-tight hyphens-auto', headSize(w.de))}>
+            <WordDe de={w.de} art={w.art} />
+          </div>
+          <SpeakButton text={speechText(w.de, w.art)} variant="pill" className="mt-1" />
+          <Okunus text={w.ok} className="text-lg" />
+          <div className="my-3 h-px w-24 bg-line" />
+          <div className="text-sm font-semibold text-muted">Türkçesi</div>
+          <div className="text-3xl font-bold text-petrol-dark">{w.tr}</div>
+          {levelIndex >= 1 && w.pl && w.pl !== '-' && (
+            <div className="mt-2 text-ink-soft">
+              Çoğulu: <WordDe de={w.pl} art="die" className="font-semibold" />
+            </div>
+          )}
+        </div>
+        {w.ex && (
+          <div className="mt-4 rounded-2xl bg-sand p-4 text-left">
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-semibold text-muted">Örnek</div>
+                <div className="text-xl font-semibold">
+                  <De>{w.ex.de}</De>
+                </div>
+                <div className="text-ink-soft">{w.ex.tr}</div>
+              </div>
+              <SpeakButton text={speechText(w.ex.de)} testId="speak-example" />
+            </div>
+          </div>
+        )}
+      </Card>
+      {w.note && (
+        <div className="mt-4">
+          <InfoBox tone="sky" icon="bulb">
+            <Tr>{w.note}</Tr>
+          </InfoBox>
+        </div>
+      )}
+      {w.art && levelIndex === 0 && step.i === lesson.words.findIndex((x) => x.art) && (
+        <p className="mt-4 text-center text-sm text-muted">
+          Renkli küçük kelime (<span className="font-semibold text-der">der</span> / <span className="font-semibold text-die">die</span> / <span className="font-semibold text-das">das</span>) kelimenin “artikel”idir. Onu sonra ayrıca öğreneceğiz.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function WordsOverview({ lesson, onAgain }: { lesson: Lesson; onAgain: () => void }) {
+  return (
+    <div data-testid="words-overview">
+      <h2 className="mb-2 text-2xl font-bold">Bu dersin kelimeleri</h2>
+      <p className="mb-4 text-ink-soft">Hepsine bir kez daha bak. Sonra alıştırma yapacağız.</p>
+      <div className="flex flex-col gap-2">
+        {lesson.words.map((w) => (
+          <div key={w.id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3">
+            {(w.sw || w.em) && <span className="flex w-12 shrink-0 justify-center text-3xl">{w.sw ? <ColorSwatch color={w.sw} size="sm" /> : w.em}</span>}
+            <div className="min-w-0 flex-1">
+              <div className="text-xl font-bold hyphens-auto">
+                <WordDe de={w.de} art={w.art} />
+              </div>
+              <Okunus text={w.ok} className="text-sm" />
+              <div className="text-lg font-semibold text-petrol-dark">{w.tr}</div>
+            </div>
+            <SpeakButton text={speechText(w.de, w.art)} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4">
+        <Button variant="ghost" size="md" icon="repeat" onClick={onAgain}>
+          Kelimeleri tek tek tekrar gör
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function ExplainCard({ step, index, total }: { step: ExplainStep; index: number; total: number }) {
+  return (
+    <div data-testid="explain-card">
+      <p className="mb-1 text-sm font-semibold text-muted">
+        Açıklama {index + 1} / {total}
+      </p>
+      <h2 className="mb-4 text-2xl font-bold leading-snug">
+        <Tr>{step.title}</Tr>
+      </h2>
+      <div className="space-y-4">
+        {step.text?.map((t, i) => (
+          <p key={i} className="text-lg leading-relaxed">
+            <Tr>{t}</Tr>
+          </p>
+        ))}
+        {step.letters && (
+          <div className="grid grid-cols-2 gap-3">
+            {step.letters.map((l, i) => (
+              <div key={i} className="rounded-2xl border border-line bg-surface p-3 text-center shadow-card">
+                <div className="text-3xl font-bold text-petrol-dark" lang="es">
+                  {l.de}
+                </div>
+                <div className="text-ink-soft">
+                  okunuşu: <span className="font-bold text-ink">{l.tr}</span>
+                </div>
+                {l.ex && (
+                  <div className="mt-1 text-lg">
+                    <De>{l.ex}</De>
+                    {l.exOk && <span className="text-muted"> [{l.exOk}]</span>}
+                  </div>
+                )}
+                {l.ex && <SpeakButton text={speechText(l.ex)} className="mt-2" testId="speak-letter" />}
+              </div>
+            ))}
+          </div>
+        )}
+        {step.examples && (
+          <div className="flex flex-col gap-2">
+            {step.examples.map((e, i) => (
+              <div key={i} className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+                <div className="flex items-start gap-3">
+                  {e.em && <span className="text-3xl leading-none">{e.em}</span>}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xl font-semibold">
+                      <De>{e.de}</De>
+                    </div>
+                    {e.ok && <Okunus text={e.ok} className="text-sm" />}
+                    <div className="text-ink-soft">{e.tr}</div>
+                  </div>
+                  <SpeakButton text={speechText(e.de)} testId="speak-example" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {step.pairs && (
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+            <div className="grid grid-cols-2 bg-sand text-sm font-bold text-muted">
+              <div className="px-4 py-2">Türkçe</div>
+              <div className="px-4 py-2">Almanca</div>
+            </div>
+            {step.pairs.map((p, i) => (
+              <div key={i} className="grid grid-cols-2 border-t border-line text-lg">
+                <div className="px-4 py-2.5">{p.tr}</div>
+                <div className="px-4 py-2.5 font-semibold">
+                  <De>{p.de}</De>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {step.table && <ExplainTable table={step.table} />}
+        {step.tip && (
+          <InfoBox tone="sky" icon="bulb" title="İpucu">
+            <Tr>{step.tip}</Tr>
+          </InfoBox>
+        )}
+        {step.warn && (
+          <InfoBox tone="warn" icon="alert" title="Dikkat: sık yapılan hata">
+            <Tr>{step.warn}</Tr>
+          </InfoBox>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Übungsblock ----------------
+
+function BlockRunner({
+  lesson,
+  plan,
+  step,
+  stepIndex,
+  run,
+  onNext,
+  onShowExplain,
+}: {
+  lesson: Lesson;
+  plan: LessonPlan;
+  step: Extract<Step, { t: 'block' }>;
+  stepIndex: number;
+  run: LessonRun;
+  onNext: () => void;
+  onShowExplain: () => void;
+}) {
+  const answerLesson = useProgress((s) => s.answerLesson);
+  const block = run.block!;
+  const exMap = useMemo(() => new Map(step.ex.map((e) => [e.id, e])), [step]);
+  const [held, setHeld] = useState<{ ex: Exercise; willRetry: boolean } | null>(null);
+  const [seq, setSeq] = useState(0);
+
+  const currentId = held?.ex.id ?? block.queue.find((id) => exMap.has(id));
+  if (!currentId) {
+    return <BlockDone lesson={lesson} plan={plan} step={step} stepIndex={stepIndex} run={run} onNext={onNext} />;
+  }
+  const ex = held?.ex ?? exMap.get(currentId)!;
+  const total = step.ex.length + block.retried.length;
+  const done = block.answered - (held ? 1 : 0);
+  const retryAllowed = step.phase !== 'final' && !block.retried.includes(ex.id);
+  const phaseTitle = step.phase === 'final' ? 'Son kontrol' : step.phase === 'review' ? 'Tekrar' : `Alıştırma ${step.i + 1}`;
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <span className="font-semibold text-ink-soft" data-testid="block-progress">
+          {phaseTitle} · Soru {Math.min(done + 1, total)} / {total}
+        </span>
+        {step.phase !== 'final' && lesson.explain.length > 0 && (
+          <button type="button" onClick={onShowExplain} className="flex min-h-10 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-sky active:bg-sky-soft">
+            <Icon name="bulb" size={18} />
+            Açıklama
+          </button>
+        )}
+      </div>
+      {step.phase === 'final' && done === 0 && !held && (
+        <div className="mb-4">
+          <InfoBox tone="petrol" icon="flag" title="Son kontrol">
+            Şimdi öğrendiklerini kontrol edelim. Dersi tamamlamak için {step.ex.length} sorudan en az {Math.ceil(step.ex.length * PASS_RATIO)} tanesini doğru yapmalısın.
+          </InfoBox>
+        </div>
+      )}
+      <ExerciseView
+        key={`${seq}-${ex.id}`}
+        ex={ex}
+        mode={step.phase === 'final' ? 'final' : 'practice'}
+        willRetry={held ? held.willRetry : retryAllowed}
+        seed={deriveSeed(run.seed, `${stepIndex}-${seq}`)}
+        onChecked={(ok, detail) => {
+          const wr = retryAllowed;
+          answerLesson(lesson.id, ex, ok, step.phase, detail);
+          setHeld({ ex, willRetry: wr });
+        }}
+        onContinue={() => {
+          setHeld(null);
+          setSeq((x) => x + 1);
+          window.scrollTo(0, 0);
+        }}
+      />
+    </div>
+  );
+}
+
+function BlockDone({ lesson, plan, step, stepIndex, run, onNext }: { lesson: Lesson; plan: LessonPlan; step: Extract<Step, { t: 'block' }>; stepIndex: number; run: LessonRun; onNext: () => void }) {
+  const finishFinal = useProgress((s) => s.finishFinal);
+  const retryFinal = useProgress((s) => s.retryFinal);
+  const restartLesson = useProgress((s) => s.restartLesson);
+  const goToStep = useProgress((s) => s.goToStep);
+  const block = run.block!;
+  const firstOk = Object.values(block.firstTry).filter(Boolean).length;
+  const firstTotal = Object.keys(block.firstTry).length;
+
+  useEffect(() => {
+    if (step.phase === 'final' && !run.finalResult) finishFinal(lesson.id);
+  }, [step.phase, run.finalResult, finishFinal, lesson.id]);
+
+  if (step.phase !== 'final') {
+    const isReview = step.phase === 'review';
+    return (
+      <div className="text-center" data-testid="block-done">
+        <div className="mb-3 text-6xl">{firstOk === firstTotal ? '🌟' : '👍'}</div>
+        <h2 className="mb-2 text-2xl font-bold">{isReview ? 'Tekrar bölümü bitti!' : 'Bu alıştırma bitti!'}</h2>
+        <p className="mb-6 text-lg text-ink-soft">
+          {firstTotal} sorudan {firstOk} tanesini ilk denemede doğru yaptın.
+          {firstOk < firstTotal && ' Hatalı soruları tekrar çalıştın — bu çok önemli.'}
+        </p>
+        <Button onClick={onNext} iconRight="next" testId="block-next">
+          {stepIndex + 1 === plan.finalStep ? 'Son kontrole geç' : 'Devam et'}
+        </Button>
+      </div>
+    );
+  }
+
+  const res = run.finalResult;
+  if (!res) return <p className="text-muted">Sonuç hesaplanıyor…</p>;
+  const pct = percent(res.correct, res.total);
+  if (res.passed) {
+    return (
+      <div className="text-center" data-testid="final-passed">
+        <div className="mb-3 text-6xl">🎉</div>
+        <h2 className="mb-2 text-2xl font-bold">Tebrikler! Bu dersi tamamladın.</h2>
+        <p className="mb-2 text-lg text-ink-soft">
+          Son kontrolde {res.total} sorudan {res.correct} tanesini doğru yaptın (%{pct}).
+        </p>
+        <p className="mb-6 text-ink-soft">Öğrendiklerini birkaç gün sonra tekrar edersen kalıcı olur.</p>
+        <Button onClick={() => goToStep(lesson.id, plan.summaryStep)} iconRight="next" testId="to-summary">
+          Özeti gör
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <div data-testid="final-failed">
+      <div className="mb-3 text-center text-6xl">💪</div>
+      <h2 className="mb-2 text-center text-2xl font-bold">Henüz tamam değil – ama yaklaştın!</h2>
+      <p className="mb-5 text-center text-lg text-ink-soft">
+        {res.total} sorudan {res.correct} tanesini doğru yaptın. Dersi tamamlamak için en az {Math.ceil(res.total * PASS_RATIO)} doğru gerekiyor.
+      </p>
+      <div className="flex flex-col gap-3">
+        <Button onClick={() => retryFinal(lesson.id, plan.finalStep)} icon="repeat" testId="final-retry">
+          Son kontrolü tekrar yap
+        </Button>
+        <Button variant="secondary" icon="bulb" onClick={() => goToStep(lesson.id, lesson.explain.length ? plan.explainStart : plan.wordsStart)}>
+          Açıklamayı tekrar oku
+        </Button>
+        <Button
+          variant="secondary"
+          icon="play"
+          onClick={() => {
+            restartLesson(lesson.id);
+            goToStep(lesson.id, plan.firstBlock);
+          }}
+        >
+          Alıştırmaları baştan yap
+        </Button>
+      </div>
+      <p className="mt-5 text-center text-sm text-muted">Son kontrolde her seferinde biraz farklı sorular gelir ({FINAL_SIZE} soru).</p>
+    </div>
+  );
+}
+
+// ---------------- Özet ----------------
+
+function SummaryStep({ lesson, loc, plan, run, go }: { lesson: Lesson; loc: LessonLoc; plan: LessonPlan; run: LessonRun; go: (i: number) => void }) {
+  const items = useProgress((s) => s.items);
+  const lp = useProgress((s) => s.lessons[lesson.id]);
+  const restartLesson = useProgress((s) => s.restartLesson);
+  const progress = useProgress.getState;
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const now = Date.now();
+  const nextLesson = nextReadyLesson(lesson.id);
+  const wrongWords = run.wrongItems.filter((x) => x.startsWith('w:')).map((x) => wordById.get(x.slice(2))).filter((w) => w != null);
+  const wrongSkills = run.wrongItems.filter((x) => x.startsWith('s:')).map((x) => skillById.get(x.slice(2))).filter((s) => s != null);
+  const res = run.finalResult;
+
+  return (
+    <div data-testid="summary">
+      <div className="mb-5 rounded-3xl bg-petrol p-5 text-white shadow-card">
+        <div className="text-sm font-semibold uppercase tracking-wide text-white/75">{lessonLabel(lesson.id)}</div>
+        <h1 className="text-2xl font-bold">{lp?.status === 'completed' ? 'Ders tamamlandı!' : 'Ders özeti'}</h1>
+        <p className="mt-1 text-lg">{lesson.title}</p>
+        {res && (
+          <p className="mt-3 rounded-2xl bg-white/15 px-4 py-2 font-semibold">
+            Son kontrol: {res.total} sorudan {res.correct} doğru (%{percent(res.correct, res.total)})
+          </p>
+        )}
+      </div>
+
+      <h2 className="mb-2 text-xl font-bold">Neler öğrendin?</h2>
+      <ul className="mb-6 space-y-2">
+        {lesson.summary.map((s, i) => (
+          <li key={i} className="flex gap-2 text-lg">
+            <Icon name="check" className="mt-1 shrink-0 text-good" size={20} />
+            <span>
+              <Tr>{s}</Tr>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <TheoryLinks lessonId={lesson.id} className="mb-6" />
+
+      {(wrongWords.length > 0 || wrongSkills.length > 0) && (
+        <>
+          <h2 className="mb-2 text-xl font-bold">Zorlandığın yerler</h2>
+          <div className="mb-6 flex flex-col gap-2">
+            {wrongWords.map((w) => (
+              <div key={w!.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-3">
+                <span className="text-lg font-semibold">
+                  <WordDe de={w!.de} art={w!.art} />
+                </span>
+                <span className="text-ink-soft">{w!.tr}</span>
+              </div>
+            ))}
+            {wrongSkills.map((s) => (
+              <div key={s!.id} className="rounded-2xl border border-line bg-surface p-3 text-lg">
+                {s!.title}
+              </div>
+            ))}
+            <p className="text-ink-soft">Bunları “Tekrar et” bölümünde tekrar göreceksin.</p>
+          </div>
+        </>
+      )}
+
+      {lesson.words.length > 0 && (
+        <>
+          <h2 className="mb-2 text-xl font-bold">Kelimelerin durumu</h2>
+          <div className="mb-3 flex flex-col gap-2">
+            {lesson.words.map((w) => (
+              <div key={w.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <div className="text-lg font-semibold hyphens-auto">
+                    <WordDe de={w.de} art={w.art} />
+                  </div>
+                  <div className="text-sm text-ink-soft">{w.tr}</div>
+                  <StatusPill status={statusOf(items[`w:${w.id}`], now)} className="mt-1" />
+                </div>
+                <SpeakButton text={speechText(w.de, w.art)} />
+              </div>
+            ))}
+          </div>
+          <p className="mb-6 text-sm text-muted">Bir kelime “Öğrenildi” olması için farklı günlerde birkaç kez doğru cevaplanmalı. Tekrar ettikçe durum güncellenir.</p>
+        </>
+      )}
+
+      <div className="flex flex-col gap-3">
+        {nextLesson ? (
+          <Button to={paths.lesson(nextLesson.id)} iconRight="next" testId="next-lesson">
+            Sonraki ders: {nextLesson.title}
+          </Button>
+        ) : allEntries.some((e) => !isReady(e.entry)) ? (
+          <InfoBox tone="petrol" icon="star" title="Hazır olan tüm dersleri bitirdin!">
+            Yeni dersler hazırlanıyor. Bu arada tekrar ve testlerle bilgini sağlamlaştırabilirsin.
+          </InfoBox>
+        ) : (
+          <InfoBox tone="petrol" icon="star" title="Kursun son dersini bitirdin – tebrikler!">
+            Bitirmediğin dersler varsa “Derslerim” bölümünden onlara dönebilirsin. Öğrendiklerini unutmamak için her gün biraz tekrar et, test yap ve
+            Almanca okumaya devam et.
+          </InfoBox>
+        )}
+        <Button
+          variant="secondary"
+          icon="repeat"
+          onClick={() => {
+            const r = startReview('lesson', lesson.id, progress());
+            if (r.ok) navigate(paths.reviewSession());
+          }}
+          testId="summary-review"
+        >
+          Bu dersi kısaca tekrar et
+        </Button>
+        <Button variant="secondary" icon="book" onClick={() => go(plan.wordsStart)}>
+          Kelimelere tekrar bak
+        </Button>
+        {lesson.explain.length > 0 && (
+          <Button variant="secondary" icon="bulb" onClick={() => go(plan.explainStart)}>
+            Açıklamayı tekrar oku
+          </Button>
+        )}
+        <Button variant="ghost" icon="play" onClick={() => setConfirmRestart(true)} testId="restart-lesson">
+          Dersi baştan başlat
+        </Button>
+        <Button variant="ghost" icon="back" to={paths.chapter(loc.chapter.id)}>
+          Bölüme dön
+        </Button>
+      </div>
+      <Dialog
+        open={confirmRestart}
+        title="Dersi baştan başlatmak istiyor musun?"
+        confirmLabel="Evet, baştan başlat"
+        onCancel={() => setConfirmRestart(false)}
+        onConfirm={() => {
+          setConfirmRestart(false);
+          restartLesson(lesson.id);
+        }}
+      >
+        Öğrendiklerin ve dersin “tamamlandı” durumu silinmez. Sadece ders yeniden, yeni sorularla başlar.
+      </Dialog>
+    </div>
+  );
+}
+
+// ---------------- Inhaltsübersicht ----------------
+
+function ContentsSheet({ open, onClose, plan, run, stepIndex, lesson, go }: { open: boolean; onClose: () => void; plan: LessonPlan; run: LessonRun; stepIndex: number; lesson: Lesson; go: (i: number) => void }) {
+  const lp = useProgress((s) => s.lessons[lesson.id]);
+  const rows: { label: string; step: number }[] = [{ label: 'Giriş', step: 0 }];
+  if (lesson.words.length) rows.push({ label: 'Yeni kelimeler', step: plan.wordsStart });
+  plan.steps.forEach((s, i) => {
+    if (s.t === 'explain' && s.i === 0) rows.push({ label: 'Açıklama', step: i });
+    if (s.t === 'block' && s.phase === 'practice') rows.push({ label: `Alıştırma ${s.i + 1}`, step: i });
+  });
+  rows.push({ label: 'Tekrar', step: plan.reviewStep });
+  rows.push({ label: 'Son kontrol', step: plan.finalStep });
+  if (lp?.status === 'completed' || run.maxStep >= plan.summaryStep) rows.push({ label: 'Özet', step: plan.summaryStep });
+  rows.sort((a, b) => a.step - b.step);
+
+  return (
+    <Sheet open={open} title="Dersin bölümleri" onClose={onClose}>
+      <p className="mb-3 text-ink-soft">Daha önce gördüğün bölümlere geri dönebilirsin. Bitmiş bir alıştırmayı açarsan o alıştırmayı yeniden yaparsın.</p>
+      <div className="flex flex-col gap-2">
+        {rows.map((r, i) => {
+          const current = stepIndex >= r.step && (i === rows.length - 1 || stepIndex < rows[i + 1].step);
+          const reachable = r.step <= run.maxStep || lp?.status === 'completed';
+          return (
+            <button
+              key={r.label}
+              type="button"
+              disabled={!reachable}
+              onClick={() => go(r.step)}
+              className={cx(
+                'flex min-h-14 items-center justify-between rounded-2xl border-2 px-4 text-left text-lg font-semibold',
+                current ? 'border-petrol bg-petrol-soft' : 'border-line bg-surface',
+                !reachable && 'opacity-45',
+              )}
+            >
+              <span>{r.label}</span>
+              <span className="text-sm text-muted">{current ? 'Şu an buradasın' : r.step <= run.maxStep ? 'Görüldü' : reachable ? 'Aç' : 'Henüz değil'}</span>
+            </button>
+          );
+        })}
+      </div>
+    </Sheet>
+  );
+}
