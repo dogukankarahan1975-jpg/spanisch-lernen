@@ -8,6 +8,9 @@ import type { ItemStatus } from '../engine/srs';
 import { STATUS_LABEL } from '../engine/srs';
 import { useProgress } from '../store/progress';
 
+/** Artikel der Mehrzahl. */
+export type PluralArticle = 'los' | 'las';
+
 export function cx(...parts: (string | false | null | undefined)[]) {
   return parts.filter(Boolean).join(' ');
 }
@@ -139,8 +142,8 @@ export function Pill({ children, tone = 'sand', className }: { children: ReactNo
 
 // ---------------- Texte ----------------
 
-/** Deutscher Text (Lernsprache) mit farbigen Markierungen {…}, Farbrollen [v:…] und Lücken ___. */
-export function De({ children, className }: { children: string; className?: string }) {
+/** Spanischer Text (Lernsprache) mit farbigen Markierungen {…}, Farbrollen [v:…] und Lücken ___. */
+export function Es({ children, className }: { children: string; className?: string }) {
   const parts = splitRoles(children);
   return (
     <span lang="es" className={className}>
@@ -163,7 +166,7 @@ function Marks({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         p.mark ? (
-          <span key={i} className="mark-de">
+          <span key={i} className="mark-es">
             {p.text}
           </span>
         ) : (
@@ -174,16 +177,15 @@ function Marks({ text }: { text: string }) {
   );
 }
 
-/** Türkische Namen der Farbrollen (Konu anlatımı). */
+/** Namen der Farbrollen (Grammatik erklärt). Spanisch hat keine Fälle – deshalb direktes und indirektes Objekt. */
 export const ROLE_LABEL: Record<Role, string> = {
-  v: 'fiil',
-  s: 'özne (kim? ne?)',
-  a: 'nesne – Akkusativ (kimi? neyi?)',
-  d: 'Dativ (kime?)',
-  g: 'Genitiv (kimin?)',
-  t: 'zaman, yer, nasıl',
-  k: 'bağlaç, soru kelimesi',
-  n: 'olumsuzluk',
+  v: 'Verb',
+  s: 'Subjekt (wer? was?)',
+  a: 'direktes Objekt (wen? was?)',
+  d: 'indirektes Objekt (wem?)',
+  t: 'Zeit, Ort, Art',
+  k: 'Konjunktion, Fragewort',
+  n: 'Verneinung',
 };
 
 /** Farbschlüssel: welche Farbe bedeutet was? */
@@ -191,7 +193,7 @@ export function RoleLegend({ roles, className }: { roles: Role[]; className?: st
   if (!roles.length) return null;
   return (
     <div className={cx('rounded-2xl border border-line bg-surface p-3 shadow-card', className)} data-testid="role-legend">
-      <div className="mb-2 text-sm font-bold text-muted">Renklerin anlamı</div>
+      <div className="mb-2 text-sm font-bold text-muted">Was die Farben bedeuten</div>
       <div className="flex flex-wrap gap-2">
         {ROLES.filter((r) => roles.includes(r)).map((r) => (
           <span key={r} className={`role role-${r} text-sm`}>
@@ -212,7 +214,7 @@ function Gaps({ text }: { text: string }) {
         <span key={i}>
           {b}
           {i < bits.length - 1 && (
-            <span className="mx-1 inline-block min-w-[3.2em] border-b-[3px] border-petrol/60 align-baseline" aria-label="boşluk">
+            <span className="mx-1 inline-block min-w-[3.2em] border-b-[3px] border-petrol/60 align-baseline" aria-label="Lücke">
               &nbsp;
             </span>
           )}
@@ -222,23 +224,23 @@ function Gaps({ text }: { text: string }) {
   );
 }
 
-/** Türkischer Text mit **fett** und `deutsch`. */
-export function Tr({ children, className }: { children: string; className?: string }) {
+/** Deutscher Erklärtext mit **fett** und `spanisch`. */
+export function De({ children, className }: { children: string; className?: string }) {
   const tokens = children.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
   return (
     <span className={className}>
       {tokens.map((t, i) => {
-        // Fett darf deutsche Stellen enthalten: **`doch`** → fett und deutsch formatiert.
+        // Fett darf spanische Stellen enthalten: **`soy`** → fett und spanisch formatiert.
         if (t.startsWith('**') && t.endsWith('**'))
           return (
             <strong key={i}>
-              <Tr>{t.slice(2, -2)}</Tr>
+              <De>{t.slice(2, -2)}</De>
             </strong>
           );
         if (t.startsWith('`') && t.endsWith('`'))
           return (
             <span key={i} lang="es" className="rounded-md bg-petrol-soft px-1 font-semibold text-petrol-dark">
-              <De>{t.slice(1, -1)}</De>
+              <Es>{t.slice(1, -1)}</Es>
             </span>
           );
         return <span key={i}>{t}</span>;
@@ -247,25 +249,26 @@ export function Tr({ children, className }: { children: string; className?: stri
   );
 }
 
-const ART_COLOR: Record<Article, string> = { der: 'text-der', die: 'text-die', das: 'text-das' };
+/** Farben der Artikel: männlich blau (el, los), weiblich rot (la, las) – als Tokens in index.css. */
+const ART_COLOR: Record<Article | PluralArticle, string> = { el: 'text-el', los: 'text-el', la: 'text-la', las: 'text-la' };
 
-/** Wort mit farbigem Artikel. */
-export function WordDe({ de, art, className }: { de: string; art?: Article; className?: string }) {
+/** Wort mit farbigem Artikel (Einzahl el/la oder Mehrzahl los/las). */
+export function WordEs({ es, art, className }: { es: string; art?: Article | PluralArticle; className?: string }) {
   return (
     <span lang="es" className={className}>
       {art && <span className={cx('font-semibold', ART_COLOR[art])}>{art} </span>}
-      <De>{de}</De>
+      <Es>{es}</Es>
     </span>
   );
 }
 
-/** Okunuş (Lesehilfe), nur wenn in den Einstellungen eingeschaltet. */
-export function Okunus({ text, className }: { text?: string; className?: string }) {
-  const on = useProgress((s) => s.settings.okunus);
+/** Aussprachehilfe (Lesehilfe in deutschen Buchstaben), nur wenn in den Einstellungen eingeschaltet. */
+export function Aussprachehilfe({ text, className }: { text?: string; className?: string }) {
+  const on = useProgress((s) => s.settings.aussprachehilfe);
   if (!on || !text) return null;
   return (
     <span className={cx('text-muted', className)}>
-      okunuşu: <span className="font-semibold text-ink-soft">[{text}]</span>
+      Aussprache: <span className="font-semibold text-ink-soft">[{text}]</span>
     </span>
   );
 }
@@ -277,12 +280,12 @@ export function ColorSwatch({ color, size = 'lg' }: { color: string; size?: 'lg'
 
 // ---------------- Seitenrahmen ----------------
 
-export function TopBar({ title, back, backLabel = 'Geri', home = true, right }: { title?: string; back?: string; backLabel?: string; home?: boolean; right?: ReactNode }) {
+export function TopBar({ title, back, backLabel = 'Zurück', home = true, right }: { title?: string; back?: string; backLabel?: string; home?: boolean; right?: ReactNode }) {
   return (
     <header className="safe-top sticky top-0 z-20 border-b border-line/70 bg-bg/95 backdrop-blur">
       <div className="mx-auto flex min-h-14 max-w-xl items-center gap-2 px-3">
         {back ? (
-          <a href={href(back)} className="flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-petrol active:bg-petrol-soft" data-testid="nav-back">
+          <a href={href(back)} className="flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 font-semibold text-petrol active:bg-petrol-soft" data-testid="nav-back">
             <Icon name="back" size={22} />
             <span>{backLabel}</span>
           </a>
@@ -292,9 +295,14 @@ export function TopBar({ title, back, backLabel = 'Geri', home = true, right }: 
         <div className="min-w-0 flex-1 truncate text-center text-base font-bold text-ink">{title}</div>
         {right}
         {home ? (
-          <a href={href(paths.home())} className="flex min-h-11 items-center gap-1 rounded-xl px-2 font-semibold text-petrol active:bg-petrol-soft" data-testid="nav-home" aria-label="Ana sayfa">
+          <a
+            href={href(paths.home())}
+            className="relative flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 font-semibold text-petrol active:bg-petrol-soft"
+            data-testid="nav-home"
+            aria-label="Startseite"
+          >
             <Icon name="home" size={22} />
-            <span className="text-sm">Ana sayfa</span>
+            <span className="compact-label text-sm">Startseite</span>
           </a>
         ) : (
           <span className="w-2" />
@@ -347,7 +355,7 @@ export function Dialog({
   title,
   children,
   confirmLabel,
-  cancelLabel = 'Vazgeç',
+  cancelLabel = 'Abbrechen',
   onConfirm,
   onCancel,
   danger,
@@ -393,7 +401,7 @@ export function Sheet({ open, title, onClose, children }: { open: boolean; title
           <h2 className="text-xl font-bold">{title}</h2>
           <button type="button" onClick={onClose} className="flex min-h-11 items-center gap-1 rounded-xl px-3 font-semibold text-petrol active:bg-petrol-soft" data-testid="sheet-close">
             <Icon name="close" size={20} />
-            Kapat
+            Schließen
           </button>
         </div>
         {children}
@@ -408,7 +416,7 @@ export function goHome() {
 
 export function formatDate(ts: number): string {
   try {
-    return new Date(ts).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(ts).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
   } catch {
     return new Date(ts).toISOString().slice(0, 10);
   }

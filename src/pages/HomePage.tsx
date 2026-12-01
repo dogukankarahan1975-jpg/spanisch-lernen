@@ -1,4 +1,4 @@
-// Startseite: "Dersime devam et" + Hauptbereiche.
+// Startseite: „Weiterlernen“ + Hauptbereiche.
 import { useMemo, useSyncExternalStore } from 'react';
 import { lessonLabel } from '../content';
 import { buildLessonPlan, sectionLabel } from '../engine/lessonPlan';
@@ -33,7 +33,7 @@ export function HomePage() {
     const plan = buildLessonPlan(target.lesson, run.seed, run.finalAttempt);
     const step = plan.steps[Math.min(run.step, plan.steps.length - 1)];
     let label = sectionLabel(step);
-    if (step.t === 'block' && step.phase === 'practice') label = `Alıştırma ${step.i + 1}/${step.n}`;
+    if (step.t === 'block' && step.phase === 'practice') label = `Übung ${step.i + 1}/${step.n}`;
     return { label, value: (run.step + 1) / plan.steps.length };
   }, [target, lessons]);
 
@@ -47,13 +47,23 @@ export function HomePage() {
           </div>
           {/* Die Knöpfe schrumpfen nicht (sonst brechen ihre Beschriftungen mitten im Wort um); der App-Name darf umbrechen. */}
           <div className="flex shrink-0 items-center">
-            <a href={`#${paths.help()}`} className="flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-petrol active:bg-petrol-soft" data-testid="home-help">
+            <a
+              href={`#${paths.help()}`}
+              className="relative flex min-h-11 min-w-11 flex-col items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-petrol active:bg-petrol-soft"
+              aria-label="Hilfe"
+              data-testid="home-help"
+            >
               <Icon name="help" size={22} />
-              Yardım
+              <span className="compact-label">Hilfe</span>
             </a>
-            <a href={`#${paths.settings()}`} className="flex min-h-11 flex-col items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-petrol active:bg-petrol-soft" data-testid="home-settings">
+            <a
+              href={`#${paths.settings()}`}
+              className="relative flex min-h-11 min-w-11 flex-col items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-petrol active:bg-petrol-soft"
+              aria-label="Einstellungen"
+              data-testid="home-settings"
+            >
               <Icon name="settings" size={22} />
-              Ayarlar
+              <span className="compact-label">Einstellungen</span>
             </a>
           </div>
         </div>
@@ -61,41 +71,41 @@ export function HomePage() {
       <Page className="pt-3">
         {!storageOk && (
           <div className="mb-4">
-            <InfoBox tone="bad" icon="alert" title="Dikkat: ilerleme kaydedilemiyor">
-              Bu tarayıcı şu anda veri kaydetmeye izin vermiyor (örneğin “Gizli” modda). Uygulamayı normal Safari penceresinde veya ana ekrandan aç.
+            <InfoBox tone="bad" icon="alert" title="Achtung: Dein Lernstand kann nicht gespeichert werden">
+              Dieser Browser erlaubt gerade keine Speicherung (zum Beispiel im privaten Modus). Öffne die App in einem normalen Safari-Fenster oder über den Home-Bildschirm.
             </InfoBox>
           </div>
         )}
 
         <section className="rounded-3xl bg-petrol p-5 text-white shadow-lift" data-testid="continue-card">
-          <h1 className="text-[1.45rem] font-bold leading-tight">Merhaba! Almanca öğrenmeye devam edelim.</h1>
-          <p className="mt-2 text-lg text-white/85">Bugün yeni bir konu öğrenebilir veya önceki konuları tekrar edebilirsin.</p>
+          <h1 className="text-[1.45rem] font-bold leading-tight">Hallo! Lass uns weiter Spanisch lernen.</h1>
+          <p className="mt-2 text-lg text-white/85">Heute kannst du etwas Neues lernen oder Gelerntes wiederholen.</p>
           {target ? (
             <>
               <div className="mt-4 rounded-2xl bg-white/12 p-4">
-                <div className="text-sm font-semibold text-white/70">{target.mode === 'resume' ? 'Kaldığın ders' : 'Sıradaki ders'}</div>
+                <div className="text-sm font-semibold text-white/70">{target.mode === 'resume' ? 'Hier warst du zuletzt' : 'Nächste Lektion'}</div>
                 <div className="text-sm text-white/70">{lessonLabel(target.lesson.id)}</div>
                 <div className="mt-0.5 text-xl font-bold" data-testid="continue-title">
                   {target.lesson.title}
                 </div>
                 {position && (
                   <div className="mt-3">
-                    <div className="mb-1 text-sm text-white/80">Kaldığın yer: {position.label}</div>
-                    <ProgressBar value={position.value} tone="light" label="Dersteki ilerleme" />
+                    <div className="mb-1 text-sm text-white/80">Zuletzt bei: {position.label}</div>
+                    <ProgressBar value={position.value} tone="light" label="Fortschritt in der Lektion" />
                   </div>
                 )}
               </div>
               <div className="mt-4">
                 <Button to={paths.lesson(target.lesson.id)} variant="light" iconRight="next" testId="continue-btn">
-                  {anyProgress ? 'Dersime devam et' : 'İlk derse başla'}
+                  {anyProgress ? 'Weiterlernen' : 'Erste Lektion starten'}
                 </Button>
               </div>
             </>
           ) : (
             <div className="mt-4">
-              <p className="mb-3 rounded-2xl bg-white/12 p-4">Hazır olan tüm dersleri tamamladın. Harika! Şimdi tekrar ederek bilgini sağlamlaştırabilirsin.</p>
+              <p className="mb-3 rounded-2xl bg-white/12 p-4">Du hast alle fertigen Lektionen abgeschlossen. Super! Mit Wiederholungen festigst du jetzt dein Wissen.</p>
               <Button to={paths.review()} variant="light" icon="repeat" testId="continue-btn">
-                Tekrar et
+                Wiederholen
               </Button>
             </div>
           )}
@@ -103,54 +113,54 @@ export function HomePage() {
 
         {today && today.a > 0 && (
           <p className="mt-4 rounded-2xl bg-good-soft px-4 py-3 text-good" data-testid="today">
-            Bugün {today.a} soru cevapladın, {today.c} tanesi doğru (%{percent(today.c, today.a)}).
-            {today.l > 0 && ` ${today.l} ders tamamladın!`}
+            Heute hast du {today.a} {today.a === 1 ? 'Frage' : 'Fragen'} beantwortet, davon {today.c} richtig ({percent(today.c, today.a)} %).
+            {today.l > 0 && ` Du hast ${today.l === 1 ? 'eine Lektion' : `${today.l} Lektionen`} abgeschlossen!`}
           </p>
         )}
 
-        <nav className="mt-5 flex flex-col gap-3" aria-label="Ana menü">
+        <nav className="mt-5 flex flex-col gap-3" aria-label="Hauptmenü">
           <MenuCard
             to={paths.course()}
             icon="book"
-            title="Derslerim"
-            text="Tüm seviyeler, bölümler ve dersler"
-            meta={`${cp.completed} / ${cp.ready} ders tamamlandı`}
+            title="Kurs"
+            text="Alle Stufen, Kapitel und Lektionen"
+            meta={`${cp.completed} / ${cp.ready} Lektionen abgeschlossen`}
             testId="menu-course"
           />
           <MenuCard
             to={paths.review()}
             icon="repeat"
-            title="Tekrar et"
-            text={counts.due > 0 ? `${counts.due} konu ve kelime tekrar bekliyor` : 'Kelimeleri, konuları ve hatalarını tekrar et'}
+            title="Wiederholen"
+            text={counts.due > 0 ? `${counts.due} Wörter und Themen warten auf dich` : 'Wörter, Themen und Fehler wiederholen'}
             badge={counts.due > 0 ? String(counts.due) : undefined}
             testId="menu-review"
           />
           <MenuCard
             to={paths.test()}
             icon="test"
-            title="Test yap"
-            text="Bilgini kontrol et"
-            meta={lastTest ? `Son test: %${percent(lastTest.correct, lastTest.total)} · ${formatDate(lastTest.at)}` : undefined}
+            title="Test machen"
+            text="Prüfe dein Wissen"
+            meta={lastTest ? `Letzter Test: ${percent(lastTest.correct, lastTest.total)} % · ${formatDate(lastTest.at)}` : undefined}
             testId="menu-test"
           />
           <MenuCard
             to={paths.theory()}
             icon="bulb"
-            title="Konu anlatımı"
-            text="Bütün dilbilgisi konuları – ayrıntılı ve renkli"
+            title="Grammatik erklärt"
+            text="Alle Grammatikthemen – ausführlich und farbig"
             testId="menu-theory"
           />
           <MenuCard
             to={paths.learned()}
             icon="star"
-            title="Öğrendiklerim"
-            text="Ne öğrendin, neyi tekrar etmelisin?"
-            meta={practicedWords > 0 ? `${practicedWords} kelime çalışıldı · ${learnedWords} kelime öğrenildi` : undefined}
+            title="Mein Lernstand"
+            text="Was kannst du schon, was solltest du wiederholen?"
+            meta={practicedWords > 0 ? `${practicedWords} Wörter geübt · ${learnedWords} Wörter gelernt` : undefined}
             testId="menu-learned"
           />
         </nav>
 
-        <p className="mt-8 text-center text-sm text-muted">Sürüm {__APP_VERSION__} · İlerlemen bu cihazda kayıtlı.</p>
+        <p className="mt-8 text-center text-sm text-muted">Version {__APP_VERSION__} · Dein Lernstand ist auf diesem Gerät gespeichert.</p>
       </Page>
     </>
   );

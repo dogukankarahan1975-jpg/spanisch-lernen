@@ -1,7 +1,8 @@
 // Automatisch erzeugte Wortübungen.
-// Sie entstehen nur aus geprüften Wortpaaren (Deutsch ↔ Türkisch) und nutzen als Ablenker
-// ausschließlich Wörter, die die Lernerin schon kennt (bzw. in derselben Lektion lernt).
+// Sie entstehen nur aus geprüften Wortpaaren (Spanisch ↔ Deutsch) und nutzen als Ablenker
+// ausschließlich Wörter, die der Lernende schon kennt (bzw. in derselben Lektion lernt).
 import type { ChoiceEx, MatchEx, Opt, SpellEx, TrueFalseEx, Word } from '../content/types';
+import { genderHint, pluralArticle, pluralForm } from '../content/spanish';
 import { meaningsOverlap, stripMarks } from './text';
 import { shuffle, type Rng } from './rng';
 
@@ -15,18 +16,18 @@ export interface GenCtx {
   prefix: string;
 }
 
-export function displayDe(w: Word): string {
-  return w.art ? `${w.art} ${w.de}` : w.de;
+export function displayEs(w: Word): string {
+  return w.art ? `${w.art} ${w.es}` : w.es;
 }
 
-/** Kurze Erklärung nach der Antwort: "der Tisch" = masa */
+/** Kurze Erklärung nach der Antwort: "la mesa" = Tisch */
 export function wordWhy(w: Word): string {
-  return `\`${displayDe(w)}\` = ${w.tr}`;
+  return `\`${displayEs(w)}\` = ${w.de}`;
 }
 
-function deOverlap(a: string, b: string): boolean {
-  const x = ` ${stripMarks(a).toLowerCase().replace(/[.,!?]/g, '')} `;
-  const y = ` ${stripMarks(b).toLowerCase().replace(/[.,!?]/g, '')} `;
+function esOverlap(a: string, b: string): boolean {
+  const x = ` ${stripMarks(a).toLowerCase().replace(/[.,!?¿¡]/g, '')} `;
+  const y = ` ${stripMarks(b).toLowerCase().replace(/[.,!?¿¡]/g, '')} `;
   return x === y || x.includes(y) || y.includes(x);
 }
 
@@ -36,8 +37,8 @@ export function distractors(target: Word, ctx: GenCtx, n: number, filter?: (w: W
     (w) =>
       w.id !== target.id &&
       !(target.syn && w.syn === target.syn) &&
-      !meaningsOverlap(w.tr, target.tr) &&
-      !deOverlap(w.de, target.de) &&
+      !meaningsOverlap(w.de, target.de) &&
+      !esOverlap(w.es, target.es) &&
       (!filter || filter(w)),
   );
   const sameCat = shuffle(
@@ -56,7 +57,7 @@ export function distractors(target: Word, ctx: GenCtx, n: number, filter?: (w: W
   for (const w of [...sameCat, ...samePos, ...rest]) {
     if (out.length >= n) break;
     // Ablenker dürfen sich auch untereinander nicht überschneiden.
-    if (out.some((o) => meaningsOverlap(o.tr, w.tr) || deOverlap(o.de, w.de) || (o.syn && o.syn === w.syn))) continue;
+    if (out.some((o) => meaningsOverlap(o.de, w.de) || esOverlap(o.es, w.es) || (o.syn && o.syn === w.syn))) continue;
     out.push(w);
   }
   return out;
@@ -69,52 +70,52 @@ function choice(id: string, w: Word, base: Omit<ChoiceEx, 'id' | 'tests' | 'kind
   return { kind: 'choice', id, tests: [`w:${w.id}`], gen: true, lessonId: w.lessonId, why: wordWhy(w), ...base, opts: [correct, ...wrong], a: 0 };
 }
 
-/** Deutsches Wort → türkische Bedeutung. */
-export function genDeToTr(w: Word, ctx: GenCtx): ChoiceEx | null {
+/** Spanisches Wort → deutsche Bedeutung. */
+export function genEsToDe(w: Word, ctx: GenCtx): ChoiceEx | null {
   const d = distractors(w, ctx, ctx.options - 1);
   if (!d.length) return null;
   return choice(
     `${ctx.prefix}:dt:${w.id}`,
     w,
-    { q: 'Bu kelime ne demek?', de: displayDe(w), ok: w.ok, tier: 1 },
-    { tr: w.tr },
-    d.map((x) => ({ tr: x.tr })),
+    { q: 'Was bedeutet dieses Wort?', es: displayEs(w), aus: w.aus, tier: 1 },
+    { de: w.de },
+    d.map((x) => ({ de: x.de })),
   );
 }
 
-/** Türkische Bedeutung → deutsches Wort. */
-export function genTrToDe(w: Word, ctx: GenCtx): ChoiceEx | null {
+/** Deutsche Bedeutung → spanisches Wort. */
+export function genDeToEs(w: Word, ctx: GenCtx): ChoiceEx | null {
   const d = distractors(w, ctx, ctx.options - 1);
   if (!d.length) return null;
   return choice(
     `${ctx.prefix}:td:${w.id}`,
     w,
-    { q: 'Almancası hangisi?', tr: w.tr, tier: 2 },
-    { de: displayDe(w) },
-    d.map((x) => ({ de: displayDe(x) })),
+    { q: 'Wie heißt das auf Spanisch?', de: w.de, tier: 2 },
+    { es: displayEs(w) },
+    d.map((x) => ({ es: displayEs(x) })),
   );
 }
 
-/** Bild → deutsches Wort. */
-export function genPicToDe(w: Word, ctx: GenCtx): ChoiceEx | null {
+/** Bild → spanisches Wort. */
+export function genPicToEs(w: Word, ctx: GenCtx): ChoiceEx | null {
   if (!hasPicture(w)) return null;
   const d = distractors(w, ctx, ctx.options - 1);
   if (!d.length) return null;
   return choice(
     `${ctx.prefix}:pd:${w.id}`,
     w,
-    { q: w.sw ? 'Bu renk Almanca nedir?' : 'Resimde ne var? Almancası hangisi?', em: w.em, sw: w.sw, tier: 1 },
-    { de: displayDe(w) },
-    d.map((x) => ({ de: displayDe(x) })),
+    { q: w.sw ? 'Wie heißt diese Farbe auf Spanisch?' : 'Was ist auf dem Bild? Wie heißt das auf Spanisch?', em: w.em, sw: w.sw, tier: 1 },
+    { es: displayEs(w) },
+    d.map((x) => ({ es: displayEs(x) })),
   );
 }
 
-/** Deutsches Wort → Bild wählen. */
-export function genDeToPic(w: Word, ctx: GenCtx): ChoiceEx | null {
+/** Spanisches Wort → Bild wählen. */
+export function genEsToPic(w: Word, ctx: GenCtx): ChoiceEx | null {
   if (!hasPicture(w)) return null;
   const d = distractors(w, ctx, ctx.options - 1, (x) => hasPicture(x) && (x.em ?? x.sw) !== (w.em ?? w.sw));
   if (d.length < 1) return null;
-  return choice(`${ctx.prefix}:dp:${w.id}`, w, { q: 'Hangi resim bu kelimeye uyar?', de: displayDe(w), ok: w.ok, tier: 1 }, pic(w), d.map(pic));
+  return choice(`${ctx.prefix}:dp:${w.id}`, w, { q: 'Welches Bild passt zu diesem Wort?', es: displayEs(w), aus: w.aus, tier: 1 }, pic(w), d.map(pic));
 }
 
 /** Richtig oder falsch: Passen Wort und Bedeutung/Bild zusammen? */
@@ -125,19 +126,19 @@ export function genTrueFalse(w: Word, ctx: GenCtx, truth: boolean): TrueFalseEx 
     if (!d.length) return null;
     shown = d[0];
   }
-  const why = truth ? wordWhy(w) : `Burada \`${displayDe(shown)}\` yazıyor: ${shown.tr}. Doğrusu: ${wordWhy(w)}`;
+  const why = truth ? wordWhy(w) : `Hier steht \`${displayEs(shown)}\`: ${shown.de}. Richtig wäre: ${wordWhy(w)}`;
   const base = { id: `${ctx.prefix}:tf:${w.id}`, tests: [`w:${w.id}`], gen: true, lessonId: w.lessonId, tier: 1, why };
   if (hasPicture(w)) {
-    return { kind: 'tf', ...base, q: 'Resim ve kelime birbirine uyuyor mu?', em: w.em, sw: w.sw, de: displayDe(shown), a: truth };
+    return { kind: 'tf', ...base, q: 'Passen Bild und Wort zusammen?', em: w.em, sw: w.sw, es: displayEs(shown), a: truth };
   }
-  return { kind: 'tf', ...base, q: `Bu kelime "${w.tr}" demek mi?`, de: displayDe(shown), a: truth };
+  return { kind: 'tf', ...base, q: `Bedeutet dieses Wort „${w.de}“?`, es: displayEs(shown), a: truth };
 }
 
-/** 3–5 Wörter zuordnen (Deutsch ↔ Türkisch oder Deutsch ↔ Bild). */
-export function genMatch(words: Word[], ctx: GenCtx, mode: 'tr' | 'pic' = 'tr'): MatchEx | null {
+/** 3–5 Wörter zuordnen (Spanisch ↔ Deutsch oder Spanisch ↔ Bild). */
+export function genMatch(words: Word[], ctx: GenCtx, mode: 'meaning' | 'pic' = 'meaning'): MatchEx | null {
   const list: Word[] = [];
   for (const w of words) {
-    if (list.some((o) => meaningsOverlap(o.tr, w.tr) || deOverlap(o.de, w.de) || (o.syn && o.syn === w.syn))) continue;
+    if (list.some((o) => meaningsOverlap(o.de, w.de) || esOverlap(o.es, w.es) || (o.syn && o.syn === w.syn))) continue;
     if (mode === 'pic' && (!hasPicture(w) || list.some((o) => (o.em ?? o.sw) === (w.em ?? w.sw)))) continue;
     list.push(w);
   }
@@ -145,21 +146,21 @@ export function genMatch(words: Word[], ctx: GenCtx, mode: 'tr' | 'pic' = 'tr'):
   const use = list.slice(0, 5);
   return {
     kind: 'match',
-    id: `${ctx.prefix}:m${mode}:${use.map((x) => x.id).join('+')}`,
+    id: `${ctx.prefix}:m${mode === 'pic' ? 'pic' : 'de'}:${use.map((x) => x.id).join('+')}`,
     tests: use.map((x) => `w:${x.id}`),
     gen: true,
     lessonId: use[0].lessonId,
     tier: 2,
-    q: mode === 'pic' ? 'Kelimeyi doğru resimle eşleştir.' : 'Almanca kelimeyi Türkçe anlamıyla eşleştir.',
-    pairs: use.map((x) => ({ l: { de: displayDe(x) }, r: mode === 'pic' ? pic(x) : { tr: x.tr }, item: `w:${x.id}` })),
+    q: mode === 'pic' ? 'Ordne jedem Wort das richtige Bild zu.' : 'Ordne jedem spanischen Wort die deutsche Bedeutung zu.',
+    pairs: use.map((x) => ({ l: { es: displayEs(x) }, r: mode === 'pic' ? pic(x) : { de: x.de }, item: `w:${x.id}` })),
   };
 }
 
 /** Wort aus Buchstaben bauen (nur kurze Einzelwörter). */
 export function genSpell(w: Word, ctx: GenCtx): SpellEx | null {
-  const word = w.de;
+  const word = w.es;
   if (/\s/.test(word) || word.length < 2 || word.length > 8) return null;
-  const letters = 'aeinrstulmhgo';
+  const letters = 'aeiosnrltcdmu';
   const extra = shuffle(
     letters.split('').filter((c) => !word.toLowerCase().includes(c)),
     ctx.rng,
@@ -171,19 +172,39 @@ export function genSpell(w: Word, ctx: GenCtx): SpellEx | null {
     gen: true,
     lessonId: w.lessonId,
     tier: 3,
-    q: 'Harfleri sırayla seçerek Almanca kelimeyi yaz.',
+    q: 'Tippe die Buchstaben an und schreib das spanische Wort.',
     why: wordWhy(w),
     word,
-    tr: w.tr,
+    de: w.de,
     em: w.em,
     extra,
   };
 }
 
-/** Artikel wählen (der/die/das). */
+/** Erklärung zur Artikel-Übung: Regel oder Ausnahme (el día, la mano, el agua …). */
+export function articleWhy(w: Word): string {
+  const shown = `\`${displayEs(w)}\``;
+  const pl = pluralForm(w);
+  switch (genderHint(w)) {
+    case 'masc-a':
+      return `${shown} ist männlich, obwohl es auf -a endet. Diese Ausnahme musst du dir merken.`;
+    case 'fem-o':
+      return `${shown} ist weiblich, obwohl es auf -o endet. Diese Ausnahme musst du dir merken.`;
+    case 'fem-el':
+      return `${shown}: Das Wort ist weiblich, aber vor betontem a- steht in der Einzahl \`el\`.${pl ? ` In der Mehrzahl: \`${pluralArticle(w)} ${pl}\`.` : ''}`;
+    case 'regular-o':
+      return `${shown} – Nomen auf -o sind meistens männlich.`;
+    case 'regular-a':
+      return `${shown} – Nomen auf -a sind meistens weiblich.`;
+    default:
+      return `${shown} – lerne jedes Nomen zusammen mit seinem Artikel.`;
+  }
+}
+
+/** Artikel wählen: el oder la. */
 export function genArticle(w: Word, ctx: GenCtx): ChoiceEx | null {
   if (w.pos !== 'noun' || !w.art) return null;
-  const arts = ['der', 'die', 'das'] as const;
+  const arts = ['el', 'la'] as const;
   return {
     kind: 'choice',
     id: `${ctx.prefix}:ar:${w.id}`,
@@ -191,11 +212,12 @@ export function genArticle(w: Word, ctx: GenCtx): ChoiceEx | null {
     gen: true,
     lessonId: w.lessonId,
     tier: 2,
-    q: 'Doğru artikel hangisi?',
-    de: `___ ${w.de}`,
+    q: 'Welcher Artikel ist richtig?',
+    es: `___ ${w.es}`,
     em: w.em,
-    trans: `${w.art} ${w.de} = ${w.tr}`,
-    opts: arts.map((a) => ({ de: a })),
+    trans: `${w.art} ${w.es} = ${w.de}`,
+    why: articleWhy(w),
+    opts: arts.map((a) => ({ es: a })),
     a: arts.indexOf(w.art),
     fixed: true,
   };
@@ -207,13 +229,13 @@ export type VocabGen = 'dt' | 'td' | 'pd' | 'dp' | 'tf' | 'sp' | 'ar';
 export function genOne(kind: VocabGen, w: Word, ctx: GenCtx): ChoiceEx | TrueFalseEx | SpellEx | null {
   switch (kind) {
     case 'dt':
-      return genDeToTr(w, ctx);
+      return genEsToDe(w, ctx);
     case 'td':
-      return genTrToDe(w, ctx);
+      return genDeToEs(w, ctx);
     case 'pd':
-      return genPicToDe(w, ctx);
+      return genPicToEs(w, ctx);
     case 'dp':
-      return genDeToPic(w, ctx);
+      return genEsToPic(w, ctx);
     case 'tf':
       return genTrueFalse(w, ctx, ctx.rng() < 0.5);
     case 'sp':

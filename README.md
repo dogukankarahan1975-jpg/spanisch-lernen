@@ -15,7 +15,7 @@ Die App ist **1:1 dieselbe App** wie „Almanca Öğreniyorum“ (Deutsch für T
 
 ---
 
-## Stand: Version 1.0.0 – Etappe 0 (Grundgerüst)
+## Stand: Version 1.1.0 – Etappe 1 (Deutsch und Spanisch-Technik)
 
 Die App entsteht in Etappen (siehe Bauauftrag, Abschnitt 8). **Ehrlicher Zwischenstand:**
 
@@ -23,8 +23,9 @@ Die App entsteht in Etappen (siehe Bauauftrag, Abschnitt 8). **Ehrlicher Zwische
 |---|---|
 | Technik | ✅ vollständig aus der Vorlage übernommen: Lektionsablauf, alle Übungsarten, Wiederholungssystem, Wiederholen, Test machen, Lernstand, Einstellungen, Sicherung, Theoriebereich, Stufen-Pakete, Offline-Betrieb |
 | Identität | ✅ Name „Ich lerne Spanisch“, Kurzname „Spanisch“, Pfad `/spanisch-lernen/`, eigener Speicherschlüssel, eigene Icons („ES“ mit Tilde), Seitensprache Deutsch, Lernsprache `es` |
-| Oberfläche | ⏳ noch **türkisch** (aus der Vorlage) – wird in Etappe 1 komplett deutsch |
-| Anhören | ⏳ wählt noch eine **deutsche** Stimme – in Etappe 1 kommt die spanische Stimme (es-ES bevorzugt) |
+| Oberfläche | ✅ komplett **deutsch**: Seiten, Knöpfe, Meldungen, Hilfe, Aufgabenstellungen, Zusammenfassungen, Theorie-Beschriftungen, deutsche Adressen (`#/kurs`, `#/lektion/…`, `#/einstellungen` …) |
+| Spanisch-Technik | ✅ Artikel *el/la* (Mehrzahl *los/las*) in Blau/Rot; Artikel-Übung mit 2 Optionen, Ausnahmen (*el día, la mano, el agua* …) werden gesondert geübt; Mehrzahl, Adjektivformen und Verbformen nach spanischen Regeln; Tippen mit *ñ á é í ó ú ü ¿ ¡*; fehlender Akzent zählt als richtig mit Hinweis, *ñ ≠ n*, *¿ ¡* freiwillig; *¿…?* und *¡…!* stehen beim Satzbau außen |
+| Anhören | ✅ spanische Stimme, **es-ES bevorzugt** (auf dem iPhone z. B. Mónica oder Jorge); andere spanische Stimmen nur als Ersatz mit Hinweis; nie eine nicht-spanische Stimme |
 | Einstieg | 🧪 2 Platzhalter-Lektionen (16 Wörter): *Hallo und danke – erste Wörter* und *Ich bin … – Soy …* |
 | A1 bis B2 | ⏳ je eine geplante Lektion („wird gerade geschrieben“) mit den Themen der Stufe |
 | Grammatik erklärt | 🧪 2 Platzhalter-Themenseiten: *Aussprache und Lesen* und *Soy und eres* |
@@ -36,7 +37,7 @@ Geplante Lektionen werden angezeigt, zählen aber nie als gelernt und erscheinen
 | Etappe | Inhalt | Stand |
 |---|---|---|
 | 0 – Grundgerüst | Code übernehmen, Identität ändern, Platzhalter-Inhalt, Build und Tests | ✅ 1.0.0 |
-| 1 – Deutsch und Spanisch-Technik | Oberfläche Deutsch, Umbenennungen (`es`/`de`/`aus`), Artikel *el/la*, Tippen mit *ñ á é í ó ú ü ¿ ¡*, spanische Stimme | offen |
+| 1 – Deutsch und Spanisch-Technik | Oberfläche Deutsch, Umbenennungen (`es`/`de`/`aus`), Artikel *el/la*, Tippen mit *ñ á é í ó ú ü ¿ ¡*, spanische Stimme | ✅ 1.1.0 |
 | 2 – Einstieg | Lektionen mit Leseregeln (1) und (2), Aussprachehilfe für alle Wörter | offen |
 | 3 – A1 · 4 – A2 · 5 – B1 · 6 – B1+ · 7 – B2 | Lektionen und Wortschatz je Stufe, Grammatik und Wörter abwechselnd | offen |
 | 8 – Grammatik erklärt | rund 60–70 Themenseiten, Farbrollen, Sortierung, Verweise | offen |
@@ -63,7 +64,7 @@ Geplante Lektionen werden angezeigt, zählen aber nie als gelernt und erscheinen
 - **Fehler** werden in der Lektion einmal wiederholt, landen in der Fehlerliste und kommen in Wiederholungen bevorzugt dran.
 - **Abschlusskontrolle:** 8 Fragen, ab 75 % gilt die Lektion als abgeschlossen.
 - **Tests und Wiederholungen** verwenden **nur Inhalte aus bereits bearbeiteten Lektionen**, auch die falschen Antwortoptionen.
-- **Aussprachehilfe:** ungefähre Aussprache in deutschen Buchstaben, betonte Silbe groß: *hola* [O-la], *gracias* [GRA-thjas], *buenas noches* [BWE-nas NO-tsches]. Abschaltbar.
+- **Aussprachehilfe:** ungefähre Aussprache in deutschen Buchstaben, betonte Silbe groß: *hola* [O-la], *gracias* [GRA-thjas], *buenas noches* [BWE-nas NO-tsches]. Die Regeln (th, ch wie in „Bach“, tsch, j, nj …) stehen in der Hilfe. Abschaltbar.
 - **Nur Bekanntes:** Jede Aufgabe enthält nur spanische Wörter, die bis dahin eingeführt wurden. Ein automatischer Test prüft das.
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Lehrplan: [docs/CURRICULUM.md](docs/CURRICULUM.md)
@@ -97,7 +98,7 @@ Die App wird mit **GitHub Actions** gebaut und veröffentlicht (`.github/workflo
 Jeder weitere Push auf `main` veröffentlicht automatisch eine neue Version. Die installierte App lädt Updates im Hintergrund; der Lernstand bleibt erhalten.
 
 - Der Pfad wird im Workflow automatisch aus dem Repository-Namen gesetzt (`BASE_PATH`). Für eine eigene Domain `BASE_PATH=/` verwenden.
-- Es werden **Hash-Routen** verwendet (`…/#/dersler`). Dadurch gibt es auf GitHub Pages keine kaputten Routen beim Neuladen oder bei Direktlinks.
+- Es werden **Hash-Routen** verwendet (`…/#/kurs`). Dadurch gibt es auf GitHub Pages keine kaputten Routen beim Neuladen oder bei Direktlinks.
 - Auf allen anderen Branches und in Pull Requests prüft `.github/workflows/ci.yml` Typen, Tests und Build.
 
 ---
@@ -123,7 +124,8 @@ src/
   content/            Lerninhalte (strikt getrennt von der Oberfläche)
     types.ts          Datentypen: Stufe, Kapitel, Unterkapitel, Lektion, Wort, Übung …
     helpers.ts        Kurze Schreibhilfen für Wörter und Übungen
-    vocab.ts          Baukasten für Wortschatzlektionen (wird in Etappe 1 auf Spanisch umgestellt)
+    spanish.ts        Spanische Wortformen nach Regeln: Betonung, Mehrzahl, Artikel-Ausnahmen, Adjektive, Verbformen
+    vocab.ts          Baukasten für Wortschatzlektionen (Nomen-, Verb- und Adjektivkarten nach spanischen Regeln)
     levels/einstieg/  Einstieg (unter A1) – zurzeit 2 Platzhalter-Lektionen
     levels/a1 … b2/   A1, A2, B1, B1+, B2 – zurzeit je eine geplante Lektion
     levels/index.ts   Liste der Stufen-Pakete (jede Stufe = eigene Datei im Build)
@@ -141,7 +143,9 @@ docs/                 Lehrplan, Architektur, Testbericht
 
 ### Neue Lektion hinzufügen
 
-Eine Lektion ist ein Datenobjekt (Beispiel: `src/content/levels/einstieg/ch2.ts`). Bis Etappe 1 heißen die Felder noch wie in der Vorlage: `de` = spanischer Lerntext, `tr` = deutsche Bedeutung oder Erklärung, `ok` = Aussprachehilfe. In Etappe 1 werden sie zu `es`, `de` und `aus`.
+Eine Lektion ist ein Datenobjekt (Beispiel: `src/content/levels/einstieg/ch2.ts`). Die Felder heißen nach ihrer Sprache: `es` = spanischer Lerntext, `de` = deutsche Bedeutung oder Erklärung, `aus` = Aussprachehilfe.
+
+Angaben an einem Wort: `art` (*el* oder *la*, nur bei Nomen), `fem` (weibliches Nomen mit *el*, z. B. *el agua* → *las aguas*), `pl` (Mehrzahl, nur wenn sie nicht der Regel folgt; `'-'` = keine Mehrzahl), `f` (weibliche Form eines Adjektivs, wenn sie nicht der Regel folgt, z. B. *español → española*), `forms` (weitere Formen, die mit dem Wort als bekannt gelten).
 
 ```ts
 const beispiel = lesson({
@@ -149,9 +153,9 @@ const beispiel = lesson({
   title: 'Deutscher Titel',
   goal: 'Was lernst du heute?',
   intro: ['Einführung auf Deutsch …'],
-  words: [other('soy', 'soy', 'ich bin', { ok: 'SOI' })],
+  words: [other('soy', 'soy', 'ich bin', { aus: 'SOI' }), noun('mesa', 'la', 'mesa', 'Tisch', { aus: 'ME-sa' })],
   skills: [{ id: 'beispiel', title: 'Name der Fähigkeit', type: 'grammar' }],
-  explain: [{ title: '…', text: ['…'], examples: [{ de: '{Soy} Anna.', tr: 'Ich bin Anna.' }], warn: 'Typischer Fehler …' }],
+  explain: [{ title: '…', text: ['…'], examples: [{ es: '{Soy} Anna.', de: 'Ich bin Anna.' }], warn: 'Typischer Fehler …' }],
   practice: ex(gap('Yo ___ Anna.', ['soy', 'eres', 'de'], 0, 'Ich bin Anna.'), order('Soy de Madrid.', 'Ich bin aus Madrid.')),
   review: ex(/* neue Beispiele */),
   test: ex(/* Aufgaben für Abschlusskontrolle und Tests */),
@@ -159,13 +163,13 @@ const beispiel = lesson({
 });
 ```
 
-In Erklärtexten markieren Backticks Spanisch (`` `soy` ``), `**…**` ist fett. Die **Inhaltsprüfung** (`tests/content.test.ts`) meldet u. a. spanische Wörter, die bis zu dieser Lektion noch nicht eingeführt wurden, ungültige Aufgaben, doppelte IDs, fehlende Aussprachehilfe im Einstieg, doppelte Wörter und Bilder, Gegensatzpaare in einer Wortlektion und Lektionen mit zu wenigen Übungen.
+In Erklärtexten markieren Backticks Spanisch (`` `soy` ``), `**…**` ist fett. Die **Inhaltsprüfung** (`tests/content.test.ts`) meldet u. a. spanische Wörter, die bis zu dieser Lektion noch nicht eingeführt wurden (Konjugation, Mehrzahl, weibliche Adjektivformen und angegebene Formen zählen mit), ungültige Aufgaben, doppelte IDs, fehlende oder falsch geschriebene Aussprachehilfe in Einstieg und A1, Nomen ohne *el/la*, Fragen und Ausrufe ohne *¿ ¡*, nicht-deutsche Aufgabenstellungen, doppelte Wörter und Bilder, Gegensatzpaare in einer Wortlektion und Lektionen mit zu wenigen Übungen.
 
 ### Neue Themenseite (Grammatik erklärt) hinzufügen
 
 Themenseiten stehen in `src/content/theory/` (eine Datei je Gruppe, z. B. `verben.ts`) und werden in `topics.ts` eingetragen; die empfohlene Reihenfolge steht in `theory/index.ts` (`THEORY_PATH`). Schreibhilfen aus `theory/build.ts`: `sec`, `p`, `ex`, `table`, `steps`, `list`, `cmp`, `wrong`, `rule`, `tip`, `warn`.
 
-- Farben in spanischen Beispielen: `[v:…]` Verb, `[s:…]` Subjekt, `[a:…]` direktes Objekt, `[d:…]` indirektes Objekt, `[t:…]` Zeit/Ort/Art, `[k:…]` Konjunktion/Fragewort, `[n:…]` Verneinung; `{…}` hebt Endungen hervor. (Die Rolle `[g:…]` aus der Vorlage entfällt in Etappe 1, weil Spanisch keine Fälle hat.)
+- Farben in spanischen Beispielen: `[v:…]` Verb, `[s:…]` Subjekt, `[a:…]` direktes Objekt, `[d:…]` indirektes Objekt, `[t:…]` Zeit/Ort/Art, `[k:…]` Konjunktion/Fragewort, `[n:…]` Verneinung; `{…}` hebt Endungen hervor. Eine Genitiv-Rolle wie in der Vorlage gibt es nicht, weil Spanisch keine Fälle hat.
 - `confuse` verweist auf verwechselbare Themen, `lessons` auf Lektionen (die Lektionen zeigen dann automatisch einen Link zurück), `known` erlaubt zusätzliche Formen, die die Seite selbst erklärt.
 - `tests/theory.test.ts` prüft Kurzfassung, Umfang, saubere Markierungen, gültige Verweise und nur bis zur Stufe eingeführte Wörter.
 

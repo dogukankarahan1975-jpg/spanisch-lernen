@@ -22,7 +22,7 @@ async function go(page, hash) {
   await page.waitForLoadState('domcontentloaded');
 }
 
-/** Beantwortet die aktuelle Übung (richtig oder absichtlich falsch) und klickt "Devam et". */
+/** Beantwortet die aktuelle Übung (richtig oder absichtlich falsch) und klickt „Weiter“. */
 async function answer(page, correct = true) {
   const ex = page.locator('[data-testid=exercise]');
   await ex.waitFor();
@@ -104,7 +104,7 @@ async function playLesson(page, { wrongEvery = 0, maxSteps = 400, failFinal = fa
     }
     if (await page.locator('[data-testid=exercise]').count()) {
       const stepType = await page.getAttribute('[data-testid=lesson]', 'data-steptype');
-      const isFinal = (await page.locator('[data-testid=block-progress]').textContent()).startsWith('Son kontrol');
+      const isFinal = (await page.locator('[data-testid=block-progress]').textContent()).startsWith('Abschlusskontrolle');
       const makeWrong = (failFinal && isFinal) || (wrongEvery > 0 && !isFinal && (answered + 1) % wrongEvery === 0);
       const r = await answer(page, !makeWrong);
       kinds[r.kind] = (kinds[r.kind] || 0) + 1;

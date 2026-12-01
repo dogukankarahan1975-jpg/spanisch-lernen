@@ -1,4 +1,4 @@
-// Lautsprecher-Knopf: liest ein deutsches Wort (oder einen Satz) mit der Stimme des Geräts vor.
+// Lautsprecher-Knopf: liest ein spanisches Wort (oder einen Satz) mit der Stimme des Geräts vor.
 // Rein freiwillig: Keine Aufgabe setzt das Hören voraus, und in den Einstellungen lässt es sich ausschalten.
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { useProgress } from '../store/progress';
@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { cx } from './kit';
 import { SPEECH_RATE, speak, speechSupported } from './speech';
 
-// ---------------- kurze Hinweise (z. B. „keine deutsche Stimme“) ----------------
+// ---------------- kurze Hinweise (z. B. „keine spanische Stimme“) ----------------
 
 let notice: string | null = null;
 const subscribers = new Set<() => void>();
@@ -26,10 +26,14 @@ function subscribe(f: () => void) {
   };
 }
 
-export const NO_GERMAN_VOICE = 'Bu cihazda Almanca ses bulunamadı. Ayarlar’daki “Sesli okunuş” bölümünde ne yapabileceğini görebilirsin.';
-export const NOT_SUPPORTED = 'Bu tarayıcı sesli okumayı desteklemiyor. iPhone’da uygulamayı Safari ile aç.';
-export const SPEAK_FAILED = 'Ses çalınamadı. Telefonun sesi açık mı? Sessiz modu kapatıp tekrar dene.';
-export const NO_START = 'Ses gelmiyor mu? Telefonun sessiz modunu kapat ve sesi aç, sonra tekrar dokun. Olmazsa: Ayarlar → Sesli okunuş → Sesi dene.';
+export const NO_SPANISH_VOICE = 'Auf diesem Gerät gibt es keine spanische Stimme. In den Einstellungen unter „Anhören“ steht, wie du eine lädst.';
+export const NOT_SUPPORTED = 'Dieser Browser kann nicht vorlesen. Öffne die App auf dem iPhone mit Safari.';
+export const SPEAK_FAILED = 'Der Ton konnte nicht abgespielt werden. Ist der Ton am Telefon an? Schalte den Stummmodus aus und versuche es noch einmal.';
+export const NO_START = 'Kein Ton? Schalte den Stummmodus aus, mach den Ton lauter und tippe noch einmal. Wenn es nicht klappt: Einstellungen → Anhören → Stimme testen.';
+export const FALLBACK_VOICE = 'Hinweis: Auf diesem Gerät gibt es keine Stimme aus Spanien. Es liest eine lateinamerikanische Stimme vor – manches klingt dort anders (z. B. z und ce/ci wie „s“).';
+
+/** Der Hinweis auf eine Ersatzstimme kommt nur einmal je Sitzung. */
+let fallbackShown = false;
 
 /** Hinweisleiste unten auf dem Bildschirm (verschwindet von selbst oder beim Antippen). */
 export function SpeechNotice() {
@@ -47,12 +51,12 @@ export function SpeechNotice() {
 // ---------------- Knopf ----------------
 
 /**
- * `pill`: großer Knopf mit Text „Dinle“ (auf der Wortkarte).
+ * `pill`: großer Knopf mit Text „Anhören“ (auf der Wortkarte).
  * `icon`: runder Knopf nur mit Lautsprecher-Symbol (in Listen).
  */
 export function SpeakButton({ text, variant = 'icon', testId = 'speak', className }: { text: string; variant?: 'pill' | 'icon'; testId?: string; className?: string }) {
-  const on = useProgress((s) => s.settings.ses);
-  const speed = useProgress((s) => s.settings.sesHizi);
+  const on = useProgress((s) => s.settings.anhoeren);
+  const speed = useProgress((s) => s.settings.tempo);
   const [playing, setPlaying] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -76,13 +80,16 @@ export function SpeakButton({ text, variant = 'icon', testId = 'speak', classNam
         showSpeechNotice(NO_START);
       },
     });
-    if (r === 'ok') {
-      showSpeechNotice(null);
+    if (r === 'ok' || r === 'ok-fallback') {
+      if (r === 'ok-fallback' && !fallbackShown) {
+        fallbackShown = true;
+        showSpeechNotice(FALLBACK_VOICE);
+      } else showSpeechNotice(null);
       setPlaying(true);
       window.clearTimeout(timer.current);
       // Falls das Gerät das Ende nicht meldet: Anzeige trotzdem zurücksetzen.
       timer.current = window.setTimeout(stop, 2000 + text.length * 150);
-    } else showSpeechNotice(r === 'no-german-voice' ? NO_GERMAN_VOICE : NOT_SUPPORTED);
+    } else showSpeechNotice(r === 'no-spanish-voice' ? NO_SPANISH_VOICE : NOT_SUPPORTED);
   };
 
   if (variant === 'pill') {
@@ -90,7 +97,7 @@ export function SpeakButton({ text, variant = 'icon', testId = 'speak', classNam
       <button
         type="button"
         onClick={onClick}
-        aria-label="Almanca okunuşunu dinle"
+        aria-label="Spanische Aussprache anhören"
         data-testid={testId}
         data-speak={text}
         className={cx(
@@ -100,7 +107,7 @@ export function SpeakButton({ text, variant = 'icon', testId = 'speak', classNam
         )}
       >
         <Icon name="speaker" size={24} className={cx(playing && 'animate-pulse')} />
-        <span>Dinle</span>
+        <span>Anhören</span>
       </button>
     );
   }
@@ -108,7 +115,7 @@ export function SpeakButton({ text, variant = 'icon', testId = 'speak', classNam
     <button
       type="button"
       onClick={onClick}
-      aria-label="Almanca okunuşunu dinle"
+      aria-label="Spanische Aussprache anhören"
       data-testid={testId}
       data-speak={text}
       className={cx(

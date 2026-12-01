@@ -6,8 +6,8 @@
 //    Mehrere richtige Antworten am selben Tag zählen also nur einmal.
 //  - Nach einem Fehler: Kasten sinkt, Element ist sofort wieder fällig.
 //    Die nächste richtige Antwort plant nur "morgen wieder" – befördert wird erst danach.
-//  - "Öğrenildi" ab Kasten 3 (mind. an 3 verschiedenen Tagen richtig),
-//    "Pekiştirildi" ab Kasten 5 (auch nach 1–2 Wochen Pause noch richtig).
+//  - „Gelernt“ ab Kasten 3 (mind. an 3 verschiedenen Tagen richtig),
+//    „Gefestigt“ ab Kasten 5 (auch nach 1–2 Wochen Pause noch richtig).
 
 export type ItemStatus = 'new' | 'learning' | 'review' | 'learned' | 'mastered';
 
@@ -35,11 +35,11 @@ export const INTERVALS = [0, 1, 3, 7, 14, 30, 60];
 export const MAX_BOX = INTERVALS.length - 1;
 
 export const STATUS_LABEL: Record<ItemStatus, string> = {
-  new: 'Yeni',
-  learning: 'Öğreniliyor',
-  review: 'Tekrar edilmeli',
-  learned: 'Öğrenildi',
-  mastered: 'Pekiştirildi',
+  new: 'Neu',
+  learning: 'Wird gelernt',
+  review: 'Wiederholen',
+  learned: 'Gelernt',
+  mastered: 'Gefestigt',
 };
 
 export const STATUS_ORDER: ItemStatus[] = ['review', 'learning', 'new', 'learned', 'mastered'];

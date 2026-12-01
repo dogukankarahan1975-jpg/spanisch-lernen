@@ -5,18 +5,18 @@ import type { TheorySort } from '../content/theory/types';
 
 export type FontSize = 'normal' | 'large' | 'xlarge';
 
-export type SpeechSpeed = 'normal' | 'yavas';
+export type SpeechSpeed = 'normal' | 'langsam';
 
 export interface Settings {
   font: FontSize;
-  /** Okunuş (Aussprache in türkischen Buchstaben) anzeigen. */
-  okunus: boolean;
-  /** Lautsprecher-Knopf zum Anhören der deutschen Aussprache anzeigen. */
-  ses: boolean;
+  /** Aussprachehilfe (Aussprache in deutschen Buchstaben) anzeigen. */
+  aussprachehilfe: boolean;
+  /** Lautsprecher-Knopf zum Anhören der spanischen Aussprache anzeigen. */
+  anhoeren: boolean;
   /** Vorlesetempo. */
-  sesHizi: SpeechSpeed;
-  /** Reihenfolge der Themenliste „Konu anlatımı“. */
-  konuSira: TheorySort;
+  tempo: SpeechSpeed;
+  /** Reihenfolge der Themenliste „Grammatik erklärt“. */
+  themenSortierung: TheorySort;
 }
 
 export interface BlockState {

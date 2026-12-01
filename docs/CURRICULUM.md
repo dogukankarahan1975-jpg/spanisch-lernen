@@ -2,7 +2,7 @@
 
 Dieser Lehrplan führt Erwachsene mit Muttersprache Deutsch ohne Spanisch-Vorkenntnisse **vom Einstieg (unter A1) bis zur B2-Orientierung** im **europäischen Spanisch**. Aufbau, Umfang, Lektionsformat und Didaktik sind dieselben wie in der Vorlage „Almanca Öğreniyorum“; die Inhalte werden für das Spanische **neu geschrieben, nicht übersetzt**.
 
-> **Stand 1.0.0 (Etappe 0 – Grundgerüst):** 2 Platzhalter-Lektionen im Einstieg (16 Wörter, 98 Übungen je Durchgang) und 2 Platzhalter-Themenseiten. Die Stufen A1 bis B2 sind geplant. Die echten Lektionen entstehen in den Etappen 2 (Einstieg) bis 7 (B2), die Themenseiten in Etappe 8. B2 bleibt ein langfristiges Ziel: Die Lektionen führen in Richtung B2, sie ersetzen keine B2-Prüfung (DELE B2).
+> **Stand 1.1.0 (Etappe 1 – Deutsch und Spanisch-Technik):** 2 Platzhalter-Lektionen im Einstieg (16 Wörter, 100 Übungen je Durchgang) und 2 Platzhalter-Themenseiten. Die Stufen A1 bis B2 sind geplant. Die echten Lektionen entstehen in den Etappen 2 (Einstieg) bis 7 (B2), die Themenseiten in Etappe 8. B2 bleibt ein langfristiges Ziel: Die Lektionen führen in Richtung B2, sie ersetzen keine B2-Prüfung (DELE B2).
 
 ## Umfang (Ziel)
 
@@ -25,7 +25,7 @@ Dieser Lehrplan führt Erwachsene mit Muttersprache Deutsch ohne Spanisch-Vorken
 
 - **Spanien (castellano):** mit *vosotros*, Wortschatz aus Spanien, Aussprache mit *z/ce/ci* wie englisches „th“. Lateinamerikanische Formen erscheinen höchstens als gekennzeichneter Hinweis („In Lateinamerika sagt man …“), nie als Lernstoff.
 - **Alltag in Spanien**, so als lebte man dort: Behörden (*ayuntamiento, empadronamiento, NIE, cita previa*), Gesundheit (*centro de salud, médico de cabecera, tarjeta sanitaria, farmacia de guardia*), Geld und Arbeit (*nómina, contrato, Seguridad Social*), Wohnen (*alquiler, comunidad de vecinos*), Familie und Alltag (*reunión de padres*, *Renfe, metro, abono*, *mercado, supermercado*), Essen und Uhrzeiten in Spanien. Notruf: 112. Anrede: *tú* im Alltag, *usted* bei Behörden und gegenüber Älteren.
-- **Aussprachehilfe** in deutschen Buchstaben mit Silben-Bindestrichen, betonte Silbe in Großbuchstaben: *hola* [O-la], *gracias* [GRA-thjas], *llamar* [ja-MAR], *jamón* [cha-MON] (ch wie in „Bach“), *niño* [NI-njo], *queso* [KE-so], *vino* [BI-no], *ciudad* [thju-DAD], *buenas noches* [BWE-nas NO-tsches]. Für den Doppellaut *ue* steht **we** (nicht „ue“, das Deutschsprachige als „ü“ lesen könnten).
+- **Aussprachehilfe** in deutschen Buchstaben mit Silben-Bindestrichen, betonte Silbe in Großbuchstaben: *hola* [O-la], *gracias* [GRA-thjas], *llamar* [ja-MAR], *jamón* [cha-MON] (ch wie in „Bach“), *niño* [NI-njo], *queso* [KE-so], *vino* [BI-no], *ciudad* [thju-DAD], *buenas noches* [BWE-nas NO-tsches]. Für den Doppellaut *ue* steht **we** (nicht „ue“, das Deutschsprachige als „ü“ lesen könnten), ebenso **je** für *ie* (*bien* [BJEN], nicht langes „ie“) und **ej** für *ei* (*seis* [SEJS], nicht „ai“); *rr* und *r* am Wortanfang stehen als **rr** (kräftig gerollt). Buchstaben, die man im Deutschen anders liest (*z, v, y, c, q, h, ñ*), kommen in der Aussprachehilfe nicht vor. Die Regeln stehen in der Hilfe der App, das Format prüft die Inhaltsprüfung.
 
 ## Didaktische Grundsätze
 

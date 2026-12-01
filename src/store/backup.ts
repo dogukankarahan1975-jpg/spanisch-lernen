@@ -23,20 +23,20 @@ export function backupFileName(now = new Date()): string {
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** Prüft eine Sicherungsdatei. Gibt die Daten oder eine türkische Fehlermeldung zurück. */
+/** Prüft eine Sicherungsdatei. Gibt die Daten oder eine deutsche Fehlermeldung zurück. */
 export function parseBackup(text: string): { ok: true; data: PersistedData } | { ok: false; error: string } {
   let raw: unknown;
   try {
     raw = JSON.parse(text.trim());
   } catch {
-    return { ok: false, error: 'Bu dosya okunamadı. Lütfen uygulamadan kaydettiğin yedek dosyasını seç.' };
+    return { ok: false, error: 'Diese Datei kann nicht gelesen werden. Bitte wähle eine Sicherungsdatei, die du mit dieser App gespeichert hast.' };
   }
   if (!isObj(raw) || raw.app !== BACKUP_APP || !isObj(raw.data)) {
-    return { ok: false, error: 'Bu dosya bir „Ich lerne Spanisch“ yedeği değil.' };
+    return { ok: false, error: 'Diese Datei ist keine Sicherung von „Ich lerne Spanisch“.' };
   }
   const d = raw.data as Record<string, unknown>;
-  if (d.v !== 1) return { ok: false, error: 'Bu yedek dosyasının sürümü desteklenmiyor.' };
-  if (!isObj(d.lessons) || !isObj(d.items)) return { ok: false, error: 'Yedek dosyası eksik veya bozuk.' };
+  if (d.v !== 1) return { ok: false, error: 'Diese Version der Sicherung wird nicht unterstützt.' };
+  if (!isObj(d.lessons) || !isObj(d.items)) return { ok: false, error: 'Die Sicherung ist unvollständig oder beschädigt.' };
   const base = defaultData();
   const data: PersistedData = {
     ...base,

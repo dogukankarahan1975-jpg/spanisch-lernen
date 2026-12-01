@@ -1,5 +1,5 @@
 // Stellt Wiederholungen und Tests zusammen – ausschließlich aus Inhalten,
-// die die Lernerin bereits bearbeitet hat (keine Fragen aus zukünftigen Lektionen).
+// die der Lernende bereits bearbeitet hat (keine Fragen aus zukünftigen Lektionen).
 import type { Exercise, Lesson, Word } from '../content/types';
 import { isReady } from '../content/types';
 import {
@@ -18,6 +18,7 @@ import {
 } from '../content';
 import type { LessonProgress, Mistake, ReviewMode, TestType } from '../store/types';
 import { genAny, genMatch, type GenCtx, type VocabGen } from './generate';
+import { isGenderException } from '../content/spanish';
 import { makeRng, sample, shuffle, type Rng } from './rng';
 import { isWeak, reviewPriority, statusOf, type ItemStat } from './srs';
 
@@ -60,20 +61,20 @@ export function scopeLessons(kind: 'level' | 'chapter' | 'topic' | 'lesson', id:
 
 /** Bereich einer Aufgabe für Auswertungen. */
 export function areaOf(ex: Exercise): string {
-  if (ex.gen) return 'Kelimeler';
+  if (ex.gen) return 'Wörter';
   const skillId = ex.tests.find((t) => t.startsWith('s:'))?.slice(2);
   const sk = skillId ? skillById.get(skillId) : undefined;
   switch (sk?.type) {
     case 'grammar':
-      return 'Dilbilgisi';
+      return 'Grammatik';
     case 'letters':
-      return 'Harfler ve okuma';
+      return 'Buchstaben und Lesen';
     case 'reading':
-      return 'Okuma ve anlama';
+      return 'Lesen und Verstehen';
     case 'communication':
-      return 'Günlük konuşma';
+      return 'Alltagssprache';
     default:
-      return 'Kelimeler';
+      return 'Wörter';
   }
 }
 
@@ -85,7 +86,8 @@ function vocabKinds(w: Word): VocabGen[] {
   const l = lessonById.get(w.lessonId);
   const kinds: VocabGen[] = ['dt', 'td', 'pd', 'dp', 'tf'];
   if (l?.gen?.spell || levelIndexOf(w.lessonId) >= 1) kinds.push('sp');
-  if (l?.gen?.article || levelIndexOf(w.lessonId) >= 1) kinds.push('ar');
+  // Artikel: ab A1 für alle Nomen; Ausnahmen wie el día, la mano, el agua immer.
+  if (l?.gen?.article || levelIndexOf(w.lessonId) >= 1 || isGenderException(w)) kinds.push('ar');
   return kinds;
 }
 
@@ -125,11 +127,11 @@ function vary(list: Exercise[], rng: Rng): Exercise[] {
 }
 
 const REVIEW_TITLES: Record<string, string> = {
-  due: 'Günün tekrarı',
-  mistakes: 'Hatalarımı tekrar et',
-  words: 'Kelime tekrarı',
-  grammar: 'Dilbilgisi tekrarı',
-  random: 'Karışık sorular',
+  due: 'Tageswiederholung',
+  mistakes: 'Meine Fehler wiederholen',
+  words: 'Wörter wiederholen',
+  grammar: 'Grammatik wiederholen',
+  random: 'Gemischte Fragen',
 };
 
 export function scopeTitle(kind: string, id?: string): string {
@@ -154,9 +156,9 @@ export function buildReview(mode: ReviewMode, scope: string | undefined, p: Prog
     lessons = studied.filter((l) => inScope.has(l.id));
   }
   if (!lessons.length) {
-    return { empty: scoped ? 'Bu bölümde henüz bir ders yapmadın. Önce bir ders yap, sonra burada tekrar edebilirsin.' : 'Henüz tekrar edilecek bir şey yok. Önce ilk dersi yap.' };
+    return { empty: scoped ? 'In diesem Bereich hast du noch keine Lektion bearbeitet. Mach zuerst eine Lektion, dann kannst du hier wiederholen.' : 'Noch gibt es nichts zu wiederholen. Mach zuerst die erste Lektion.' };
   }
-  const title = scoped ? `Tekrar: ${scopeTitle(mode, scope)}` : (REVIEW_TITLES[mode] ?? 'Tekrar');
+  const title = scoped ? `Wiederholung: ${scopeTitle(mode, scope)}` : (REVIEW_TITLES[mode] ?? 'Wiederholung');
   const ctx = makeCtx(lessons, studied, rng, `rv${seed % 1000}`);
   const words = lessons.flatMap((l) => l.words);
   const skills = lessons.flatMap((l) => l.skills);
@@ -172,7 +174,7 @@ export function buildReview(mode: ReviewMode, scope: string | undefined, p: Prog
     }
     const weak = [...words.map((w) => `w:${w.id}`), ...skills.map((s) => `s:${s.id}`)].filter((id) => isWeak(p.items[id]));
     out.push(...itemsToExercises(weak, ctx, rng, size - out.length));
-    if (!out.length) return { empty: 'Harika! Şu anda düzeltilmesi gereken bir hatan yok.' };
+    if (!out.length) return { empty: 'Super! Gerade hast du keine Fehler, die du verbessern musst.' };
     return { title, ex: vary(dedupe(out), rng).slice(0, size) };
   }
 
@@ -180,7 +182,7 @@ export function buildReview(mode: ReviewMode, scope: string | undefined, p: Prog
   if (mode === 'words') ids = words.map((w) => `w:${w.id}`);
   else if (mode === 'grammar') {
     ids = skills.filter((s) => s.type === 'grammar').map((s) => `s:${s.id}`);
-    if (!ids.length) return { empty: 'Henüz bir dilbilgisi dersi yapmadın. Dilbilgisi konuları "İlk cümleler" bölümünde başlıyor.' };
+    if (!ids.length) return { empty: 'Du hast noch keine Grammatiklektion bearbeitet. Die Grammatik beginnt im Kapitel „Erste Sätze“.' };
   } else ids = [...words.map((w) => `w:${w.id}`), ...skills.map((s) => `s:${s.id}`)];
 
   let ranked = ids
@@ -190,12 +192,12 @@ export function buildReview(mode: ReviewMode, scope: string | undefined, p: Prog
 
   if (mode === 'due') {
     const due = ranked.filter((id) => statusOf(p.items[id], now) === 'review' || isWeak(p.items[id]));
-    if (!due.length) note = 'Bugün tekrar zamanı gelen bir şey yok. Yine de öğrendiklerinden birkaç soru hazırladım.';
+    if (!due.length) note = 'Heute ist nichts fällig. Ein paar Fragen zu dem, was du gelernt hast, gibt es trotzdem.';
     else ranked = [...due, ...ranked.filter((id) => !due.includes(id))];
   }
 
   out.push(...itemsToExercises(ranked, ctx, rng, size));
-  if (!out.length) return { empty: 'Bu seçim için soru hazırlanamadı.' };
+  if (!out.length) return { empty: 'Für diese Auswahl gibt es noch keine Fragen.' };
   return { title, ex: vary(dedupe(out), rng).slice(0, size), note };
 }
 
@@ -228,14 +230,14 @@ function itemsToExercises(ids: string[], ctx: GenCtx, rng: Rng, max: number): Ex
 }
 
 const TEST_TITLES: Record<TestType, string> = {
-  chapter: 'Bölüm testi',
-  topic: 'Konu testi',
-  grammar: 'Dilbilgisi testi',
-  vocab: 'Kelime testi',
-  mistakes: 'Hatalarımdan test',
-  random: 'Karışık tekrar testi',
-  all: 'Genel test',
-  level: 'Seviye testi',
+  chapter: 'Kapiteltest',
+  topic: 'Thementest',
+  grammar: 'Grammatiktest',
+  vocab: 'Wörtertest',
+  mistakes: 'Test aus meinen Fehlern',
+  random: 'Gemischter Test',
+  all: 'Allgemeiner Test',
+  level: 'Stufentest',
 };
 
 export function testTitle(type: TestType, scope?: string): string {
@@ -252,7 +254,7 @@ export function buildTest(type: TestType, scope: string | undefined, p: Progress
     const inScope = new Set(scopeLessons(type, scope).map((l) => l.id));
     lessons = studied.filter((l) => inScope.has(l.id));
   }
-  if (!lessons.length) return { empty: 'Bu test için önce ilgili derslerden en az birini yapmalısın.' };
+  if (!lessons.length) return { empty: 'Für diesen Test musst du zuerst mindestens eine passende Lektion bearbeiten.' };
   const title = testTitle(type, scope);
   const ctx = makeCtx(lessons, studied, rng, `ts${seed % 1000}`);
 
@@ -286,7 +288,7 @@ export function buildTest(type: TestType, scope: string | undefined, p: Progress
 
   if (type === 'grammar') {
     const gl = lessons.filter((l) => l.skills.some((s) => s.type === 'grammar'));
-    if (!gl.length) return { empty: 'Henüz bir dilbilgisi dersi yapmadın. Dilbilgisi konuları "İlk cümleler" bölümünde başlıyor.' };
+    if (!gl.length) return { empty: 'Du hast noch keine Grammatiklektion bearbeitet. Die Grammatik beginnt im Kapitel „Erste Sätze“.' };
     const pools = gl.map((l) => shuffle([...l.test, ...l.review], rng).concat(shuffle(l.practice, rng)));
     roundRobin(pools, size).forEach(add);
     return { title, ex: vary(out, rng).slice(0, size) };

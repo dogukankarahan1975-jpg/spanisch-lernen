@@ -8,7 +8,7 @@ export const VERBEN: TheoryTopic[] = [
     cat: 'verben',
     level: 'Einstieg',
     title: 'Soy und eres: ich bin, du bist',
-    de: 'ser',
+    es: 'ser',
     short: 'Sagen, wer du bist und woher du kommst – meistens ohne yo und tú.',
     key: [
       '`soy` = ich bin, `eres` = du bist.',
@@ -29,7 +29,7 @@ export const VERBEN: TheoryTopic[] = [
             ['yo', 'soy', 'ich bin'],
             ['tú', 'eres', 'du bist'],
           ],
-          { deCols: [0, 1] },
+          { esCols: [0, 1] },
         ),
         p('Mit `yo` und `tú` sieht der Satz so aus:'),
         table(
@@ -38,7 +38,7 @@ export const VERBEN: TheoryTopic[] = [
             ['[s:Yo]', '[v:soy]', 'Carmen.'],
             ['[s:Tú]', '[v:eres]', '[t:de Sevilla].'],
           ],
-          { deCols: [0, 1, 2], layout: 'slots', hl: [1] },
+          { esCols: [0, 1, 2], layout: 'slots', hl: [1] },
         ),
         p('Meistens lässt man `yo` und `tú` aber weg. Dann steht das Verb am Anfang:'),
         table(
@@ -47,7 +47,7 @@ export const VERBEN: TheoryTopic[] = [
             ['[v:Soy]', 'Carmen.'],
             ['[v:Eres]', '[t:de Sevilla].'],
           ],
-          { deCols: [0, 1], layout: 'slots', hl: [0] },
+          { esCols: [0, 1], layout: 'slots', hl: [0] },
         ),
       ),
       sec(

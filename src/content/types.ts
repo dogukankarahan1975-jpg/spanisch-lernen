@@ -3,39 +3,48 @@
 // und strikt von der Benutzeroberfläche getrennt.
 //
 // Konventionen:
-//  - Alle Felder, die die Lernerin als Erklärung liest, sind TÜRKISCH (tr, q, text, why, …).
-//  - Alle Felder mit dem Namen `de` sind DEUTSCH (Lernsprache).
-//  - In deutschen Texten markieren geschweifte Klammern einen Teil farbig: "Ich arbeit{e}".
-//  - In türkischen Texten markiert **…** fett, und `…` zeigt ein deutsches Wort.
+//  - Felder mit dem Namen `es` sind SPANISCH (Lernsprache).
+//  - Felder mit dem Namen `de` sowie alle Erklärtexte (q, text, why, …) sind DEUTSCH.
+//  - `aus` ist die Aussprachehilfe in deutschen Buchstaben, z. B. [GRA-thjas] für „gracias“.
+//  - In spanischen Texten markieren geschweifte Klammern einen Teil farbig: "habl{o}".
+//  - In deutschen Texten markiert **…** fett, und `…` zeigt ein spanisches Wort.
 
-export type Article = 'der' | 'die' | 'das';
+/** Artikel im Singular. Die Mehrzahl (los / las) ergibt sich daraus. */
+export type Article = 'el' | 'la';
 export type PartOfSpeech = 'noun' | 'verb' | 'adj' | 'phrase' | 'num' | 'pron' | 'adv' | 'other';
 
 export interface WordInput {
-  /** Eindeutige ID, z. B. "tisch". */
+  /** Eindeutige ID, z. B. "mesa". */
   id: string;
-  /** Deutsches Wort ohne Artikel, z. B. "Tisch". */
+  /** Spanisches Wort ohne Artikel, z. B. "mesa". */
+  es: string;
+  /** Deutsche Bedeutung. */
   de: string;
-  /** Türkische Bedeutung. */
-  tr: string;
   pos: PartOfSpeech;
   /** Artikel (nur bei Nomen). */
   art?: Article;
-  /** Mehrzahl ohne Artikel (z. B. "Tische"); "-" = keine Mehrzahl üblich. */
+  /**
+   * Weibliches Nomen mit `el` im Singular (betontes a- am Anfang: el agua, el aula).
+   * In der Mehrzahl steht dann `las` (las aguas), und Adjektive sind weiblich (el agua fría).
+   */
+  fem?: boolean;
+  /** Mehrzahl ohne Artikel (z. B. "mesas"); "-" = keine Mehrzahl üblich; fehlt sie, gelten die Regeln (`pluralOf`). */
   pl?: string;
-  /** Okunuş: ungefähre Aussprache in türkischen Buchstaben (nur Lesehilfe, kein Audio). */
-  ok?: string;
+  /** Adjektiv: weibliche Form, wenn sie nicht der Regel folgt (español → española, alemán → alemana). */
+  f?: string;
+  /** Aussprachehilfe in deutschen Buchstaben, betonte Silbe groß (nur Lesehilfe, kein Audio). */
+  aus?: string;
   /** Emoji als Bild. */
   em?: string;
   /** Farbmuster (Hex) – für Farben. */
   sw?: string;
   /** Beispielsatz. */
-  ex?: { de: string; tr: string };
-  /** Kurzer Hinweis auf Türkisch. */
+  ex?: { es: string; de: string };
+  /** Kurzer Hinweis auf Deutsch. */
   note?: string;
-  /** Weitere Wortformen, die mit diesem Wort als bekannt gelten (z. B. "arbeite"). */
+  /** Weitere Wortformen, die mit diesem Wort als bekannt gelten (z. B. "hablo"). */
   forms?: string[];
-  /** Kategorie für sinnvolle Ablenker (z. B. "farbe", "mobel"). */
+  /** Kategorie für sinnvolle Ablenker (z. B. "farbe", "moebel"). */
   cat?: string;
   /** Synonymgruppe: Wörter derselben Gruppe werden nie als Ablenker füreinander benutzt. */
   syn?: string;
@@ -50,7 +59,7 @@ export type SkillType = 'grammar' | 'vocab' | 'letters' | 'reading' | 'communica
 
 export interface SkillInput {
   id: string;
-  /** Türkischer Titel, z. B. "ich ve du ile fiil". */
+  /** Deutscher Titel, z. B. "Soy … (ich bin …)". */
   title: string;
   type: SkillType;
 }
@@ -62,29 +71,29 @@ export interface Skill extends SkillInput {
 // ---------- Erklärungen ----------
 
 export interface Example {
+  es: string;
   de: string;
-  tr: string;
-  /** Okunuş für das Beispiel (optional). */
-  ok?: string;
+  /** Aussprachehilfe für das Beispiel (optional). */
+  aus?: string;
   em?: string;
 }
 
 export interface ExplainStep {
-  /** Türkische Überschrift. */
+  /** Deutsche Überschrift. */
   title: string;
-  /** Türkische Absätze. */
+  /** Deutsche Absätze. */
   text?: string[];
-  /** Deutsche Beispiele mit Übersetzung. */
+  /** Spanische Beispiele mit Übersetzung. */
   examples?: Example[];
-  /** Gegenüberstellung Türkisch ↔ Deutsch. */
-  pairs?: { tr: string; de: string }[];
-  /** Buchstaben-/Lautkarten: deutsche Schreibung → türkische Lesung. */
-  letters?: { de: string; tr: string; ex?: string; exOk?: string }[];
-  /** Kleine Tabelle; Spalten in `deCols` sind deutsch. */
+  /** Gegenüberstellung Deutsch ↔ Spanisch. */
+  pairs?: { de: string; es: string }[];
+  /** Buchstaben-/Lautkarten: spanische Schreibung → Aussprache in deutschen Buchstaben, mit Beispielwort. */
+  letters?: { es: string; de: string; ex?: string; exAus?: string }[];
+  /** Kleine Tabelle; Spalten in `esCols` sind spanisch. */
   table?: ExplainTable;
-  /** Tipp (türkisch). */
+  /** Tipp (deutsch). */
   tip?: string;
-  /** Typischer Fehler (türkisch). */
+  /** Typischer Fehler (deutsch). */
   warn?: string;
 }
 
@@ -92,8 +101,8 @@ export interface ExplainStep {
 export interface ExplainTable {
   head: string[];
   rows: string[][];
-  /** Spalten mit deutschem Text. */
-  deCols?: number[];
+  /** Spalten mit spanischem Text. */
+  esCols?: number[];
   /** `slots`: jede Zeile ist ein Satz, jede Spalte ein beschrifteter Baustein (für Satzbau-Tabellen). */
   layout?: 'slots';
   /** Hervorgehobene Spalten bei `slots` (z. B. die Verben). */
@@ -102,10 +111,10 @@ export interface ExplainTable {
 
 // ---------- Übungen ----------
 
-/** Antwortoption: deutscher Text, türkischer Text, Bild oder Farbe. */
+/** Antwortoption: spanischer Text, deutscher Text, Bild oder Farbe. */
 export interface Opt {
+  es?: string;
   de?: string;
-  tr?: string;
   em?: string;
   sw?: string;
 }
@@ -113,19 +122,19 @@ export interface Opt {
 /** Lesetext oder Dialog, der zu einer Frage gehört. */
 export interface Context {
   title?: string;
-  /** Deutsche Textzeilen. */
+  /** Spanische Textzeilen. */
   text?: string[];
   /** Dialogzeilen. */
-  dialog?: { who: string; de: string }[];
-  /** Türkische Übersetzung (wird erst nach der Antwort gezeigt). */
-  tr?: string[];
+  dialog?: { who: string; es: string }[];
+  /** Deutsche Übersetzung (wird erst nach der Antwort gezeigt). */
+  de?: string[];
 }
 
 interface ExBase {
   id: string;
   /** Lern-Elemente, die diese Übung prüft: "w:<wortId>" oder "s:<skillId>". */
   tests: string[];
-  /** Türkische Erklärung, warum die Lösung richtig ist. */
+  /** Deutsche Erklärung, warum die Lösung richtig ist. */
   why?: string;
   /** Lektion, aus der die Übung stammt (wird gesetzt). */
   lessonId?: string;
@@ -138,23 +147,23 @@ interface ExBase {
 /** Auswahlaufgabe (Multiple Choice, Lückentext, Bedeutung, Situation, Dialog, Lesetext …). */
 export interface ChoiceEx extends ExBase {
   kind: 'choice';
-  /** Türkische Aufgabenstellung. */
+  /** Deutsche Aufgabenstellung. */
   q: string;
-  /** Deutscher Text zur Aufgabe; "___" = Lücke. */
+  /** Spanischer Text zur Aufgabe; "___" = Lücke. */
+  es?: string;
+  /** Deutscher Text zur Aufgabe (z. B. Satz, der übersetzt werden soll). */
   de?: string;
-  /** Türkischer Text zur Aufgabe (z. B. Satz, der übersetzt werden soll). */
-  tr?: string;
   /** Bild. */
   em?: string;
   /** Farbe. */
   sw?: string;
-  /** Okunuş-Hinweis zum deutschen Text. */
-  ok?: string;
+  /** Aussprachehilfe zum spanischen Text. */
+  aus?: string;
   ctx?: Context;
   opts: Opt[];
   /** Index der richtigen Option (in der geschriebenen Reihenfolge). */
   a: number;
-  /** Optionen nicht mischen (z. B. Doğru/Yanlış). */
+  /** Optionen nicht mischen (z. B. el / la). */
   fixed?: boolean;
   /** Übersetzung des vollständigen Satzes (wird nach der Antwort gezeigt). */
   trans?: string;
@@ -171,10 +180,10 @@ export interface MatchEx extends ExBase {
 export interface OrderEx extends ExBase {
   kind: 'order';
   q: string;
-  /** Türkische Bedeutung (Ziel). */
-  tr: string;
-  /** Richtiger deutscher Satz. */
+  /** Deutsche Bedeutung (Ziel). */
   de: string;
+  /** Richtiger spanischer Satz. */
+  es: string;
   /** Weitere richtige Reihenfolgen. */
   alt?: string[];
   /** Zusätzliche falsche Bausteine. */
@@ -185,26 +194,26 @@ export interface OrderEx extends ExBase {
 export interface ErrorEx extends ExBase {
   kind: 'error';
   q: string;
-  /** Satz mit genau einem Fehler. */
-  de: string;
+  /** Spanischer Satz mit genau einem Fehler. */
+  es: string;
   /** Index des falschen Wortes (Wörter durch Leerzeichen getrennt). */
   wrong: number;
   /** Richtiges Wort. */
   fix: string;
   /** Bedeutung des korrigierten Satzes. */
-  tr?: string;
+  de?: string;
 }
 
-/** Doğru mu, yanlış mı? */
+/** Richtig oder falsch? */
 export interface TrueFalseEx extends ExBase {
   kind: 'tf';
   q: string;
   em?: string;
   sw?: string;
-  /** Türkischer Bezug (z. B. "Ben yorgunum."). */
-  tr?: string;
+  /** Deutscher Bezug (z. B. "Ich bin müde."). */
+  de?: string;
   ctx?: Context;
-  de: string;
+  es: string;
   a: boolean;
 }
 
@@ -213,7 +222,7 @@ export interface SpellEx extends ExBase {
   kind: 'spell';
   q: string;
   word: string;
-  tr: string;
+  de: string;
   em?: string;
   extra?: string[];
 }
@@ -222,9 +231,9 @@ export interface SpellEx extends ExBase {
 export interface TypeEx extends ExBase {
   kind: 'type';
   q: string;
-  /** Deutscher Satz mit "___". */
+  /** Spanischer Satz mit "___". */
+  es?: string;
   de?: string;
-  tr?: string;
   em?: string;
   answers: string[];
 }
@@ -241,9 +250,9 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
 export interface LessonInput {
   id: string;
   title: string;
-  /** Ein Satz: Was lernt sie heute? */
+  /** Ein Satz: Was lernst du heute? */
   goal: string;
-  /** Einführung (türkisch). */
+  /** Einführung (deutsch). */
   intro: string[];
   words: WordInput[];
   /** IDs früher gelernter Wörter, die in dieser Lektion wieder geübt werden. */
@@ -255,7 +264,7 @@ export interface LessonInput {
   test: ExerciseDraft[];
   /** Zusammenfassung: Was hast du gelernt? */
   summary: string[];
-  /** Zusätzliche deutsche Wörter, die ab hier als bekannt gelten (Formen aus der Erklärung). */
+  /** Zusätzliche spanische Wörter, die ab hier als bekannt gelten (Formen aus der Erklärung). */
   known?: string[];
   /** Optionen für automatisch erzeugte Wortübungen. */
   gen?: { spell?: boolean; article?: boolean; noVocab?: boolean };
@@ -275,7 +284,7 @@ export interface PlannedLesson {
   title: string;
   goal: string;
   planned: true;
-  /** Geplante Inhalte (türkisch). */
+  /** Geplante Inhalte (deutsch). */
   points?: string[];
 }
 
@@ -296,7 +305,7 @@ export interface ChapterDef {
 
 export interface LevelDef {
   id: string;
-  /** Kurzcode, z. B. "Başlangıç", "A1". */
+  /** Kurzcode, z. B. "Einstieg", "A1". */
   code: string;
   title: string;
   description: string;

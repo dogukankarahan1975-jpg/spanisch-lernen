@@ -1,4 +1,4 @@
-// Derslerim: Stufen → Kapitel → Unterkapitel (Konular) → Lektionen.
+// Kurs: Stufen → Kapitel → Unterkapitel → Lektionen.
 import { useState } from 'react';
 import { chapterById, levelById, levels, lessonsOfLevel } from '../content';
 import { isReady, type LessonEntry } from '../content/types';
@@ -12,19 +12,20 @@ import { Icon } from '../ui/Icon';
 import { NotFound } from './NotFound';
 
 function readyLabel(ready: number, total: number) {
-  if (ready === 0) return { text: 'Hazırlanıyor', tone: 'warn' as const };
-  if (ready < total) return { text: `${ready} / ${total} ders hazır`, tone: 'sky' as const };
-  return { text: 'Hazır', tone: 'good' as const };
+  if (ready === 0) return { text: 'In Arbeit', tone: 'warn' as const };
+  // „Verfügbar“ statt „Fertig“: Es geht darum, ob die Lektionen schon geschrieben sind – nicht, ob du sie gemacht hast.
+  if (ready < total) return { text: `${ready} von ${total} Lektionen verfügbar`, tone: 'sky' as const };
+  return { text: 'Verfügbar', tone: 'good' as const };
 }
 
 export function CoursePage() {
   const lessons = useProgress((s) => s.lessons);
   return (
     <>
-      <TopBar title="Derslerim" back={paths.home()} backLabel="Ana sayfa" home={false} />
+      <TopBar title="Kurs" back={paths.home()} backLabel="Startseite" home={false} />
       <Page>
-        <h1 className="mb-1 text-2xl font-bold">Derslerim</h1>
-        <p className="mb-5 text-ink-soft">Kurs, sıfırdan başlayıp adım adım ilerler. İstediğin seviyeyi açabilir, bitirdiğin dersleri istediğin zaman tekrar edebilirsin.</p>
+        <h1 className="mb-1 text-2xl font-bold">Kurs</h1>
+        <p className="mb-5 text-ink-soft">Der Kurs beginnt bei null und geht Schritt für Schritt weiter. Du kannst jede Stufe öffnen und abgeschlossene Lektionen jederzeit wiederholen.</p>
         <div className="flex flex-col gap-3">
           {levels.map((lv, i) => {
             const p = levelProgress(lv.id, lessons);
@@ -35,7 +36,7 @@ export function CoursePage() {
                   <span className="flex h-12 min-w-12 items-center justify-center rounded-2xl bg-petrol px-2 text-sm font-bold text-white">{i === 0 ? '0' : lv.code}</span>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold text-muted">
-                      Seviye {i} · {lv.code}
+                      Stufe {i} · {lv.code}
                     </div>
                     <div className="text-xl font-bold leading-snug">{lv.title}</div>
                     <p className="mt-1 text-ink-soft">{lv.description}</p>
@@ -43,11 +44,11 @@ export function CoursePage() {
                       <Pill tone={rl.tone}>{rl.text}</Pill>
                       {p.ready > 0 && (
                         <span className="text-sm font-semibold text-petrol">
-                          {p.completed} / {p.ready} tamamlandı
+                          {p.completed} / {p.ready} abgeschlossen
                         </span>
                       )}
                     </div>
-                    {p.ready > 0 && <ProgressBar value={p.completed / p.ready} className="mt-2" label={`${lv.title} ilerleme`} />}
+                    {p.ready > 0 && <ProgressBar value={p.completed / p.ready} className="mt-2" label={`Fortschritt: ${lv.title}`} />}
                   </div>
                   <Icon name="next" className="mt-3 shrink-0 text-muted" />
                 </div>
@@ -56,8 +57,8 @@ export function CoursePage() {
           })}
         </div>
         <div className="mt-6">
-          <InfoBox tone="sky" icon="bulb" title="Dürüst bir not">
-            B1 ve B2 uzun bir yoldur. Her seviye için aylarca düzenli çalışmak gerekir. Uygulama sadece gerçekten hazır olan dersleri “hazır” olarak gösterir.
+          <InfoBox tone="sky" icon="bulb" title="Ehrlich gesagt">
+            B1 und B2 sind ein langer Weg. Jede Stufe braucht Monate regelmäßigen Lernens. Die App zeigt nur Lektionen als „fertig“, die wirklich fertig sind.
           </InfoBox>
         </div>
       </Page>
@@ -74,10 +75,10 @@ export function LevelPage({ levelId }: { levelId: string }) {
   const studiedHere = lessonsOfLevel(level.id).some((l) => isReady(l) && isStudied(lessons[l.id]));
   return (
     <>
-      <TopBar title={level.title} back={paths.course()} backLabel="Derslerim" />
+      <TopBar title={level.title} back={paths.course()} backLabel="Kurs" />
       <Page>
         <p className="text-sm font-semibold text-muted">
-          Seviye {idx} · {level.code}
+          Stufe {idx} · {level.code}
         </p>
         <h1 className="mb-2 text-2xl font-bold">{level.title}</h1>
         <p className="mb-5 text-ink-soft">{level.description}</p>
@@ -90,18 +91,18 @@ export function LevelPage({ levelId }: { levelId: string }) {
                 <div className="flex items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-petrol-soft text-lg font-bold text-petrol">{i + 1}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-semibold text-muted">Bölüm {i + 1}</div>
+                    <div className="text-sm font-semibold text-muted">Kapitel {i + 1}</div>
                     <div className="text-lg font-bold leading-snug">{ch.title}</div>
                     <p className="text-ink-soft">{ch.description}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <Pill tone={rl.tone}>{rl.text}</Pill>
                       {p.ready > 0 && (
                         <span className="text-sm font-semibold text-petrol">
-                          {p.completed} / {p.ready} tamamlandı
+                          {p.completed} / {p.ready} abgeschlossen
                         </span>
                       )}
                     </div>
-                    {p.ready > 0 && <ProgressBar value={p.completed / p.ready} className="mt-2" label={`${ch.title} ilerleme`} />}
+                    {p.ready > 0 && <ProgressBar value={p.completed / p.ready} className="mt-2" label={`Fortschritt: ${ch.title}`} />}
                   </div>
                   <Icon name="next" className="mt-3 shrink-0 text-muted" />
                 </div>
@@ -121,7 +122,7 @@ export function LevelPage({ levelId }: { levelId: string }) {
               }}
               testId="level-review"
             >
-              Bu seviyeyi tekrar et
+              Diese Stufe wiederholen
             </Button>
             <Button
               variant="secondary"
@@ -133,11 +134,11 @@ export function LevelPage({ levelId }: { levelId: string }) {
               }}
               testId="level-test"
             >
-              Seviye testi yap
+              Stufentest machen
             </Button>
           </div>
         )}
-        <Dialog open={msg !== null} title="Bilgi" confirmLabel="Tamam" cancelLabel="Kapat" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
+        <Dialog open={msg !== null} title="Hinweis" confirmLabel="OK" cancelLabel="Schließen" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
           {msg}
         </Dialog>
       </Page>
@@ -146,10 +147,10 @@ export function LevelPage({ levelId }: { levelId: string }) {
 }
 
 const STATE_UI: Record<LessonState, { label: string; cls: string; icon?: 'check' | 'play' | 'clock' }> = {
-  new: { label: 'Yeni', cls: 'bg-sky-soft text-sky' },
-  started: { label: 'Devam ediyor', cls: 'bg-petrol-soft text-petrol-dark', icon: 'play' },
-  completed: { label: 'Tamamlandı', cls: 'bg-good-soft text-good', icon: 'check' },
-  planned: { label: 'Hazırlanıyor', cls: 'bg-sand text-muted', icon: 'clock' },
+  new: { label: 'Neu', cls: 'bg-sky-soft text-sky' },
+  started: { label: 'Begonnen', cls: 'bg-petrol-soft text-petrol-dark', icon: 'play' },
+  completed: { label: 'Abgeschlossen', cls: 'bg-good-soft text-good', icon: 'check' },
+  planned: { label: 'In Arbeit', cls: 'bg-sand text-muted', icon: 'clock' },
 };
 
 export function ChapterPage({ chapterId }: { chapterId: string }) {
@@ -171,10 +172,10 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
 
   return (
     <>
-      <TopBar title={`Bölüm ${chapterIndex + 1}`} back={paths.level(level.id)} backLabel={level.code} />
+      <TopBar title={`Kapitel ${chapterIndex + 1}`} back={paths.level(level.id)} backLabel={level.code} />
       <Page>
         <p className="text-sm font-semibold text-muted">
-          {level.code} · Bölüm {chapterIndex + 1}
+          {level.code} · Kapitel {chapterIndex + 1}
         </p>
         <h1 className="mb-2 text-2xl font-bold">{chapter.title}</h1>
         <p className="mb-2 text-ink-soft">{chapter.description}</p>
@@ -186,7 +187,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
               <div className="mb-2 flex items-end justify-between gap-2">
                 <div>
                   <div className="text-sm font-semibold text-muted">
-                    Konu {chapterIndex + 1}.{ti + 1}
+                    Unterkapitel {chapterIndex + 1}.{ti + 1}
                   </div>
                   <h2 className="text-lg font-bold leading-snug">{t.title}</h2>
                 </div>
@@ -209,7 +210,7 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
                   onClick={() => run(() => startReview('topic', t.id), paths.reviewSession())}
                   data-testid="topic-review"
                 >
-                  <Icon name="repeat" size={18} /> Bu konuyu tekrar et
+                  <Icon name="repeat" size={18} /> Dieses Unterkapitel wiederholen
                 </button>
               )}
             </section>
@@ -218,19 +219,19 @@ export function ChapterPage({ chapterId }: { chapterId: string }) {
         {anyStudied && (
           <div className="mt-8 flex flex-col gap-3">
             <Button variant="secondary" icon="repeat" onClick={() => run(() => startReview('chapter', chapter.id), paths.reviewSession())} testId="chapter-review">
-              Bu bölümü tekrar et
+              Dieses Kapitel wiederholen
             </Button>
             <Button variant="secondary" icon="test" onClick={() => run(() => startTest('chapter', chapter.id, 12), paths.testSession())} testId="chapter-test">
-              Bölüm testi yap
+              Kapiteltest machen
             </Button>
           </div>
         )}
         <div className="mt-6">
           <Button variant="ghost" icon="back" to={paths.level(level.id)}>
-            {level.title} – tüm bölümler
+            {level.title} – alle Kapitel
           </Button>
         </div>
-        <Dialog open={msg !== null} title="Bilgi" confirmLabel="Tamam" cancelLabel="Kapat" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
+        <Dialog open={msg !== null} title="Hinweis" confirmLabel="OK" cancelLabel="Schließen" onConfirm={() => setMsg(null)} onCancel={() => setMsg(null)}>
           {msg}
         </Dialog>
       </Page>
@@ -260,8 +261,8 @@ function LessonRow({ entry, number, state, due, score }: { entry: LessonEntry; n
         <span className="block text-lg font-semibold leading-snug">{entry.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1.5">
           <span className={cx('rounded-full px-2 py-0.5 text-xs font-bold', ui.cls)}>{ui.label}</span>
-          {state === 'completed' && score !== undefined && <span className="text-xs font-semibold text-muted">en iyi %{score}</span>}
-          {due > 0 && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn">Tekrar zamanı</span>}
+          {state === 'completed' && score !== undefined && <span className="text-xs font-semibold text-muted">beste {score} %</span>}
+          {due > 0 && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-bold text-warn">Zeit zum Wiederholen</span>}
         </span>
       </span>
       <Icon name="next" className="shrink-0 text-muted" />

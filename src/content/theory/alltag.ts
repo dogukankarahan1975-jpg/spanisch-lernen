@@ -8,7 +8,7 @@ export const ALLTAG: TheoryTopic[] = [
     cat: 'alltag',
     level: 'Einstieg',
     title: 'Aussprache und Lesen: Wie liest man Spanisch?',
-    de: 'la pronunciación',
+    es: 'la pronunciación',
     short: 'Fünf klare Vokale, stummes h, Betonung – die ersten Leseregeln.',
     key: [
       'Spanisch liest man fast immer so, wie man es schreibt.',
@@ -34,7 +34,7 @@ export const ALLTAG: TheoryTopic[] = [
             ['o', 'o in „Post“', 'no'],
             ['u', 'u in „Mutter“', 'tú'],
           ],
-          { deCols: [2] },
+          { esCols: [2] },
         ),
         ex(['sí', 'ja', '[SI]'], ['no', 'nein', '[NO]']),
       ),

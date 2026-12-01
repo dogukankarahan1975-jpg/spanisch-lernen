@@ -1,45 +1,45 @@
-// Datentypen für den Theoriebereich „Konu anlatımı“.
-// Jede Themenseite erklärt ein Grammatikthema ausführlich auf Türkisch: wozu, wie gebildet, wann benutzt,
+// Datentypen für den Theoriebereich „Grammatik erklärt“.
+// Jede Themenseite erklärt ein Grammatikthema ausführlich auf Deutsch: wozu, wie gebildet, wann benutzt,
 // was man nicht verwechseln darf und welche Fehler häufig sind.
 //
-// Konventionen wie bei den Lektionen: türkische Texte mit **fett** und `deutsch`; deutsche Beispiele mit
-// {Markierung} und Farbrollen [v:…] (Fiil), [s:…] (özne), [a:…] (Akkusativ), [d:…] (Dativ), [g:…] (Genitiv),
-// [t:…] (zaman/yer/nasıl), [k:…] (bağlaç/soru kelimesi), [n:…] (olumsuzluk).
+// Konventionen wie bei den Lektionen: deutsche Texte mit **fett** und `spanisch`; spanische Beispiele mit
+// {Markierung} und Farbrollen [v:…] (Verb), [s:…] (Subjekt), [a:…] (direktes Objekt), [d:…] (indirektes Objekt),
+// [t:…] (Zeit/Ort/Art), [k:…] (Konjunktion/Fragewort), [n:…] (Verneinung).
 import type { ExplainTable } from '../types';
 
 export type TheoryCat = 'verben' | 'alltag';
 
 export interface TheoryCatDef {
   id: TheoryCat;
-  /** Türkischer Name der Gruppe. */
+  /** Name der Gruppe. */
   title: string;
-  /** Kurze türkische Beschreibung. */
+  /** Kurze Beschreibung. */
   text: string;
 }
 
-/** Deutsches Beispiel mit türkischer Bedeutung und optionalem Hinweis. */
+/** Spanisches Beispiel mit deutscher Bedeutung und optionalem Hinweis. */
 export interface TheoryExample {
+  es: string;
   de: string;
-  tr: string;
   note?: string;
 }
 
 export type TheoryBlock =
-  /** Absatz (türkisch). */
+  /** Absatz (deutsch). */
   | { t: 'p'; text: string }
-  /** Beispielsätze (deutsch, mit Farbrollen) mit Lautsprecher-Knopf. */
+  /** Beispielsätze (spanisch, mit Farbrollen) mit Lautsprecher-Knopf. */
   | { t: 'ex'; items: TheoryExample[] }
-  /** Tabelle wie in den Lektionen (Spalten in `deCols` sind deutsch). */
+  /** Tabelle wie in den Lektionen (Spalten in `esCols` sind spanisch). */
   | { t: 'table'; table: ExplainTable }
-  /** Nummerierte Schritte (türkisch). */
+  /** Nummerierte Schritte (deutsch). */
   | { t: 'steps'; items: string[] }
-  /** Aufzählung (türkisch). */
+  /** Aufzählung (deutsch). */
   | { t: 'list'; items: string[] }
   /** Gegenüberstellung: zwei oder mehr Formen untereinander, jeweils mit Erklärung und Beispielen. */
   | { t: 'cmp'; cols: { title: string; text?: string; ex?: TheoryExample[] }[] }
   /** Typische Fehler: falsch → richtig, mit Begründung. */
   | { t: 'wrong'; items: { bad: string; good: string; why: string }[] }
-  /** Hervorgehobener Kasten: Regel, Tipp oder Warnung. */
+  /** Hervorgehobener Kasten: Regel, Tipp oder Achtung. */
   | { t: 'box'; tone: 'rule' | 'tip' | 'warn'; title?: string; text: string };
 
 export interface TheorySection {
@@ -52,24 +52,24 @@ export interface TheoryTopic {
   cat: TheoryCat;
   /** Stufe, auf der das Thema eingeführt wird (bestimmt auch, welche Wörter die Beispiele benutzen dürfen). */
   level: 'Einstieg' | 'A1' | 'A2' | 'B1' | 'B1+' | 'B2';
-  /** Türkischer Titel. */
+  /** Deutscher Titel. */
   title: string;
-  /** Deutscher Fachbegriff, z. B. „Perfekt“. */
-  de?: string;
+  /** Spanischer Fachbegriff, z. B. „pretérito indefinido“. */
+  es?: string;
   /** Eine Zeile für die Themenliste. */
   short: string;
-  /** „Kısaca“: die wichtigsten Regeln in 2–5 Sätzen. */
+  /** „Kurz gesagt“: die wichtigsten Regeln in 2–5 Sätzen. */
   key: string[];
   sections: TheorySection[];
   /** Leicht zu verwechselnde Themen mit kurzer Begründung. */
   confuse?: { id: string; why: string }[];
   /** Lektionen, in denen das Thema geübt wird. */
   lessons?: string[];
-  /** Zusätzliche deutsche Formen, die in den Beispielen vorkommen dürfen (z. B. Konjugationsformen). */
+  /** Zusätzliche spanische Formen, die in den Beispielen vorkommen dürfen (z. B. Konjugationsformen). */
   known?: string[];
-  /** Suchwörter (türkisch oder deutsch). */
+  /** Suchwörter (deutsch oder spanisch). */
   keywords?: string[];
 }
 
 /** Reihenfolge der Themenliste: empfohlene Lesereihenfolge, nach Schwierigkeit (Stufe) oder nach Gruppen. */
-export type TheorySort = 'onerilen' | 'zorluk' | 'grup';
+export type TheorySort = 'empfohlen' | 'schwierigkeit' | 'gruppen';

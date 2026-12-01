@@ -1,4 +1,4 @@
-// Theoriebereich „Konu anlatımı“: Gruppen und Lader.
+// Theoriebereich „Grammatik erklärt“: Gruppen und Lader.
 // Die Themenseiten sind ein eigenes Paket und werden erst geladen, wenn man den Bereich öffnet
 // (offline trotzdem verfügbar, weil die App alle Dateien vorab speichert).
 import type { TheoryCatDef, TheorySort, TheoryTopic } from './types';
@@ -27,8 +27,8 @@ export const THEORY_PATH: string[] = [
 
 /**
  * Themen in der gewählten Reihenfolge:
- * `onerilen` = empfohlene Lesereihenfolge, `zorluk` = nach Stufe (leicht → schwer, innerhalb der Stufe nach Gruppe),
- * `grup` = nach Gruppen (wie in `THEORY_CATS`).
+ * `empfohlen` = empfohlene Lesereihenfolge, `schwierigkeit` = nach Stufe (leicht → schwer, innerhalb der Stufe nach Gruppe),
+ * `gruppen` = nach Gruppen (wie in `THEORY_CATS`).
  */
 export function sortTopics(topics: TheoryTopic[], sort: TheorySort): TheoryTopic[] {
   const orig = new Map(topics.map((t, i) => [t.id, i]));
@@ -39,7 +39,7 @@ export function sortTopics(topics: TheoryTopic[], sort: TheorySort): TheoryTopic
     return i < 0 ? THEORY_PATH.length : i;
   };
   const key = (t: TheoryTopic): number[] =>
-    sort === 'onerilen' ? [path(t), orig.get(t.id)!] : sort === 'zorluk' ? [level(t), cat(t), orig.get(t.id)!] : [cat(t), orig.get(t.id)!];
+    sort === 'empfohlen' ? [path(t), orig.get(t.id)!] : sort === 'schwierigkeit' ? [level(t), cat(t), orig.get(t.id)!] : [cat(t), orig.get(t.id)!];
   return [...topics].sort((a, b) => {
     const x = key(a);
     const y = key(b);

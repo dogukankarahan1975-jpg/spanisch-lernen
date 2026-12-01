@@ -17,7 +17,7 @@ export function defaultData(now = Date.now()): PersistedData {
   return {
     v: 1,
     createdAt: now,
-    settings: { font: 'normal', okunus: true, ses: true, sesHizi: 'normal', konuSira: 'onerilen' },
+    settings: { font: 'normal', aussprachehilfe: true, anhoeren: true, tempo: 'normal', themenSortierung: 'empfohlen' },
     last: null,
     lessons: {},
     items: {},

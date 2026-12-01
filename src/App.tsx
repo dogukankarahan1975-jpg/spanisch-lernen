@@ -22,7 +22,7 @@ export default function App() {
     document.documentElement.dataset.font = font;
   }, [font]);
 
-  // Deutsche Stimme des Geräts früh laden (für den Lautsprecher-Knopf).
+  // Stimmen des Geräts früh laden (für den Lautsprecher-Knopf).
   useEffect(() => {
     initSpeech();
   }, []);
@@ -35,21 +35,21 @@ export default function App() {
   const [a, b, c] = route.segments;
   let page;
   if (!a) page = <HomePage />;
-  else if (a === 'dersler' && !b) page = <CoursePage />;
-  else if (a === 'dersler' && b) page = <LevelPage levelId={b} />;
-  else if (a === 'bolum' && b) page = <ChapterPage chapterId={b} />;
-  else if (a === 'ders' && b) page = <LessonPage lessonId={b} />;
-  else if (a === 'tekrar' && !b) page = <ReviewPage />;
-  else if (a === 'tekrar' && b === 'oturum') page = <SessionPage kind="review" />;
+  else if (a === 'kurs' && !b) page = <CoursePage />;
+  else if (a === 'kurs' && b) page = <LevelPage levelId={b} />;
+  else if (a === 'kapitel' && b) page = <ChapterPage chapterId={b} />;
+  else if (a === 'lektion' && b) page = <LessonPage lessonId={b} />;
+  else if (a === 'wiederholen' && !b) page = <ReviewPage />;
+  else if (a === 'wiederholen' && b === 'sitzung') page = <SessionPage kind="review" />;
   else if (a === 'test' && !b) page = <TestPage />;
-  else if (a === 'test' && b === 'oturum') page = <SessionPage kind="test" />;
-  else if (a === 'test' && b === 'sonuc' && c) page = <TestResultPage id={c} />;
-  else if (a === 'konular' && !b) page = <TheoryListPage />;
-  else if (a === 'konular' && b) page = <TheoryTopicPage topicId={b} fromLesson={route.query.get('ders') ?? undefined} />;
-  else if (a === 'ogrendiklerim' && !b) page = <LearnedPage />;
-  else if (a === 'ogrendiklerim' && b === 'kelimeler') page = <WordsPage />;
-  else if (a === 'ayarlar') page = <SettingsPage />;
-  else if (a === 'yardim') page = <HelpPage />;
+  else if (a === 'test' && b === 'sitzung') page = <SessionPage kind="test" />;
+  else if (a === 'test' && b === 'ergebnis' && c) page = <TestResultPage id={c} />;
+  else if (a === 'grammatik' && !b) page = <TheoryListPage />;
+  else if (a === 'grammatik' && b) page = <TheoryTopicPage topicId={b} fromLesson={route.query.get('lektion') ?? undefined} />;
+  else if (a === 'lernstand' && !b) page = <LearnedPage />;
+  else if (a === 'lernstand' && b === 'woerter') page = <WordsPage />;
+  else if (a === 'einstellungen') page = <SettingsPage />;
+  else if (a === 'hilfe') page = <HelpPage />;
   else page = <NotFound />;
 
   return (

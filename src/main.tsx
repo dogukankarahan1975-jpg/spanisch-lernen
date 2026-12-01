@@ -27,14 +27,14 @@ function LoadError() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-bg px-6 text-center">
       <p className="text-2xl font-bold text-petrol">Ich lerne Spanisch</p>
-      <p className="text-lg text-ink">Dersler yüklenemedi.</p>
-      <p className="text-base text-muted">İnternet bağlantını kontrol et ve tekrar dene. Öğrendiklerin kaybolmaz.</p>
+      <p className="text-lg text-ink">Die Lektionen konnten nicht geladen werden.</p>
+      <p className="text-base text-muted">Prüfe deine Internetverbindung und versuche es noch einmal. Dein Lernstand geht dabei nicht verloren.</p>
       <button
         type="button"
         className="min-h-14 rounded-2xl bg-petrol px-8 text-lg font-semibold text-white"
         onClick={() => window.location.reload()}
       >
-        Tekrar dene
+        Erneut versuchen
       </button>
     </div>
   );
