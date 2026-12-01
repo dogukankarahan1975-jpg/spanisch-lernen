@@ -302,6 +302,7 @@ describe('Lektionen', () => {
           const plan = buildLessonPlan(l, seed);
           const n = countExercises(plan);
           expect(n, `${l.id}: Anzahl Übungen`).toBeGreaterThanOrEqual(15);
+          expect(n, `${l.id}: höchstens 60 Übungen`).toBeLessThanOrEqual(60);
           const final = plan.steps[plan.finalStep];
           expect(final.t).toBe('block');
           if (final.t === 'block') expect(final.ex.length).toBeGreaterThanOrEqual(5);
