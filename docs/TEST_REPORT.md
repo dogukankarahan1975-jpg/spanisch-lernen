@@ -1,29 +1,33 @@
 # Testbericht
 
-**Datum:** 01.12.2026 · **Version:** 1.2.0 (Etappe 2 – Einstieg)
+**Datum:** 01.12.2026 · **Version:** 1.3.0 (Etappe 3 – A1)
 **Umgebung:** Node.js 22.23, Vitest 4.1, Playwright 1.63 (Chromium) mit Geräteprofil **iPhone 13** (390 × 844, Touch, Safari-User-Agent)
 
 ## Ergebnisse
 
 | Prüfung | Befehl | Ergebnis |
 |---|---|---|
-| Typprüfung + Produktions-Build | `npm run build` | ✅ ohne Fehler, eigene Datei je Stufe (`einstieg` jetzt 122 kB, gzip 38 kB; `a1`, `a2`, `b1`, `b1p`, `b2`) und für die Themenseiten, Service Worker mit 24 vorab gespeicherten Dateien |
-| Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 349 / 349 (Inhalt 190, Engine 65, Spanisch-Regeln 54, Anhören 28, Theorie 12) |
+| Typprüfung + Produktions-Build | `npm run build` | ✅ ohne Fehler, eigene Datei je Stufe (`einstieg` 120 kB, gzip 37 kB; `a1` jetzt 339 kB, gzip 109 kB; `a2`, `b1`, `b1p`, `b2`) und für die Themenseiten, Service Worker mit 25 vorab gespeicherten Dateien |
+| Unit-Tests + Inhaltsprüfung | `npm test` | ✅ 990 / 990 (Inhalt 740, Engine 156, Spanisch-Regeln 54, Anhören 28, Theorie 12) |
 | Browser-Tests (E2E) | `npm run test:e2e` | ✅ 16 / 16 |
 | Smoke-Test Produktions-Build | Playwright gegen `vite preview` | ✅ Titel „Ich lerne Spanisch“, `lang="de"`, Manifest „Ich lerne Spanisch“ / „Spanisch“ (standalone, `lang: de`, Bereich `/spanisch-lernen/`), Service Worker registriert, Speicherschlüssel `ich-lerne-spanisch`, keine Antwort-Markierungen, keine Konsolenfehler |
 
 ### Inhaltsprüfung (`tests/content.test.ts`)
-Für **jede** fertige Lektion – jetzt alle **30 Lektionen des Einstiegs** (191 Wörter, rund 1 400 Übungen je Durchgang):
+Für **jede** fertige Lektion – jetzt **121 Lektionen**: 30 im Einstieg (191 Wörter) und 91 in A1 (750 Wörter), zusammen rund 6 000 Übungen je Durchgang:
 - vollständiger Aufbau (Titel, Ziel, Einführung, Fähigkeit, Erklärung, Zusammenfassung, Wiederholungs- und Testpool)
 - gültige Aufgaben (Lösungsindex, keine doppelten Optionen, Satzbausteine, Fehlerindex, Tipp-Antworten)
-- **nur bereits eingeführte spanische Wörter** – in Wortbeispielen, Erklärungen, Aufgaben, Antwortoptionen, Lesetexten und Dialogen. Als eingeführt gelten mit einem Wort auch seine angegebenen Formen (Konjugation, Pronomen), ab A1 seine Mehrzahl mit *los/las* und bei Adjektiven die weiblichen und Mehrzahlformen – genau das, was die Wortkarte zeigt (`tests/known.ts`). Erlaubt sind zusätzlich Eigennamen aus `tests/names.ts`.
+- **nur bereits eingeführte spanische Wörter** – in Wortbeispielen, Erklärungen, Aufgaben, Antwortoptionen, Lesetexten und Dialogen. Als eingeführt gelten mit einem Wort auch seine angegebenen Formen (Konjugation, Pronomen), ab A1 seine Mehrzahl mit *los/las* und bei Adjektiven die weiblichen und Mehrzahlformen – genau das, was die Wortkarte zeigt (`tests/known.ts`); in A1-Lektionen gilt das auch für die Wörter aus dem Einstieg, denn A1 erklärt Mehrzahl und Angleichung. Zahlen und Datumsangaben (*12/05/1990*, *18:30*) zählen nicht als Wörter. Erlaubt sind zusätzlich Eigennamen aus `tests/names.ts`.
 - **deutsche Aufgabenstellungen:** keine spanischen Wörter in der Aufgabenstellung, keine türkischen Reste in Aufgabenstellungen und Bedeutungen
 - **Artikel *el* oder *la* bei jedem Nomen** (und nur bei Nomen); `fem` nur bei weiblichen Nomen mit *el*, `f` nur bei Adjektiven
 - **Aussprachehilfe in Einstieg und A1** bei jedem Wort, überall im richtigen Format: Silben mit Bindestrich, jede Silbe ganz groß oder ganz klein, genau eine betonte Silbe je mehrsilbigem Wort, keine Buchstaben, die Deutschsprachige anders lesen (*z, v, y, c, q, h, ñ* – außer in *ch, tsch, th*), kein *ie, ei, eu, ue*
 - **spanische Fragen und Ausrufe** haben gleich viele *¿* wie *?* und *¡* wie *!* – in Beispielen, Texten, Dialogen und richtigen Antworten; absichtlich falsche Antwortoptionen (z. B. „Qué tal?“ bei „Welcher Satz ist richtig?“) und der falsche Satz einer Korrekturaufgabe sind ausgenommen
-- Ablauf mit Startwerten 1, 42, 99999: mindestens 15 Übungen, Abschlusskontrolle mit ≥ 5 Aufgaben, keine doppelten Aufgaben im Block, Wortübungen nur mit bekannten Wörtern
+- Ablauf mit Startwerten 1, 42, 99999: **15 bis 60 Übungen** (neu: Obergrenze), Abschlusskontrolle mit ≥ 5 Aufgaben, keine doppelten Aufgaben im Block, Wortübungen nur mit bekannten Wörtern
 - Kursstruktur, Wörter, Aufbau wie in Etappe 0 (6 Stufen, eindeutige IDs, kein Wort doppelt, jedes Bild einmal, keine Gegensatzpaare in einer Wortlektion, Wechsel von Wort- und Grammatiklektionen)
-- **neu: Lage der Leseregeln** – Leseregeln (1) direkt nach „Spanisch kennenlernen“ und vor den ersten Wortfeldern, Leseregeln (2) als letztes Kapitel des Einstiegs; jede Leseregel-Lektion übt Buchstaben (National Reading Panel 2000; Ehri u. a. 2001)
+- **Lage der Leseregeln** – Leseregeln (1) direkt nach „Spanisch kennenlernen“ und vor den ersten Wortfeldern, Leseregeln (2) als letztes Kapitel des Einstiegs; jede Leseregel-Lektion übt Buchstaben (National Reading Panel 2000; Ehri u. a. 2001)
+- **neu: Erwerbsreihenfolge** – *estar* für das Befinden (`a1-estar`) und für den Ort (`a1-estar-donde`) vor der Abgrenzung „*ser* oder *estar*“ (`a1-ser-estar`); *hay* und *estar* für den Ort vor „*hay* oder *estar*“ (VanPatten 1987; Geeslin 2003); Objektpronomen erst als feste Wendung (*lo siento, me llamo, me gusta*), dann systematisch (*lo/la*, reflexive Verben, *me duele*)
+- **neu: Umfang der Grammatiklektionen** – ab A1 führt jede Grammatiklektion 4–8 neue Wörter ein (die Gesamtwiederholung keine), jede Wortlektion höchstens 12
+- **neu: keine Rohmarkierungen** in Titeln und Beschreibungen von Stufen, Kapiteln, Unterkapiteln und Lektionen (dort zeigt die App Text ohne Formatierung – Backticks wären sichtbar)
+- Wechsel von Wort- und Grammatiklektionen jetzt auch in allen 13 A1-Kapiteln geprüft (höchstens 4 Wortlektionen hintereinander, kein Kapitel beginnt mit einer Wortlektion)
 
 Gegenprobe der neuen Formatprüfung: Falsche Schreibungen (*GRA-zias*, *BIEN*, *ka-sa*, *KA-SA*, *Ola*, *ho-LA*, *ni-ÑO*, *ca-SA*, *ka_sa*, Leerzeichen am Ende) werden erkannt; die richtigen Beispiele aus dem Bauauftrag (*GRA-thjas, BJEN, cha-MON, ja-MAR, NI-njo, KE-so, BI-no, thju-DAD, por fa-BOR, SEJS, PE-rro, A-gwa*) gehen durch. Eine falsche Silbentrennung wie *se-IS* ist formal gültig und fällt nur beim Lesen auf.
 
@@ -52,7 +56,7 @@ Wie in Etappe 0, mit den neuen Sortierwerten `empfohlen`, `schwierigkeit`, `grup
 
 ### Browser-Tests (`e2e/app.test.cjs`, iPhone 13)
 1. Startseite: Titel „Ich lerne Spanisch“, `lang="de"`, „Hallo! Lass uns weiter Spanisch lernen.“, „Erste Lektion starten“, alle Hauptmenüs, kein horizontaler Scroll, keine Fehler
-2. Navigation: Kurs → Einstieg → Kapitel 1 → Lektion „Was ist ein Wort?“ → Zurück → Startseite; alle Bereiche mit deutscher Überschrift und Zurück; geplante Lektion „Diese Lektion wird gerade geschrieben“; „Seite nicht gefunden“ mit „Zur Startseite“; **Hilfe:** mindestens 10 Regeln der Aussprachehilfe (mit *gracias [GRA-thjas]*) und der Weg zur Stimme aus Spanien
+2. Navigation: Kurs → Einstieg → Kapitel 1 → Lektion „Was ist ein Wort?“ → Zurück → Startseite; alle Bereiche mit deutscher Überschrift und Zurück; geplante Lektion „Diese Lektion wird gerade geschrieben“ (jetzt in A2); „Seite nicht gefunden“ mit „Zur Startseite“; **Hilfe:** mindestens 10 Regeln der Aussprachehilfe (mit *gracias [GRA-thjas]*) und der Weg zur Stimme aus Spanien
 3. Lektion 1 („Was ist ein Wort?“) komplett mit absichtlichen Fehlern: „Lektion abgeschlossen!“, „Was hast du gelernt?“, Status, „Weiterlernen“ mit der nächsten Lektion „Wörter, die du schon kennst“, Tagesstatistik
 4. Neuladen mitten in einer Lektion: gleiche Stelle; Startseite zeigt „Hier warst du zuletzt“
 5. Abschlusskontrolle nicht bestanden („Noch nicht ganz …“) in „Ich bin … – Soy …“ (mit dem Hinweis auf die vorherige Lektion) → neuer Versuch → abgeschlossen
@@ -60,7 +64,7 @@ Wie in Etappe 0, mit den neuen Sortierwerten `empfohlen`, `schwierigkeit`, `grup
 7. Test machen: allgemeiner Test → Ergebnis in Prozent (z. B. „60 %“), zweiter Test → Vergleich, vorzeitig beenden
 8. Mein Lernstand („Abgeschlossene Lektionen“) und Meine Wörter: Suche nach *gracias*, **ohne Akzent und groß** (*ADIOS* findet *adiós*) und nach der deutschen Bedeutung (*tschüss*)
 9. Einstellungen: Schriftgröße; **Aussprachehilfe** in der Wortliste sichtbar („Aussprache: [O-la]“), nach dem Ausschalten nicht mehr; Sicherung als Text → löschen → wiederherstellen; fehlerhafte Sicherung mit deutscher Meldung
-10. Sehr große Schrift: ganze Lektion „Menschen“ ohne Überbreite, breite Tabelle („Mann · Frau · Deutsch“) als Karten; alle Wortkarten von „Wörter, die du schon kennst“ passen, auch *restaurante*
+10. Sehr große Schrift: ganze Lektion „Menschen“ ohne Überbreite, breite Tabelle („Mann · Frau · Deutsch“) als Karten; alle Wortkarten von „Wörter, die du schon kennst“ passen, auch *restaurante*; **neu:** die A1-Wortlektion „Küche und Bad“ (*lavavajillas*, *microondas*, Nomen-Tabelle) komplett ohne Überbreite
 11. Grammatik erklärt: Sortierung *Empfohlen / Schwierigkeit / Gruppen* (gespeichert), Suche, Themenseite mit Farblegende und Satzbau-Bausteinen, Position „Empfohlene Reihenfolge · 2 / 2“, Verweise, Themenseite → Lektion „Soy“ → Thema → „Zurück zur Lektion“
 12. Jede Themenseite bei sehr großer Schrift ohne Rohmarkierungen und ohne Überbreite
 13. Offline: nach dem ersten Laden ohne Netz neu laden und navigieren
@@ -69,6 +73,12 @@ Wie in Etappe 0, mit den neuen Sortierwerten `empfohlen`, `schwierigkeit`, `grup
 16. Ladefehler: „Die Lektionen konnten nicht geladen werden.“ → „Erneut versuchen“ lädt die App
 
 ### Sichtprüfung
+**Etappe 3:** Bildschirmfotos im iPhone-Format bei normaler und sehr großer Schrift aus „Wir, ihr, sie – alle Personen und ser“, „Wörter: Verben auf -ar“ (Verbtabelle als Karten), „¿Qué hora es?“ (Uhrzeit-Tabellen), „Me gusta, me gustan“, „Gira a la derecha“ (Imperativ *tú/usted*), „Wörter: Wohnung suchen“ (Nomen- und Adjektivtabellen) und „Una falda roja …“ (Farben); dazu Kurs- und Kapitelseite (A1 mit 91 Lektionen, Kapitel 6 mit 11 Lektionen). Keine Überbreite.
+
+Gefunden und behoben (Etappe 3):
+- **Rohe Backticks in Kapitelbeschreibungen** („`este` und `ese`“): Diese Texte zeigt die App ohne Formatierung. Die Markierungen sind entfernt, eine neue Prüfung verhindert sie.
+- Ein Umbruch mitten in einer Endung („-a wird zu -“ / „e“) in der Imperativ-Erklärung: umformuliert („Aus **a** wird **e**“).
+
 **Etappe 2:** 44 Bildschirmfotos neuer Lektionen bei normaler und sehr großer Schrift (Wortkarten, Buchstabenkarten, Erklärungen mit Tabellen, Farben, Zahlen, Lesetexte, erste Übungen) in „Was ist ein Wort?“, „c, z und qu“, „h, ll, y und ñ“, „Menschen“, „Die Familie“, „Farben“, „Zahlen von 11 bis 20“ und „von 20 bis 100“, „Was ist ein Nomen?“, „Kurze Texte verstehen“ und „Betonung und Akzentzeichen“. Keine Überbreite.
 
 Gefunden und behoben (Etappe 2): Eine Aussprachehilfe brach am Bindestrich um – im Fließtext („[KE-“ / „so]“) und auf der Wortkarte bei sehr großer Schrift („[tam-“ / „BJEN]“). Jetzt bleibt jedes Wort der Aussprachehilfe zusammen.
@@ -83,6 +93,6 @@ Gefunden und behoben (Etappe 1):
 ## Nicht getestet / Einschränkungen
 - **Echtes Safari/WebKit auf dem iPhone** (in dieser Umgebung nur Chromium). Die deutsche Silbentrennung (`hyphens: auto`) wurde im Test-Chromium per Bildschirmfoto geprüft („Tageswiederho-lung“, „beant-wortete“); Safari auf dem iPhone unterstützt sie ebenfalls. Empfehlung: nach der Veröffentlichung einmal auf dem iPhone durchklicken.
 - **Echte Sprachausgabe:** Im Test-Chromium gibt es keine Stimmen; Tests und Browser-Tests bilden die Sprachausgabe nach. Welche spanischen Stimmen ein Gerät hat, hängt vom Gerät ab (iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Spanisch (Spanien)).
-- Die Mehrzahl auf der Wortkarte und die Formen der Adjektive erscheinen erst ab A1 (Etappe 3); im Einstieg sind sie bewusst noch nicht auf den Wortkarten. Geprüft sind sie mit Testwörtern.
+- Die Mehrzahl auf der Wortkarte und die Formen der Adjektive erscheinen ab A1; im Einstieg sind sie bewusst noch nicht auf den Wortkarten.
 - **Emoji „Familie“** (👨‍👩‍👧): Das Test-Chromium zeigt diese zusammengesetzte Emoji-Folge als Ersatzbild; auf dem iPhone erscheint die Familie normal.
 - Die Veröffentlichung auf GitHub Pages geschieht erst nach dem Merge nach `main`.

@@ -59,7 +59,7 @@ export function wordTokens(s: string): string[] {
     .replace(PUNCT, ' ')
     .split(/\s+/)
     .map((t) => t.replace(/^['’-]+|['’-]+$/g, '').toLowerCase())
-    .filter((t) => t && !/^\d+([.,:]\d+)?$/.test(t) && !/^[+\-=×÷/%€]+$/.test(t));
+    .filter((t) => t && !/^\d+([.,:/]\d+)*$/.test(t) && !/^[+\-=×÷/%€]+$/.test(t));
 }
 
 /**

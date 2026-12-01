@@ -1,5 +1,28 @@
 # Änderungen
 
+## 1.3.0 – 2026-12-01
+
+**Etappe 3 – A1.** Die Stufe A1 ist fertig: **13 Kapitel, 91 Lektionen (57 Grammatik-, 34 Wortlektionen), 750 neue Wörter** – zusammen mit dem Einstieg rund 940 Wörter. Jedes Wort mit Aussprachehilfe, rund 4 600 Übungen je Durchgang. In jedem Kapitel wechseln sich Grammatik- und Wortlektionen ab.
+
+- **Kapitel 1 – Kennenlernen:** *Me llamo …* (mit den zwei spanischen Nachnamen) · *¿De dónde eres?* · Nationalität männlich/weiblich (*alemán/alemana*) · Sprachen · Alter mit *tener* · Formulare (Datum, Adresse, falscher Freund *firma*).
+- **Kapitel 2 – Personen und Verben:** alle Personen mit *vosotros* · *ser* · Präsens auf *-ar* mit dem **Weglassen des Pronomens** · *-er/-ir* · *tener* (*tener hambre, frío, sueño, prisa*) · *estar* für das Befinden.
+- **Kapitel 3 – Fragen und Verneinung:** Fragewörter mit Akzent (*por qué / porque*, *¿cuál?*) · Ja/Nein-Fragen, *¿verdad?* · *no* vor dem Verb, „kein“ · doppelte Verneinung *no … nada / nadie / nunca*.
+- **Kapitel 4 – Familie und Menschen:** *mi, tu, su, nuestro, vuestro* · Mehrzahl (*-s, -es, z → ces*, Akzentwechsel) · Familie (*marido*, *estar casado*, *mayor/menor*) · Menschen beschreiben mit *ser*.
+- **Kapitel 5 – Wohnen:** Zimmer · *hay* · *estar* für den Ort (*encima de, debajo de, al lado de …*, *del*) · *hay* oder *estar* · *ser* oder *estar* (Grundlagen) – in dieser Reihenfolge, wie es die Erwerbsforschung empfiehlt.
+- **Kapitel 6 – Einkaufen und Essen:** *quería, póngame, ¿algo más?* · Mengen mit *de* · Preise (*cuesta/cuestan*) · *este/ese* · *lo, la, los, las* vor dem Verb (*me lo llevo*) · Frühstück, Obst und Gemüse, Essen, Getränke (*caña, cortado*), Geschäfte, Restaurant (*menú del día*).
+- **Kapitel 7 – Zeit:** Uhrzeit (*las dos y media* = halb drei!) · Wochentage (*el lunes / los lunes*) · Monate, Datum, Jahreszeiten, Wetter mit *hace* · Termine (*cita previa*) · Häufigkeit.
+- **Kapitel 8 – Mein Tag und Freizeit:** reflexive Verben · Stammwechsel *e → ie*, *o → ue*, *u → ue*, *e → i* · besondere ich-Formen (*hago, salgo, pongo, traigo, veo*) und **a vor Personen** · *gustar*, *encantar*.
+- **Kapitel 9 – Stadt und Weg:** *ir a* und *al* · *en / a / de* (wo, wohin, woher), *venir*, *llegar* · Verkehrsmittel (*coger el autobús, a pie, abono*) · Imperativ mit *tú* und *usted* für Wegbeschreibungen.
+- **Kapitel 10 – Körper und Gesundheit:** Körperteile mit Artikel statt *mi* · *me duele(n)*, *tener dolor de* · beim Arzt (*centro de salud, tarjeta sanitaria*, falscher Freund *constipado*) · Apotheke (*farmacia de guardia*), Notruf 112.
+- **Kapitel 11 – Kleidung:** *llevar* · Angleichung der Farben (*naranja, rosa, azul claro*) · *¿Qué talla tiene?*, *probarse*, *me queda bien*, *rebajas*.
+- **Kapitel 12 – Pläne und Wünsche:** *poder* und *saber* · *querer*, *me gustaría*, *tener ganas de*, *conocer a* · *tener que* und *hay que* (*empadronarse*) · *ir a* + Infinitiv.
+- **Kapitel 13 – Arbeit und Wiederholung:** Berufe männlich/weiblich · Arbeitsalltag (*empresa* statt „Firma“, *nómina, contrato, Seguridad Social, paro*) · A1-Gesamtwiederholung.
+- **Alltag in Spanien:** *vale, piso, móvil, ordenador, zumo, patata, gafas, conducir, coger*, spanische Essenszeiten, *cita previa, empadronamiento, centro de salud, farmacia de guardia, Renfe, abono*.
+- **Neue Prüfungen:** Erwerbsreihenfolge (*estar* für Befinden und Ort vor der Abgrenzung von *ser* und *estar*; *hay* vor „*hay* oder *estar*“; Objektpronomen erst als feste Wendung), 4–8 neue Wörter je Grammatiklektion ab A1, höchstens 60 Übungen je Lektion, keine Rohmarkierungen in Titeln und Beschreibungen. Datumsangaben wie 12/05/1990 gelten als Zahl. Ab A1 gelten Mehrzahl und Adjektivformen auch für die Wörter aus dem Einstieg als bekannt.
+- **Schreibhilfe:** `conj()` bildet die Präsensformen eines Verbs für `forms` und `known` (auch reflexiv und mit Stammwechsel).
+- **Browser-Tests:** eine A1-Wortlektion mit langen Wörtern (*lavavajillas*) bei sehr großer Schrift komplett durchgespielt; die geplante Lektion wird jetzt in A2 geprüft.
+- **Geprüft:** 990 Unit-Tests, 16 Browser-Tests, Build, Bildschirmfotos bei normaler und sehr großer Schrift.
+
 ## 1.2.0 – 2026-12-01
 
 **Etappe 2 – Einstieg.** Die Platzhalter sind durch den vollständigen Einstiegskurs ersetzt: **6 Kapitel, 30 Lektionen, 191 Wörter**, jedes Wort mit Aussprachehilfe, rund 1 400 Übungen je Durchgang.

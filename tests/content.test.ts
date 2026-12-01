@@ -129,9 +129,11 @@ function punctuationTexts(l: Lesson): LearnText[] {
 /** Bekannte Wörter bis einschließlich Lektion i (mit Konjugation, Mehrzahl, Adjektivformen und Pronomen, siehe known.ts). */
 function knownUpTo(i: number): Set<string> {
   const known = new Set<string>(NAMES);
+  // Ab A1 gelten auch für die Wörter aus dem Einstieg Mehrzahl und Adjektivformen (A1 erklärt beides und zeigt es auf den Wortkarten).
+  const here = entryById.get(readyLessons[i].id)!.levelIndex;
   for (let k = 0; k <= i; k++) {
     const l = readyLessons[k];
-    const lvl = entryById.get(l.id)!.levelIndex;
+    const lvl = Math.max(entryById.get(l.id)!.levelIndex, here);
     for (const w of l.words) knownForms(w, lvl).forEach((t) => known.add(t));
     l.known?.forEach((f) => wordTokens(f).forEach((t) => known.add(t)));
   }
@@ -169,6 +171,25 @@ describe('Kursstruktur', () => {
         for (const t of ch.topics) expect(t.lessons.length, t.id).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('Titel und Beschreibungen von Stufen, Kapiteln und Lektionen ohne Rohmarkierungen', () => {
+    // Diese Texte zeigt die App ohne Formatierung – Backticks, Sternchen oder Klammern wären als Zeichen sichtbar.
+    const bad: string[] = [];
+    const check = (where: string, t: string | undefined) => t && /[`*{}]/.test(t) && bad.push(`${where}: ${t}`);
+    for (const lv of levels) {
+      check(lv.id, lv.title);
+      check(lv.id, lv.description);
+      for (const ch of lv.chapters) {
+        check(ch.id, ch.title);
+        check(ch.id, ch.description);
+        for (const t of ch.topics) {
+          check(t.id, t.title);
+          for (const l of t.lessons) check(l.id, l.title);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
   });
 
   it('der Einstieg enthält nur fertige Lektionen', () => {
@@ -300,6 +321,7 @@ describe('Lektionen', () => {
           const plan = buildLessonPlan(l, seed);
           const n = countExercises(plan);
           expect(n, `${l.id}: Anzahl Übungen`).toBeGreaterThanOrEqual(15);
+          expect(n, `${l.id}: höchstens 60 Übungen`).toBeLessThanOrEqual(60);
           const final = plan.steps[plan.finalStep];
           expect(final.t).toBe('block');
           if (final.t === 'block') expect(final.ex.length).toBeGreaterThanOrEqual(5);
@@ -381,6 +403,41 @@ describe('Aufbau', () => {
     // Jede Leseregel-Lektion übt Buchstaben (Fähigkeit vom Typ „letters“).
     for (const id of ['e-lr1', 'e-lr2'])
       for (const t of chapterById.get(id)!.chapter.topics) for (const l of t.lessons.filter(isReady)) expect(l.skills[0].type, l.id).toBe('letters');
+  });
+
+  it('Erwerbsreihenfolge: estar für Befinden und Ort vor der Abgrenzung von ser und estar', () => {
+    // ser und estar werden in Stufen erworben; Lernende übergeneralisieren zuerst ser. Deshalb kommt estar für Befinden
+    // und Ort früh und getrennt, die Abgrenzung danach (VanPatten 1987; Geeslin 2003). Ebenso hay vor „hay oder estar“.
+    const pos = (id: string) => readyIndex.get(id) ?? -1;
+    for (const [first, later] of [
+      ['a1-estar', 'a1-ser-estar'],
+      ['a1-estar-donde', 'a1-ser-estar'],
+      ['a1-hay', 'a1-hay-estar'],
+      ['a1-estar-donde', 'a1-hay-estar'],
+    ]) {
+      expect(pos(first), first).toBeGreaterThanOrEqual(0);
+      expect(pos(later), `${later} nach ${first}`).toBeGreaterThan(pos(first));
+    }
+  });
+
+  it('Objektpronomen erst als feste Wendung, dann systematisch', () => {
+    // Klitika brauchen lange; deshalb früh als feste Wendungen (lo siento, me llamo), später systematisch.
+    const pos = (id: string) => readyIndex.get(id) ?? -1;
+    expect(pos('e-perdon'), 'lo siento').toBeLessThan(pos('a1-lo-la'));
+    expect(pos('a1-me-llamo'), 'me llamo').toBeLessThan(pos('a1-reflexivos'));
+    expect(pos('a1-gustar'), 'me gusta').toBeLessThan(pos('a1-me-duele'));
+  });
+
+  it('Grammatiklektionen ab A1 führen 4–8 neue Wörter ein (Gesamtwiederholungen keine)', () => {
+    const bad: string[] = [];
+    for (const lv of levels.slice(1))
+      for (const ch of lv.chapters)
+        for (const t of ch.topics)
+          for (const l of t.lessons.filter(isReady)) {
+            if (l.id.includes('-k-') || l.words.length === 0) continue;
+            if (l.words.length < 4 || l.words.length > 8) bad.push(`${l.id}: ${l.words.length} Wörter`);
+          }
+    expect(bad).toEqual([]);
   });
 
   it('Wortschatz- und Grammatiklektionen wechseln sich ab (kein langer Wortblock)', () => {

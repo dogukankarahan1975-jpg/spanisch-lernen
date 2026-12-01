@@ -47,9 +47,11 @@ Technik: React 19, TypeScript (strict), Vite 8, Tailwind CSS 4, zustand 5, vite-
 
 **Feldnamen:** Die Felder heißen nach ihrer Sprache: `es` ist der spanische Lerntext, `de` die deutsche Bedeutung oder Erklärung, `aus` die Aussprachehilfe; die Text-Komponenten heißen `Es` (Lerntext, `lang="es"`) und `De` (Erklärtext). Umbenannt wurde in Etappe 1 in dieser Reihenfolge: erst alles Lernsprachliche der Vorlage (`de`) auf `es`, dann `tr` auf `de`, `ok` auf `aus`.
 
-Geplante Lektionen (`PlannedLesson`) haben nur Titel, Ziel und Stichpunkte. Sie werden angezeigt („Diese Lektion wird gerade geschrieben“), aber nie als gelernt gezählt und nie in Tests verwendet. Zurzeit hat jede Stufe von A1 bis B2 eine solche Lektion mit den geplanten Themen.
+Geplante Lektionen (`PlannedLesson`) haben nur Titel, Ziel und Stichpunkte. Sie werden angezeigt („Diese Lektion wird gerade geschrieben“), aber nie als gelernt gezählt und nie in Tests verwendet. Zurzeit hat jede Stufe von A2 bis B2 eine solche Lektion mit den geplanten Themen.
 
-Schreibhilfen (`src/content/helpers.ts`): `noun`, `verb`, `adj`, `phrase` … für Wörter; `gap`, `meaning`, `translate`, `situation`, `compare`, `fix`, `pick`, `order`, `err`, `tf`, `match`, `spell`, `typeIn`, `read` für Aufgaben.
+Schreibhilfen (`src/content/helpers.ts`): `noun`, `verb`, `adj`, `phrase` … für Wörter; `gap`, `meaning`, `translate`, `situation`, `compare`, `fix`, `pick`, `order`, `err`, `tf`, `match`, `spell`, `typeIn`, `read` für Aufgaben. `conj('tener', 'tengo', 'tiene')` liefert die Präsensformen eines Verbs für `forms` und `known` (tú und ellos aus der él-Form, nosotros und vosotros nach der Regel, bei reflexiven Verben mit den Pronomen).
+
+Aufbau einer Stufe am Beispiel A1: Jedes Kapitel steht in einer eigenen Datei (`src/content/levels/a1/ch1.ts` … `ch13.ts`) mit seinen Grammatiklektionen (`A1_CHn`) und seinen Wortlektionen (`A1_CHn_VOCAB`, IDs `a1-k-…`). `index.ts` verteilt die Wortlektionen mit `withVocab` in die Kapitel; die Gesamtwiederholung im letzten Unterkapitel bleibt am Ende.
 
 ### Wortschatzlektionen (`src/content/vocab.ts`)
 
