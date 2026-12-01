@@ -1,7 +1,7 @@
 {
   "name": "ich-lerne-spanisch",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Ich lerne Spanisch – Spanisch von Anfang an, mit Erklärungen auf Deutsch (PWA)",
   "type": "module",
   "scripts": {

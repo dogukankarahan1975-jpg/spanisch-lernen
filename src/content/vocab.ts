@@ -10,6 +10,7 @@ import { lesson } from './build';
 import {
   adjectiveForms,
   genderHint,
+  isGenderException,
   indefinidoFrom,
   markIrregular,
   participleOf,
@@ -411,7 +412,8 @@ export function vocab(v: VocabInput): Lesson {
     test,
     summary: [`${n} neue Wörter: ${list}`, 'Diese Wörter kommen ab jetzt auch in der Tageswiederholung.'],
     known: v.known,
-    gen: { article: nouns.length >= 3 },
+    // Artikel üben ab drei Nomen – und immer, wenn eine Ausnahme dabei ist (el día, la mano …).
+    gen: { article: nouns.length >= 3 || nouns.some((w) => isGenderException(w)) },
   });
 }
 

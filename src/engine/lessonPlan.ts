@@ -113,9 +113,10 @@ function practiceItems(lesson: Lesson, rng: Rng, skipWarm: Set<string>): Exercis
         rng,
       ).forEach((w) => gen.push(genSpell(w, ctx)));
     }
-    // Artikel üben: bei `gen.article` die ersten Nomen; Ausnahmen (el día, la mano, el agua …) immer, gesondert.
+    // Artikel üben (`gen.article`): die ersten Nomen und zusätzlich jede Ausnahme (el día, la mano, el agua …).
+    // Ohne `gen.article` gibt es keine Artikel-Übung – so wird nichts abgefragt, bevor die Artikel erklärt sind.
     const nouns = words.filter((w) => w.pos === 'noun');
-    const articleWords = new Set([...(lesson.gen?.article ? nouns.slice(0, 4) : []), ...nouns.filter(isGenderException)]);
+    const articleWords = new Set(lesson.gen?.article ? [...nouns.slice(0, 4), ...nouns.filter(isGenderException)] : []);
     articleWords.forEach((w) => gen.push(genArticle(w, ctx)));
   }
   return rampOrder([...compact(gen), ...lesson.practice], rng);

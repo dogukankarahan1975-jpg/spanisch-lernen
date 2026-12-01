@@ -129,58 +129,72 @@ describe('Generatoren', () => {
     const tardes = wordById.get('buenas-tardes')!;
     const soy = wordById.get('soy')!;
     for (let seed = 1; seed < 30; seed++) {
-      expect(distractors(tardes, ctxFor('e-hola', seed), 2).map((x) => x.id)).not.toContain('buenos-dias');
+      expect(distractors(tardes, ctxFor('e-gruesse', seed), 2).map((x) => x.id)).not.toContain('buenos-dias');
       expect(distractors(soy, ctxFor('e-soy', seed), 5).map((x) => x.id)).not.toContain('yo');
     }
   });
 
   it('Ablenker stammen nur aus bereits bekannten Wörtern', () => {
     const w = wordById.get('hola')!;
-    const ctx = ctxFor('e-hola');
-    const allowed = new Set(wordsUpTo('e-hola').map((x) => x.id));
+    const ctx = ctxFor('e-wort');
+    const allowed = new Set(wordsUpTo('e-wort').map((x) => x.id));
+    expect(allowed.size).toBe(6);
     for (const x of distractors(w, ctx, 5)) expect(allowed.has(x.id)).toBe(true);
   });
 
   it('erzeugt gültige Auswahlaufgaben', () => {
     const w = wordById.get('gracias')!;
-    const e = genEsToDe(w, ctxFor('e-hola'))!;
+    const e = genEsToDe(w, ctxFor('e-wort'))!;
     expect(e.q).toBe('Was bedeutet dieses Wort?');
     expect(e.es).toBe('gracias');
     expect(e.opts[e.a].de).toBe('danke');
     expect(new Set(e.opts.map((o) => o.de)).size).toBe(e.opts.length);
-    const back = genDeToEs(w, ctxFor('e-hola'))!;
+    const back = genDeToEs(w, ctxFor('e-wort'))!;
     expect(back.q).toBe('Wie heißt das auf Spanisch?');
     expect(back.opts[back.a].es).toBe('gracias');
-    const m = genMatch(['hola', 'adios', 'si', 'gracias'].map((id) => wordById.get(id)!), ctxFor('e-hola'));
+    const m = genMatch(['hola', 'adios', 'si', 'gracias'].map((id) => wordById.get(id)!), ctxFor('e-wort'));
     expect(m?.pairs.length).toBe(4);
     // Wörter mit überschneidender Bedeutung (buenos días / buenas tardes) kommen nie zusammen in eine Zuordnung.
-    const m2 = genMatch(['hola', 'adios', 'buenos-dias', 'buenas-tardes'].map((id) => wordById.get(id)!), ctxFor('e-hola'));
+    const m2 = genMatch(['hola', 'adios', 'buenos-dias', 'buenas-tardes'].map((id) => wordById.get(id)!), ctxFor('e-gruesse'));
     expect(m2?.pairs.length).toBe(3);
   });
 
   describe('Artikel-Übung: el oder la', () => {
-    // Nomen gibt es im Platzhalter-Inhalt noch nicht – daher kleine Testwörter.
-    const noun = (id: string, art: 'el' | 'la', es: string, de: string, fem?: boolean): Word => ({ id, es, art, de, pos: 'noun', fem, lessonId: 'e-hola' });
+    const word = (id: string): Word => wordById.get(id)!;
 
     it('hat genau zwei Optionen in fester Reihenfolge', () => {
-      const a = genArticle(noun('x-mesa', 'la', 'mesa', 'Tisch'), ctxFor('e-hola'))!;
+      const a = genArticle(word('mesa'), ctxFor('e-nomen'))!;
       expect(a.opts).toEqual([{ es: 'el' }, { es: 'la' }]);
       expect(a.fixed).toBe(true);
       expect(a.opts[a.a].es).toBe('la');
       expect(a.es).toBe('___ mesa');
       expect(a.trans).toBe('la mesa = Tisch');
-      expect(genArticle(noun('x-libro', 'el', 'libro', 'Buch'), ctxFor('e-hola'))!.a).toBe(0);
-      expect(genArticle({ ...noun('x-v', 'el', 'hablar', 'sprechen'), pos: 'verb' }, ctxFor('e-hola'))).toBeNull();
+      expect(genArticle(word('libro'), ctxFor('e-nomen'))!.a).toBe(0);
+      expect(genArticle(word('hablar'), ctxFor('e-verben'))).toBeNull();
     });
 
     it('erklärt Regel und Ausnahmen', () => {
-      expect(articleWhy(noun('x-mesa', 'la', 'mesa', 'Tisch'))).toMatch(/-a sind meistens weiblich/);
-      expect(articleWhy(noun('x-libro', 'el', 'libro', 'Buch'))).toMatch(/-o sind meistens männlich/);
-      expect(articleWhy(noun('x-dia', 'el', 'día', 'Tag'))).toMatch(/männlich, obwohl es auf -a endet/);
-      expect(articleWhy(noun('x-mano', 'la', 'mano', 'Hand'))).toMatch(/weiblich, obwohl es auf -o endet/);
-      const agua = articleWhy(noun('x-agua', 'el', 'agua', 'Wasser', true));
+      expect(articleWhy(word('mesa'))).toMatch(/-a sind meistens weiblich/);
+      expect(articleWhy(word('libro'))).toMatch(/-o sind meistens männlich/);
+      expect(articleWhy(word('dia'))).toMatch(/männlich, obwohl es auf -a endet/);
+      expect(articleWhy(word('mano'))).toMatch(/weiblich, obwohl es auf -o endet/);
+      const agua = articleWhy(word('agua'));
       expect(agua).toMatch(/weiblich/);
       expect(agua).toContain('`las aguas`');
+    });
+
+    it('wird nur geübt, wenn die Lektion Artikel übt – dann aber mit allen Ausnahmen', () => {
+      const articles = (id: string) =>
+        buildLessonPlan(lessonById.get(id)!, 5)
+          .steps.flatMap((s) => (s.t === 'block' ? s.ex : []))
+          .filter((e) => e.id.includes(':ar:'))
+          .map((e) => e.tests[0]);
+      // Vor der Artikel-Lektion: keine Artikel-Übung, auch nicht für die Ausnahme el agua.
+      expect(articles('e-essen')).toEqual([]);
+      expect(articles('e-bekannt')).toEqual([]);
+      // In der Artikel-Lektion: die Nomen und die Ausnahmen el día und la mano.
+      const nomen = articles('e-nomen');
+      expect(nomen).toEqual(expect.arrayContaining(['w:coche', 'w:dia', 'w:mano']));
     });
   });
 });
@@ -237,11 +251,11 @@ function lessonOf(e: Exercise): string {
 }
 
 describe('Wiederholung und Tests: nur behandelte Inhalte', () => {
-  // Nur die erste Lektion ist bearbeitet; die zweite (e-soy) darf nirgends auftauchen.
-  const studiedIds = readyLessons.slice(0, 1).map((l) => l.id);
+  // Nur die ersten zwei Lektionen sind bearbeitet; alle anderen dürfen nirgends auftauchen.
+  const studiedIds = readyLessons.slice(0, 2).map((l) => l.id);
   const p = progressWithStudied(studiedIds);
   const allowedLessons = new Set(studiedIds);
-  const allowedWords = new Set(readyLessons.slice(0, 1).flatMap((l) => l.words.map((w) => w.id)));
+  const allowedWords = new Set(readyLessons.slice(0, 2).flatMap((l) => l.words.map((w) => w.id)));
 
   it('ohne bearbeitete Lektion gibt es keine Wiederholung und keinen Test', () => {
     const empty = progressWithStudied([]);
@@ -304,8 +318,8 @@ describe('Wiederholung und Tests: nur behandelte Inhalte', () => {
 
   it('studiedLessons erkennt begonnene Lektionen erst nach Erreichen der Übungen', () => {
     const lp: LessonProgress = { status: 'started', run: null, reachedPractice: false, timesCompleted: 0, updatedAt: T0 };
-    expect(studiedLessons({ lessons: { 'e-hola': lp } }).length).toBe(0);
-    expect(studiedLessons({ lessons: { 'e-hola': { ...lp, reachedPractice: true } } }).length).toBe(1);
+    expect(studiedLessons({ lessons: { 'e-wort': lp } }).length).toBe(0);
+    expect(studiedLessons({ lessons: { 'e-wort': { ...lp, reachedPractice: true } } }).length).toBe(1);
   });
 });
 
@@ -316,7 +330,7 @@ describe('Speicher (Store)', () => {
 
   it('Lektion: falsche Antwort wird einmal wiederholt, Abschlusskontrolle wertet erste Versuche', () => {
     const s = useProgress.getState;
-    const l = lessonById.get('e-hola')!;
+    const l = lessonById.get('e-wort')!;
     s().openLesson(l.id);
     const run = s().lessons[l.id].run!;
     const plan = buildLessonPlan(l, run.seed, run.finalAttempt);
@@ -388,13 +402,13 @@ describe('Speicher (Store)', () => {
 describe('Sicherung (Export/Import)', () => {
   it('Export und Import ergeben denselben Lernstand', () => {
     const d = defaultData(T0);
-    d.lessons['e-hola'] = { status: 'completed', run: null, reachedPractice: true, timesCompleted: 1, bestScore: 88, updatedAt: T0 };
+    d.lessons['e-wort'] = { status: 'completed', run: null, reachedPractice: true, timesCompleted: 1, bestScore: 88, updatedAt: T0 };
     d.items['w:hola'] = recordResult(undefined, true, T0);
     const text = makeBackup(d);
     const r = parseBackup(text);
     expect(r.ok).toBe(true);
     if (r.ok) {
-      expect(r.data.lessons['e-hola'].bestScore).toBe(88);
+      expect(r.data.lessons['e-wort'].bestScore).toBe(88);
       expect(r.data.items['w:hola'].box).toBe(1);
     }
   });

@@ -54,7 +54,7 @@ export const ALLTAG: TheoryTopic[] = [
         ),
       ),
     ],
-    lessons: ['e-hola'],
+    lessons: ['e-vokale', 'e-c-z', 'e-g-j', 'e-h-ll-n', 'e-r-v'],
     keywords: ['Aussprache', 'Lesen', 'Vokale', 'Akzent', 'Betonung', 'pronunciación'],
   },
 ];
